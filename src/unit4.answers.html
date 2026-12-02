@@ -1,0 +1,241 @@
+<div class="qa" id="q-phases"><h3>Thread phases (life cycle) and four threads using Runnable</h3>
+<div class="q"><span class="src">Endsem 2024 · Q2a · 5 marks · CO2</span>Explain the various phases of events in Java. Write a program to create four threads using runnable interface.</div>
+<div class="ans">
+<p class="note"><b>Reading of the question:</b> "phases of events" is printed on the paper but, next to a threads question, it means the <b>phases (life cycle states) of a thread</b>; that is what is answered. (Event-driven programming with JavaFX was removed from your syllabus.)</p>
+<p><b>Phases of a thread:</b></p>
+<ol>
+<li><b>New:</b> the thread object is created but <code>start()</code> has not been called.</li>
+<li><b>Runnable:</b> after <code>start()</code>, the thread is ready and waits for CPU time from the scheduler.</li>
+<li><b>Running:</b> the thread is executing its <code>run()</code> method.</li>
+<li><b>Blocked / Waiting / Sleeping:</b> paused while waiting for a resource, I/O, <code>wait()</code>, <code>sleep()</code> or <code>join()</code>; it returns to Runnable when the condition is over (<code>notify()</code>, time up, resource free).</li>
+<li><b>Terminated (Dead):</b> <code>run()</code> has finished; the thread cannot be restarted.</li>
+</ol>
+<p>Diagram: New → (start) Runnable ⇄ Running → Terminated, with Running → Blocked/Waiting → Runnable (see the life-cycle figure in <a href="#2-thread-life-cycle-and-thread-methods">Section 2</a>).</p>
+<p><b>Program: four threads with the <code>Runnable</code> interface</b></p>
+<pre class="java">
+class Worker implements Runnable {
+    private final int id;
+    Worker(int id) { this.id = id; }
+    @Override public void run() {
+        System.out.println("Worker " + id + " running in " + Thread.currentThread().getName());
+    }
+}
+public class FourThreads {
+    public static void main(String[] args) throws InterruptedException {
+        Thread[] threads = new Thread[4];
+        for (int i = 0; i &lt; 4; i++) {
+            threads[i] = new Thread(new Worker(i + 1), "T" + (i + 1));   // pass Runnable to Thread
+            threads[i].start();                                           // New -> Runnable
+        }
+        for (Thread t : threads) t.join();                                // wait until all are Terminated
+        System.out.println("All four threads finished");
+    }
+}
+</pre>
+<pre class="output nd">(the four "Worker" lines can appear in any order; the last line is always last)
+Worker 1 running in T1
+Worker 3 running in T3
+Worker 2 running in T2
+Worker 4 running in T4
+All four threads finished</pre>
+</div></div>
+
+<div class="qa" id="q-pool-steps"><h3>Steps for creating a thread pool, and its risks</h3>
+<div class="q"><span class="src">Endsem 2024 · Q4a · 5 marks · CO4</span>What are the steps for creating ThreadPool in Java? List various risks involved in creating the Threadpools.</div>
+<div class="ans">
+<p>A <b>thread pool</b> is a pool of pre-created threads that are reused to execute many tasks instead of creating and destroying a thread for every task.</p>
+<p><b>Steps:</b></p>
+<ol>
+<li>Create the pool using a factory method of <code>Executors</code>, which returns an <code>ExecutorService</code>: <code>ExecutorService executor = Executors.newFixedThreadPool(5);</code> (others: <code>newCachedThreadPool()</code>, <code>newSingleThreadExecutor()</code>, <code>newScheduledThreadPool(3)</code>).</li>
+<li>Define the tasks as classes that implement <code>Runnable</code> (with the work in <code>run()</code>).</li>
+<li>Submit the tasks to the pool with <code>submit()</code> or <code>execute()</code>; the pool queues them and assigns free threads.</li>
+<li>Shut the pool down with <code>shutdown()</code> when no more tasks will be submitted (optionally <code>awaitTermination()</code>).</li>
+</ol>
+<pre class="java">
+import java.util.concurrent.*;
+public class PoolSteps {
+    public static void main(String[] args) throws InterruptedException {
+        ExecutorService executor = Executors.newFixedThreadPool(3);        // step 1
+        for (int i = 1; i &lt;= 5; i++) {
+            final int id = i;
+            executor.submit(() -&gt; System.out.println("Task " + id + " done"));   // steps 2 and 3
+        }
+        executor.shutdown();                                               // step 4
+        executor.awaitTermination(5, TimeUnit.SECONDS);
+        System.out.println("Pool finished");
+    }
+}
+</pre>
+<pre class="output nd">(the five "Task" lines can come in any order)
+Task 1 done
+Task 2 done
+Task 3 done
+Task 4 done
+Task 5 done
+Pool finished</pre>
+<p><b>Risks involved:</b></p>
+<ul>
+<li><b>Deadlocks:</b> improper synchronisation between pool threads can leave tasks hanging.</li>
+<li><b>Thread starvation:</b> too many long-running tasks prevent other tasks from getting a thread.</li>
+<li><b>Task rejection:</b> once the pool and its queue are full, new tasks may be rejected unless handled (e.g. with a <code>RejectedExecutionHandler</code>).</li>
+<li><b>Overhead with large pools:</b> too many threads cause contention for system resources and degrade performance.</li>
+</ul>
+</div></div>
+
+<div class="qa" id="q-amdahl-24"><h3>Amdahl's law, speedup and efficiency (80% parallel, 4 processors)</h3>
+<div class="q"><span class="src">Endsem 2024 · Q4c · 5 marks · CO4</span>Explain Amdahl's Law and its Implications for parallel computing. How do speedup and parallel efficiency relate to Amdahl's Law? Consider a task where 80% can be parallelized and calculate speedup and efficiency for a system with 4 processors.</div>
+<div class="ans">
+<p><b>Amdahl's law</b> gives the theoretical maximum speedup of a task on N processors: <b>S = 1 / ((1 − P) + P/N)</b>, where P is the parallelisable fraction, (1 − P) the serial fraction and N the number of processors.</p>
+<p><b>Implications:</b> the serial portion limits speedup; the maximum possible speedup is 1/(1 − P) even with infinitely many processors; returns diminish as processors are added (the curve levels off); so first increase P, not only N. It ignores overhead and assumes a fixed workload (Gustafson's law is the counterpoint).</p>
+<p><b>Relation:</b> <b>speedup</b> S = T<sub>1</sub>/T<sub>N</sub> measures how many times faster the parallel run is, and Amdahl's law gives its upper bound. <b>Parallel efficiency</b> E = S/N measures how well the processors are used. Because S is capped by Amdahl's law, E = 1 / (N(1 − P) + P) falls as N increases.</p>
+<p><b>Calculation (P = 0.8, N = 4):</b></p>
+<p>S = 1 / ((1 − 0.8) + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = <b>2.5</b><br>
+E = S / N = 2.5 / 4 = 0.625 = <b>62.5%</b><br>
+(Maximum possible speedup with infinite processors = 1 / 0.2 = 5.)</p>
+<p><b>Interpretation:</b> four processors give only a 2.5× speedup, not 4×, and 37.5% of the processors' capacity is wasted because 20% of the task is serial.</p>
+</div></div>
+
+<div class="qa" id="q-sync"><h3>Synchronization in Java</h3>
+<div class="q"><span class="src">Endsem 2024 · Q5a · 5 marks · CO5</span>What is synchronization? How it can be achieved using Java? Explain with programming example.</div>
+<div class="ans">
+<p class="note"><b>Scope note:</b> this question is close to the removed topics (mutual exclusion, monitor locks). The answer below uses only the introductory slides (the <code>synchronized</code> keyword and <code>wait</code>/<code>notify</code>). Skip it if your teacher excluded synchronization entirely.</p>
+<p>When several threads access a <b>shared resource</b> at the same time, <b>race conditions</b> and inconsistent data can occur. <b>Synchronization</b> ensures that <b>only one thread at a time</b> can run a <b>critical section</b> of code, which prevents data corruption and makes the code thread-safe.</p>
+<p><b>How it is achieved in Java:</b></p>
+<ul>
+<li><b>Synchronized method:</b> <code>public synchronized void increment() { ... }</code> (the thread must hold the object's lock to run it).</li>
+<li><b>Synchronized block:</b> <code>synchronized (obj) { ... }</code> locks only the critical part.</li>
+<li><b>Inter-thread communication:</b> <code>wait()</code>, <code>notify()</code> and <code>notifyAll()</code>, used inside synchronized code, let threads coordinate.</li>
+</ul>
+<pre class="java">
+class Counter {
+    private int count = 0;
+    public synchronized void increment() { count++; }
+    public int get() { return count; }
+}
+public class SyncAnswer {
+    public static void main(String[] args) throws InterruptedException {
+        Counter c = new Counter();
+        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); };
+        Thread t1 = new Thread(task), t2 = new Thread(task);
+        t1.start(); t2.start();
+        t1.join(); t2.join();
+        System.out.println("Final count = " + c.get());
+    }
+}
+</pre>
+<pre class="output">Final count = 2000</pre>
+<p>Because <code>increment()</code> is synchronized, the two threads never update <code>count</code> at the same time, so the answer is always 2000. Without it, lost updates could give a smaller value.</p>
+</div></div>
+
+<div class="qa" id="q-ways"><h3>Ways to create multithreaded programs and their differences</h3>
+<div class="q"><span class="src">Endsem 2025 · Q4b · 5 marks · CO4</span>What are the different ways that are possible to create multiple threaded programs in java? Discuss the differences between them.</div>
+<div class="ans">
+<p>Java has <b>two main ways</b> to create threads: (1) <b>extending the <code>Thread</code> class</b> and (2) <b>implementing the <code>Runnable</code> interface</b>. (A third, higher-level way is to submit <code>Runnable</code> tasks to a thread pool through <code>ExecutorService</code>, which creates and reuses the threads for you.)</p>
+<pre class="java">
+class MyThread extends Thread {                          // way 1
+    public void run() { System.out.println("Thread class: " + Thread.currentThread().getName()); }
+}
+class MyTask implements Runnable {                       // way 2
+    public void run() { System.out.println("Runnable: " + Thread.currentThread().getName()); }
+}
+public class TwoWays {
+    public static void main(String[] args) throws InterruptedException {
+        Thread a = new MyThread();                       // create and start
+        a.setName("A"); a.start(); a.join();
+        Thread b = new Thread(new MyTask(), "B");        // wrap the Runnable in a Thread
+        b.start(); b.join();
+    }
+}
+</pre>
+<pre class="output">Thread class: A
+Runnable: B</pre>
+<table>
+<tr><th></th><th>Runnable interface</th><th>Thread class</th></tr>
+<tr><td>Mechanism</td><td>Implement <code>Runnable</code>, override <code>run()</code>, pass the object to <code>new Thread(...)</code>, call <code>start()</code></td><td>Extend <code>Thread</code>, override <code>run()</code>, create the object, call <code>start()</code></td></tr>
+<tr><td>Inheritance</td><td>The class can still <b>extend another class</b></td><td>Cannot extend another class (single inheritance)</td></tr>
+<tr><td>Design</td><td>Separates the task from the thread (loose coupling)</td><td>Binds the task and thread execution together</td></tr>
+<tr><td>Reuse</td><td>The same Runnable can be run by many threads or a thread pool</td><td>Each task is its own thread object</td></tr>
+<tr><td>Use when</td><td>Complex, scalable applications; class has other responsibilities</td><td>Simple, small tasks</td></tr>
+</table>
+<p>In both cases the code must be started with <code>start()</code>, which creates a new thread; calling <code>run()</code> directly would run on the caller's thread.</p>
+</div></div>
+
+<div class="qa" id="q-amdahl-25"><h3>Amdahl's law: formula, example and effect on performance</h3>
+<div class="q"><span class="src">Endsem 2025 · Q4c · 5 marks · CO4</span>State and explain Amdahl's Law with a formula and example. How does Amdahl's Law affect parallel program performance?</div>
+<div class="ans">
+<p><b>Statement:</b> the theoretical maximum speedup of a task using parallel processing is limited by the portion of the task that cannot be parallelised.</p>
+<p><b>Formula:</b> S = 1 / ((1 − P) + P/N), where S = speedup, P = parallelisable fraction, (1 − P) = serial fraction, N = number of processors.</p>
+<p><b>Example:</b> a program is 70% parallelisable (P = 0.7) and runs on 4 processors: S = 1 / (0.3 + 0.7/4) = 1 / 0.475 ≈ <b>2.11</b>. The speedup is about 2.11×, not 4×. With infinite processors S<sub>max</sub> = 1 / (1 − 0.7) ≈ 3.33.</p>
+<table>
+<tr><th>N</th><th>1</th><th>2</th><th>4</th><th>8</th><th>16</th><th>∞</th></tr>
+<tr><td>S (P = 0.7)</td><td>1.00</td><td>1.54</td><td>2.11</td><td>2.58</td><td>2.91</td><td>3.33</td></tr>
+</table>
+<p><b>Effect on parallel program performance:</b></p>
+<ul>
+<li>The <b>serial portion is a bottleneck</b>: it caps speedup however many processors are used.</li>
+<li><b>Diminishing returns:</b> speedup rises with N but levels off; extra processors give less and less benefit and efficiency (S/N) drops.</li>
+<li>So effort is better spent <b>increasing the parallel fraction P</b> (and reducing overhead) than only adding processors.</li>
+<li><b>Limitations:</b> assumes a fixed workload, ignores communication and synchronisation overhead, and fixed serial/parallel portions. Gustafson's law notes that larger problems can use more processors effectively.</li>
+</ul>
+</div></div>
+
+<div class="qa" id="q-pool-prog"><h3>Thread life cycle, ExecutorService program and its advantages</h3>
+<div class="q"><span class="src">Endsem 2026 · Q4a · 5 marks · CO4</span>Explain the life cycle of a Java thread. Write a Java program using the ExecutorService thread pool to execute multiple tasks concurrently and discuss its advantages over manual thread creation.</div>
+<div class="ans">
+<p><b>Life cycle:</b> <b>New</b> (created, not started) → <code>start()</code> → <b>Runnable</b> (ready, waiting for CPU) → scheduler picks it → <b>Running</b> (executing <code>run()</code>) → <b>Terminated</b> when <code>run()</code> ends. From Running a thread may enter <b>Blocked / Waiting / Sleeping</b> (<code>wait()</code>, <code>sleep()</code>, <code>join()</code>, I/O, lock), and returns to Runnable when the condition ends (<code>notify()</code>, time up). <code>yield()</code> moves Running back to Runnable. See the figure in <a href="#2-thread-life-cycle-and-thread-methods">Section 2</a>.</p>
+<p><b>Program:</b></p>
+<pre class="java">
+import java.util.concurrent.*;
+
+class Task implements Runnable {
+    private final int taskId;
+    Task(int id) { this.taskId = id; }
+    @Override public void run() {
+        System.out.println("Executing task " + taskId + " by " + Thread.currentThread().getName());
+    }
+}
+public class ExecutorDemo {
+    public static void main(String[] args) throws InterruptedException {
+        ExecutorService executor = Executors.newFixedThreadPool(3);      // pool of 3 reusable threads
+        for (int i = 1; i &lt;= 6; i++) {
+            executor.submit(new Task(i));                                // 6 tasks, queued and run concurrently
+        }
+        executor.shutdown();                                             // no new tasks; finish queued ones
+        executor.awaitTermination(10, TimeUnit.SECONDS);                 // wait for completion
+        System.out.println("All tasks completed");
+    }
+}
+</pre>
+<pre class="output nd">(order and thread names vary; only 3 different pool threads appear for 6 tasks)
+Executing task 1 by pool-1-thread-1
+Executing task 2 by pool-1-thread-2
+Executing task 3 by pool-1-thread-3
+Executing task 4 by pool-1-thread-1
+Executing task 5 by pool-1-thread-2
+Executing task 6 by pool-1-thread-3
+All tasks completed</pre>
+<p><b>Advantages over manual thread creation:</b></p>
+<ul>
+<li><b>Reduced overhead:</b> threads are created once and reused, not created and destroyed for every task.</li>
+<li><b>Controlled concurrency:</b> the pool size limits the number of simultaneous threads, preventing overload (manual creation of thousands of threads can exhaust the system).</li>
+<li><b>Task queuing:</b> extra tasks wait in a queue and run as threads become free.</li>
+<li><b>Better resource management and scalability</b> and improved performance.</li>
+<li><b>Simpler lifecycle management:</b> <code>shutdown()</code> and <code>awaitTermination()</code> instead of tracking and joining each thread by hand.</li>
+</ul>
+</div></div>
+
+<div class="qa" id="q-amdahl-26"><h3>Amdahl's law: 75% parallel on four processors</h3>
+<div class="q"><span class="src">Endsem 2026 · Q4b · 5 marks · CO4</span>State Amdahl's Law. A program has 75% parallelizable code and is executed on four processors. Calculate the theoretical speedup and parallel efficiency. Interpret the result.</div>
+<div class="ans">
+<p><b>Amdahl's law:</b> the theoretical maximum speedup of a program on N processors is limited by its serial fraction: <b>S = 1 / ((1 − P) + P/N)</b>.</p>
+<p><b>Given:</b> P = 0.75, N = 4.</p>
+<p>S = 1 / ((1 − 0.75) + 0.75/4) = 1 / (0.25 + 0.1875) = 1 / 0.4375 ≈ <b>2.29</b><br>
+Parallel efficiency E = S / N = 2.29 / 4 ≈ 0.571 = <b>57.1%</b></p>
+<p><b>Interpretation:</b></p>
+<ul>
+<li>Four processors make the program about <b>2.29 times faster</b>, not 4 times (the ideal).</li>
+<li>Only about <b>57%</b> of the processors' potential is used; the rest is lost because 25% of the code is serial.</li>
+<li>Even with unlimited processors the speedup cannot exceed 1 / (1 − 0.75) = <b>4</b>.</li>
+<li>To improve performance, increase the parallel fraction or reduce overhead rather than only adding processors.</li>
+</ul>
+</div></div>

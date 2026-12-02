@@ -7,9 +7,11 @@ PAGES = [  # (file, nav title, h1, lead)
  ("unit1", "Unit 1 · OOP Foundations", "Unit 1 — Object-Oriented Foundations", "OOP paradigm, encapsulation, modularity, identifying classes, constructors, class relationships, interfaces and inheritance."),
  ("unit2", "Unit 2 · Inheritance & Objects", "Unit 2 — Inheritance, Abstraction and Comparing Objects", "Polymorphism using inheritance, method resolution, interfaces vs inheritance, constructor invocation, abstract and immutable classes, the Object class, equals/hashCode, Comparable and Comparator."),
  ("unit3", "Unit 3 · Cloning, Exceptions, I/O, UML", "Unit 3 — Cloning, Generics, Exceptions, I/O, Serialization and UML", "Object cloning, generic programming, defensive and secure programming, exception handling, I/O streams, serialization and UML (sequence, class, use case)."),
+ ("unit4", "Unit 4 · Multithreading", "Unit 4 — Multithreading, Parallel Performance and Thread Pools", "Threads and their life cycle, Runnable and Thread, Amdahl's law, speedup, parallel efficiency, the multithreaded client-server application and thread pools (ExecutorService, ForkJoinPool)."),
  ("unit5", "Unit 5 · Design Patterns", "Unit 5 — Design Patterns", "Introduction to design patterns and the Singleton, Factory Method, Adapter, Façade, Observer and State patterns, each with a UML class diagram and a worked Java program."),
 ]
 ORDER = {
+ "unit4": ["q-phases","q-ways","q-sync","q-amdahl-24","q-amdahl-25","q-amdahl-26","q-pool-steps","q-pool-prog"],
  "unit5": ["q-pattern-role","q-four-patterns"],
  "unit3": ["q-clone","q-exc-file","q-exc-aioobe","q-exc-basic","q-exc-multi","q-streams","q-defensive","q-generics","q-serial","q-uml-diff","q-hospital"],
  "basics": ["q-platform","q-jdk","q-main","q-pass","q-cast","q-security","q-nonew","q-this","q-inh-types","q-poly-types","q-access","q-package"],
@@ -17,6 +19,16 @@ ORDER = {
  "unit1": ["q-pillars","q-encap","q-modular","q-reuse","q-identify","q-lms","q-ctor","q-instance","q-methods","q-relations","q-interface-def","q-iface-sig","q-multi","q-ifaceabs","q-vehicle","q-poly-imp","q-overload","q-hier"],
 }
 POINTERS = {  # heading text -> answer ids shown as links under the tags line
+ "unit4": {
+  "1. Introduction to multithreading": ["q-ways"],
+  "2. Thread life cycle and thread methods": ["q-phases","q-pool-prog"],
+  "3. Creating threads: <code>Thread</code> class and <code>Runnable</code> interface": ["q-ways","q-phases"],
+  "4. Synchronization and inter-thread communication (introduction)": ["q-sync"],
+  "5. Amdahl's law": ["q-amdahl-24","q-amdahl-25","q-amdahl-26"],
+  "6. Speedup": ["q-amdahl-24","q-amdahl-26"],
+  "7. Parallel efficiency": ["q-amdahl-24","q-amdahl-26"],
+  "9. Thread pools: <code>ExecutorService</code> and <code>ForkJoinPool</code>": ["q-pool-steps","q-pool-prog"],
+ },
  "unit5": {
   "1. Introduction to design patterns": ["q-pattern-role"],
   "2. Singleton pattern (creational)": ["q-four-patterns"],
