@@ -242,7 +242,7 @@ byte b = (byte) big;     // -126 (overflow: 130 wraps around in 8 bits)
 Animal a = new Dog();    // upcast: implicit and always safe
 Dog d = (Dog) a;         // downcast: explicit, checked at run time
 Cat c = (Cat) a;         // compiles, but throws ClassCastException
-if (a instanceof Dog dd) { dd.bark(); }  // safe pattern
+if (a instanceof Dog) { Dog dd = (Dog) a; dd.bark(); }  // safe: check, then cast
 </pre>
 
 

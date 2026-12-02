@@ -109,20 +109,25 @@ Deep   : original=Asha Delhi, clone=Ravi Pune</pre>
 <li><b>Code reusability:</b> one class or method works with any type.</li>
 <li><b>No casting:</b> no manual cast when retrieving data.</li>
 </ol>
-<pre class="java">
-import java.util.*;
+<pre class="java">class Box&lt;T&gt; {
+    private T item;
+    Box(T item) { this.item = item; }
+    T get() { return item; }
+    void set(T item) { this.item = item; }
+}
+class ObjBox {                                    // WITHOUT generics: stores Object
+    Object item;
+}
 public class WhyGenerics {
     public static void main(String[] args) {
-        List raw = new ArrayList();            // WITHOUT generics: stores Object
-        raw.add("Hello");
-        raw.add(42);                           // compiles! nobody stops it
-        try { String s = (String) raw.get(1); }
+        ObjBox raw = new ObjBox();
+        raw.item = 42;                             // compiles! nobody stops it
+        try { String s = (String) raw.item; }      // manual cast needed
         catch (ClassCastException e) { System.out.println("Runtime failure: ClassCastException"); }
 
-        List&lt;String&gt; list = new ArrayList&lt;&gt;();   // WITH generics
-        list.add("Hello");
-        // list.add(42);                       // compile-time error: caught early
-        String s = list.get(0);                // no cast needed
+        Box&lt;String&gt; box = new Box&lt;&gt;("Hello");      // WITH generics
+        // Box&lt;String&gt; bad = new Box&lt;&gt;(42);        // compile-time error: caught early
+        String s = box.get();                      // no cast needed
         System.out.println(s);
     }
 }
@@ -206,30 +211,32 @@ public class NumberBox&lt;T extends Number&gt; {
 <tr><td><code>List&lt;? super Integer&gt;</code></td><td><b>Lower bounded</b>: Integer or any superclass</td><td><b>Consumer</b>: safe to <i>add</i> Integers; reads give Object</td></tr>
 </table>
 <p><b>PECS:</b> <i>Producer Extends, Consumer Super.</i> Wildcards are needed because <code>List&lt;Integer&gt;</code> is <b>not</b> a subtype of <code>List&lt;Number&gt;</code>, even though <code>Integer</code> is a subtype of <code>Number</code> (generics are <b>invariant</b>).</p>
-<pre class="java">
-import java.util.*;
+<pre class="java">class Box&lt;T&gt; {
+    private T item;
+    Box(T item) { this.item = item; }
+    T get() { return item; }
+    void set(T item) { this.item = item; }
+}
 public class WildcardDemo {
-    static double sum(List&lt;? extends Number&gt; list) {            // reads Numbers
-        double total = 0;
-        for (Number n : list) total += n.doubleValue();
-        return total;
+    static double doubled(Box&lt;? extends Number&gt; b) {          // reads Numbers
+        return b.get().doubleValue() * 2;
     }
-    static void addInts(List&lt;? super Integer&gt; list) {           // writes Integers
-        list.add(1); list.add(2);
+    static void putInt(Box&lt;? super Integer&gt; b) {              // writes Integers
+        b.set(5);
     }
-    static void printAll(List&lt;?&gt; list) { for (Object o : list) System.out.print(o + " "); System.out.println(); }
+    static void show(Box&lt;?&gt; b) { System.out.println(b.get()); }
     public static void main(String[] args) {
-        System.out.println(sum(List.of(1, 2, 3)));              // List&lt;Integer&gt; accepted
-        System.out.println(sum(List.of(1.5, 2.5)));             // List&lt;Double&gt; accepted
-        List&lt;Number&gt; nums = new ArrayList&lt;&gt;();
-        addInts(nums);                                          // List&lt;Number&gt; is a valid "super of Integer"
-        printAll(nums);
+        System.out.println(doubled(new Box&lt;Integer&gt;(21)));    // Box&lt;Integer&gt; accepted
+        System.out.println(doubled(new Box&lt;Double&gt;(1.5)));    // Box&lt;Double&gt; accepted
+        Box&lt;Number&gt; nb = new Box&lt;Number&gt;(0.5);
+        putInt(nb);                                           // Box&lt;Number&gt; is a valid "super of Integer"
+        show(nb);
     }
 }
 </pre>
-<pre class="output">6.0
-4.0
-1 2 </pre>
+<pre class="output">42.0
+3.0
+5</pre>
 
 <h3 id="2-6-generic-interfaces">2.6 Generic interfaces</h3>
 <pre class="java">
@@ -258,14 +265,18 @@ public class GenericInterfaceDemo {
 
 <h3 id="2-7-type-erasure">2.7 Type erasure</h3>
 <p>Generics exist only at <b>compile time</b>. The compiler checks the types, <b>inserts casts</b>, and then <b>erases</b> the type parameters: <code>T</code> becomes <code>Object</code> (or its bound, e.g. <code>Number</code>), and <code>List&lt;String&gt;</code> becomes the raw <code>List</code> in bytecode. This keeps <b>backward compatibility</b> with pre-Java-5 code. For overridden generic methods the compiler also generates <b>bridge methods</b>.</p>
-<pre class="java">
-import java.util.*;
+<pre class="java">class Box&lt;T&gt; {
+    private T item;
+    Box(T item) { this.item = item; }
+    T get() { return item; }
+    void set(T item) { this.item = item; }
+}
 public class ErasureDemo {
     public static void main(String[] args) {
-        List&lt;String&gt; a = new ArrayList&lt;&gt;();
-        List&lt;Integer&gt; b = new ArrayList&lt;&gt;();
+        Box&lt;String&gt; a = new Box&lt;&gt;("text");
+        Box&lt;Integer&gt; b = new Box&lt;&gt;(1);
         System.out.println(a.getClass() == b.getClass());   // same class at run time: type info erased
-        // if (a instanceof ArrayList&lt;String&gt;) { }         // compile-time error (slide)
+        // if (a instanceof Box&lt;String&gt;) { }                // compile-time error
     }
 }
 </pre>
@@ -299,15 +310,18 @@ public class ErasureDemo {
 <li><b>Whitelist:</b> accept only input matching a predefined pattern (better than trying to blacklist bad input).</li>
 <li><b>Limit input size:</b> prevents memory exhaustion and buffer overflow.</li>
 </ol>
-<pre class="java">
-import java.util.Objects;
-public class Validate {
+<pre class="java">public class Validate {
     static void setAge(int userAge) {
         if (userAge &lt; 0 || userAge &gt; 120) throw new IllegalArgumentException("Invalid age");   // slide example
     }
+    static boolean allowed(char c) {                                      // whitelist: letters, digits, underscore
+        return (c &gt;= 'a' &amp;&amp; c &lt;= 'z') || (c &gt;= 'A' &amp;&amp; c &lt;= 'Z') || (c &gt;= '0' &amp;&amp; c &lt;= '9') || c == '_';
+    }
     static String username(String raw) {
-        Objects.requireNonNull(raw, "username required");                // fail fast on null
-        if (!raw.matches("[A-Za-z0-9_]{3,15}")) throw new IllegalArgumentException("Bad username");  // whitelist + length limit
+        if (raw == null) throw new NullPointerException("username required");   // fail fast on null
+        if (raw.length() &lt; 3 || raw.length() &gt; 15) throw new IllegalArgumentException("Bad username");  // limit size
+        for (int i = 0; i &lt; raw.length(); i++)
+            if (!allowed(raw.charAt(i))) throw new IllegalArgumentException("Bad username");            // whitelist
         return raw;
     }
     public static void main(String[] args) {
@@ -362,7 +376,7 @@ ResultSet rs = stmt.executeQuery();
 <ul>
 <li><b>Prefer immutable objects</b> (<code>private final</code> fields, no setters) to avoid unexpected side effects. <b>Defensive copies</b> of mutable parameters and return values (Unit 2).</li>
 <li><b>Avoid global state</b> (mutable static variables), which causes hidden interactions.</li>
-<li><b>Fail fast:</b> reject bad data at the entry point (<code>Objects.requireNonNull</code>, argument checks).</li>
+<li><b>Fail fast:</b> reject bad data at the entry point (null and argument checks).</li>
 <li>Use <code>private</code> by default, <code>final</code> where possible, and program to interfaces.</li>
 <li>Never ignore return values or swallow exceptions with empty <code>catch</code> blocks.</li>
 </ul>
@@ -568,8 +582,7 @@ Cause: NumberFormatException</pre>
 <li><code>InputStream</code> (abstract): <code>read()</code> reads <b>one byte</b> (returns <b>-1</b> at end of stream); <code>read(byte[] b)</code> reads into an array.</li>
 <li><code>OutputStream</code> (abstract): <code>write(int b)</code> writes one byte; <code>write(byte[] b)</code> writes an array; <code>flush()</code>; <code>close()</code>.</li>
 </ul>
-<pre class="java">
-import java.io.*;
+<pre class="java">import java.io.*;
 public class ByteCopy {
     public static void main(String[] args) throws IOException {
         try (FileOutputStream seed = new FileOutputStream("input.txt")) { seed.write("Hello Java".getBytes()); }
@@ -579,7 +592,10 @@ public class ByteCopy {
             while ((byteData = in.read()) != -1) out.write(byteData);     // copy byte by byte
         }
         try (FileInputStream check = new FileInputStream("output.txt")) {
-            System.out.println(new String(check.readAllBytes()));
+            StringBuilder sb = new StringBuilder();
+            int b;
+            while ((b = check.read()) != -1) sb.append((char) b);         // read the copy back
+            System.out.println(sb);
         }
     }
 }
@@ -1138,12 +1154,11 @@ Hi</pre>
 <div class="q"><span class="src">Endsem 2025 · Q3c · 5 marks · CO3</span>What is defensive programming? Explain its importance in secure software design.</div>
 <div class="ans">
 <p><b>Defensive programming</b> is writing code on the assumption that things will go wrong (bad input, unavailable resources, failures) so that the software keeps working correctly, or fails safely, under unforeseen circumstances.</p>
-<p><b>Techniques:</b> validate every external input (whitelist, sanitise, limit size); catch specific exceptions and fail safe; fail fast with argument checks (<code>Objects.requireNonNull</code>); use immutable objects and defensive copies; minimise global state; <code>private</code>/<code>final</code> by default; never swallow exceptions.</p>
-<pre class="java">
-public class DefensiveAns {
+<p><b>Techniques:</b> validate every external input (whitelist, sanitise, limit size); catch specific exceptions and fail safe; fail fast with argument checks (reject <code>null</code> and bad values immediately); use immutable objects and defensive copies; minimise global state; <code>private</code>/<code>final</code> by default; never swallow exceptions.</p>
+<pre class="java">public class DefensiveAns {
     private final String name; private final int age;
     DefensiveAns(String name, int age) {
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("name required");
+        if (name == null || name.trim().length() == 0) throw new IllegalArgumentException("name required");
         if (age &lt; 0 || age &gt; 120) throw new IllegalArgumentException("age out of range");
         this.name = name; this.age = age;
     }
@@ -1166,32 +1181,46 @@ public class DefensiveAns {
 <div class="qa" id="q-generics"><h3 id="java-generics-collections-part-not-in-syllabus">Java generics (collections part not in syllabus)</h3>
 <div class="q"><span class="src">Endsem 2026 · Q3a · 5 marks · CO3</span>Explain Java Generics and Collection Framework. Develop a Java program that stores employee details using an appropriate collection and performs searching and sorting operations.</div>
 <div class="ans">
-<p class="note"><b>Scope note:</b> the Collection Framework was deleted from your syllabus, so only generics are explained. The program below uses <code>ArrayList&lt;Employee&gt;</code> only as the typed container that shows generics at work; delete the sort/search part if you prefer.</p>
+<p class="note"><b>Scope note:</b> the Collection Framework was deleted from your syllabus, so only generics are explained. The program below uses only an array of <code>Employee</code> objects with <b>generic methods</b> (<code>find</code>, <code>sort</code>) and generic interfaces, written by hand with no collection classes.</p>
 <p><b>Generics</b> let classes, interfaces and methods work on many types with <b>compile-time type safety</b>: no casts, no <code>ClassCastException</code>, reusable code. Type parameters (<code>T</code>, <code>E</code>, <code>K</code>, <code>V</code>) are written in angle brackets; bounds (<code>T extends Number</code>) and wildcards (<code>? extends</code>, <code>? super</code>) restrict types; type erasure removes them at run time; primitives and <code>new T()</code> are not allowed.</p>
-<pre class="java">
-import java.util.*;
-class Employee {
+<pre class="java">class Employee {
     int id; String name; double salary;
     Employee(int id, String name, double salary) { this.id = id; this.name = name; this.salary = salary; }
     public String toString() { return id + ":" + name + ":" + salary; }
 }
+interface Matcher&lt;T&gt; { boolean matches(T x); }                      // generic interface
+interface Order&lt;T&gt;   { boolean before(T a, T b); }                  // generic ordering rule
+
+class BySalary implements Order&lt;Employee&gt; {
+    public boolean before(Employee a, Employee b) { return a.salary &lt; b.salary; }
+}
+class NameIsMeera implements Matcher&lt;Employee&gt; {
+    public boolean matches(Employee e) { return e.name.equals("Meera"); }
+}
 public class EmpGenerics {
-    static &lt;T&gt; T find(List&lt;T&gt; list, java.util.function.Predicate&lt;T&gt; p) {   // generic search method
-        for (T x : list) if (p.test(x)) return x;
+    static &lt;T&gt; T find(T[] items, Matcher&lt;T&gt; m) {                    // generic search method
+        for (T x : items) if (m.matches(x)) return x;
         return null;
     }
+    static &lt;T&gt; void sort(T[] items, Order&lt;T&gt; order) {               // generic sort method (selection sort)
+        for (int i = 0; i &lt; items.length - 1; i++) {
+            int min = i;
+            for (int j = i + 1; j &lt; items.length; j++)
+                if (order.before(items[j], items[min])) min = j;
+            T t = items[i]; items[i] = items[min]; items[min] = t;
+        }
+    }
     public static void main(String[] args) {
-        List&lt;Employee&gt; emps = new ArrayList&lt;&gt;();                 // type-safe: only Employee allowed
-        emps.add(new Employee(3, "Ravi", 40000));
-        emps.add(new Employee(1, "Asha", 55000));
-        emps.add(new Employee(2, "Meera", 48000));
-        emps.sort(Comparator.comparingDouble(e -&gt; e.salary));       // sort by salary
-        System.out.println("Sorted: " + emps);
-        System.out.println("Found : " + find(emps, e -&gt; e.name.equals("Meera")));
+        Employee[] emps = { new Employee(3, "Ravi", 40000), new Employee(1, "Asha", 55000), new Employee(2, "Meera", 48000) };
+        sort(emps, new BySalary());                                 // sort by salary
+        System.out.print("Sorted: ");
+        for (Employee e : emps) System.out.print(e + "  ");
+        System.out.println();
+        System.out.println("Found : " + find(emps, new NameIsMeera()));
     }
 }
 </pre>
-<pre class="output">Sorted: [3:Ravi:40000.0, 2:Meera:48000.0, 1:Asha:55000.0]
+<pre class="output">Sorted: 3:Ravi:40000.0  2:Meera:48000.0  1:Asha:55000.0
 Found : 2:Meera:48000.0</pre>
 </div></div>
 <div class="qa" id="q-serial"><h3 id="serialization-and-deserialization">Serialization and deserialization</h3>

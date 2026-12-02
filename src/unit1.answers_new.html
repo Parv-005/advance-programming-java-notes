@@ -44,29 +44,28 @@ class GradStudent extends Student {           // CODE REUSE: inherits everything
 <tr><td>Library</td><td>books, members</td><td>addBook(), join(), issue()</td></tr>
 <tr><td>Librarian</td><td>employeeId</td><td>issueBook()</td></tr>
 </table>
-<pre class="java">
-import java.util.*;
-class Book {
+<pre class="java">class Book {
     private final String title; private boolean available = true;
     Book(String title) { this.title = title; }
+    String getTitle()  { return title; }
     boolean isAvailable() { return available; }
     void setAvailable(boolean a) { available = a; }
-    String getTitle() { return title; }
 }
 class Member {
-    private final String name; private final List&lt;Book&gt; borrowed = new ArrayList&lt;&gt;();
+    private final String name; private final Book[] borrowed = new Book[5]; private int count = 0;
     Member(String name) { this.name = name; }
-    List&lt;Book&gt; getBorrowed() { return borrowed; }
     String getName() { return name; }
+    int borrowedCount() { return count; }
+    void borrow(Book b) { borrowed[count++] = b; }
 }
 class Library {
-    private final List&lt;Book&gt; books = new ArrayList&lt;&gt;();
-    private final List&lt;Member&gt; members = new ArrayList&lt;&gt;();
-    void addBook(Book b) { books.add(b); }
-    void join(Member m)  { members.add(m); }
+    private final Book[] books = new Book[100];       private int bookCount = 0;     // aggregation
+    private final Member[] members = new Member[50];  private int memberCount = 0;   // aggregation
+    void addBook(Book b) { books[bookCount++] = b; }
+    void join(Member m)  { members[memberCount++] = m; }
     boolean issue(Member m, Book b) {
-        if (!b.isAvailable() || m.getBorrowed().size() &gt;= 5) return false;
-        b.setAvailable(false); m.getBorrowed().add(b); return true;
+        if (!b.isAvailable() || m.borrowedCount() &gt;= 5) return false;
+        b.setAvailable(false); m.borrow(b); return true;
     }
 }
 public class LibraryApp {
@@ -75,8 +74,8 @@ public class LibraryApp {
         Book b1 = new Book("Core Java");       // objects
         Member m1 = new Member("Asha");
         lib.addBook(b1); lib.join(m1);
-        System.out.println(lib.issue(m1, b1));
-        System.out.println(lib.issue(m1, b1));
+        System.out.println(lib.issue(m1, b1));   // true
+        System.out.println(lib.issue(m1, b1));   // false, already issued
     }
 }
 </pre>
@@ -108,12 +107,12 @@ false</pre>
 <tr><td>Librarian — Member</td><td><b>Association</b></td><td>A librarian serves members (issues and takes back books). They merely collaborate.</td></tr>
 </table>
 <p><b>Rule used:</b> <i>does the part survive the whole?</i> Yes → aggregation. No → composition. Just collaborates → association.</p>
-<pre class="java">
-class Library {
-    private final java.util.List&lt;Book&gt;   books   = new java.util.ArrayList&lt;&gt;();   // aggregation (added from outside)
-    private final java.util.List&lt;Member&gt; members = new java.util.ArrayList&lt;&gt;();   // aggregation
-    private final java.util.List&lt;Loan&gt;   loans   = new java.util.ArrayList&lt;&gt;();   // composition (created inside)
-    void issue(Member m, Book b) { loans.add(new Loan(m, b)); b.setAvailable(false); }
+<pre class="java">class Library {
+    private final Book[]   books   = new Book[100];    // aggregation (added from outside)
+    private final Member[] members = new Member[50];   // aggregation
+    private final Loan[]   loans   = new Loan[200];    // composition (created inside)
+    private int loanCount = 0;
+    void issue(Member m, Book b) { loans[loanCount++] = new Loan(m, b); b.setAvailable(false); }
 }
 </pre>
 </div></div>
@@ -229,16 +228,15 @@ class Circle implements Drawable { public void draw() { System.out.println("Circ
 <tr><td>Strength</td><td>Weakest</td><td>Weak</td><td>Moderate</td><td>Strongest</td></tr>
 <tr><td>Example</td><td>Customer–Gateway</td><td>Teacher–Student</td><td>Library–Book</td><td>House–Room, Car–Engine</td></tr>
 </table>
-<pre class="java">
-class Printer { void print(String s) { System.out.println(s); } }
+<pre class="java">class Printer { void print(String s) { System.out.println(s); } }
 class Student { String name; }
 class Book    { String title; }
 class Engine  { void start() { System.out.println("Engine on"); } }
 
 class Report  { void publish(Printer p) { p.print("Report"); } }            // DEPENDENCY: parameter only
 class Teacher { Student student; void teach(Student s) { student = s; } }   // ASSOCIATION: field reference
-class Library { java.util.List&lt;Book&gt; books = new java.util.ArrayList&lt;&gt;();     // AGGREGATION: books come from outside
-                void add(Book b) { books.add(b); } }
+class Library { Book[] books = new Book[100]; int count = 0;                // AGGREGATION: books come from outside
+                void add(Book b) { books[count++] = b; } }
 class Car     { private final Engine engine = new Engine();                 // COMPOSITION: Car creates and owns Engine
                 void drive() { engine.start(); } }
 </pre>

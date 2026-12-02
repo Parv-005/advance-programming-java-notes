@@ -194,43 +194,43 @@ class Square extends Shape {
 <li>Initialise every field in the constructor.</li>
 <li>For mutable fields (collections, arrays, <code>Date</code>), make <b>defensive copies</b> on input and on output.</li>
 </ol>
-<pre class="java">
-import java.util.*;
-
-final class Student {                                          // rule 1 (public if in its own file)
-    private final int id;                                      // rule 2
+<pre class="java">final class Student {                                          // rule 1 (public if in its own file)
+    private final int id;                                 // 2. private final fields
     private final String name;
-    private final List&lt;String&gt; courses;
+    private final String[] courses;
 
-    public Student(int id, String name, List&lt;String&gt; courses) {
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("name required");
-        this.id = id;                                          // rule 4
+    public Student(int id, String name, String[] courses) {
+        if (name == null || name.trim().length() == 0) throw new IllegalArgumentException("name required");
+        this.id = id;                                     // 4. set once in the constructor
         this.name = name;
-        this.courses = new ArrayList&lt;&gt;(courses);               // rule 5: defensive copy IN
+        this.courses = courses.clone();                   // 5. defensive copy IN
     }
-    public int getId()      { return id; }                     // rule 3: getters only
+    public int getId()      { return id; }                // 3. getters only
     public String getName() { return name; }
-    public List&lt;String&gt; getCourses() {
-        return Collections.unmodifiableList(courses);          // rule 5: protected OUT
+    public String[] getCourses() {
+        return courses.clone();                           //    defensive copy OUT
     }
-    public Student withName(String newName) { return new Student(id, newName, courses); }
+    public Student withName(String newName) {             // "modify" = create a new object
+        return new Student(id, newName, courses);
+    }
 }
 public class StudentDemo {
     public static void main(String[] args) {
-        List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("Java", "DS"));
+        String[] list = {"Java", "DS"};
         Student s = new Student(1, "Asha", list);
-        list.add("AI");                                        // caller mutates the original list
-        System.out.println(s.getCourses());                    // student is unaffected
-        try { s.getCourses().add("X"); }
-        catch (UnsupportedOperationException e) { System.out.println("Cannot modify"); }
-        System.out.println(s.getName() + " -> " + s.withName("Ravi").getName());
+        list[0] = "AI";                                   // caller changes its own array
+        System.out.println(s.getCourses()[0]);            // still Java
+        s.getCourses()[1] = "X";                          // changes only a copy
+        System.out.println(s.getCourses()[1]);            // still DS
+        Student s2 = s.withName("Ravi");
+        System.out.println(s.getName() + " " + s2.getName());
     }
 }
 </pre>
-<pre class="output">[Java, DS]
-Cannot modify
-Asha -> Ravi</pre>
-<p><b>Justification of design choices:</b> <code>final</code> class → no subclass can break immutability · <code>private final</code> fields → state is fixed once and hidden · no setters → nothing can modify state · constructor validation → object is always valid · <b>defensive copy in</b> → later changes to the caller's list cannot reach inside the Student · <b>unmodifiable view out</b> → callers cannot change the list through the getter · <code>withName</code> → "modification" creates a new object.</p>
+<pre class="output">Java
+DS
+Asha Ravi</pre>
+<p><b>Justification of design choices:</b> <code>final</code> class → no subclass can break immutability · <code>private final</code> fields → state is fixed once and hidden · no setters → nothing can modify state · constructor validation → object is always valid · <b>defensive copy in</b> → later changes to the caller's array cannot reach inside the Student · <b>defensive copy out</b> → callers cannot change the stored array through the getter · <code>withName</code> → "modification" creates a new object.</p>
 <p><b>How defensive/deep copying helps:</b> a <code>final</code> field only freezes the <i>reference</i>, not the object it points to. Without copies, the caller who passed the list (or anyone who gets it from a getter) still holds a reference to the <b>same internal list</b> and can change it, silently breaking immutability. Copying on the way in and on the way out ensures no outside code ever shares a mutable object with the class.</p>
 <p><b>Advantages:</b> thread-safe without synchronisation · safe to share and cache · usable as <code>HashMap</code> keys · simple to reason about.</p>
 </div></div>
@@ -247,10 +247,7 @@ Asha -> Ravi</pre>
 <tr><td><code>getClass()</code></td><td>The exact runtime class. <code>final</code></td><td>No</td></tr>
 <tr><td><code>clone()</code></td><td><code>protected</code>. Shallow copy. Requires <code>Cloneable</code></td><td>When copying is needed</td></tr>
 </table>
-<pre class="java">
-import java.util.Objects;
-
-class Person implements Cloneable {
+<pre class="java">class Person implements Cloneable {
     private String name; private int age;
     Person(String name, int age) { this.name = name; this.age = age; }
 
@@ -259,12 +256,16 @@ class Person implements Cloneable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Person p = (Person) o;
-        return age == p.age &amp;&amp; Objects.equals(name, p.name);
+        return age == p.age &amp;&amp; (name == null ? p.name == null : name.equals(p.name));
     }
-    @Override public int hashCode() { return Objects.hash(name, age); }
+    @Override public int hashCode() {
+        int result = (name == null) ? 0 : name.hashCode();
+        return 31 * result + age;
+    }
+
     @Override public Person clone() {
         try { return (Person) super.clone(); }
-        catch (CloneNotSupportedException e) { throw new AssertionError(e); }
+        catch (CloneNotSupportedException e) { throw new RuntimeException(e); }
     }
 }
 public class ObjectDemo {
@@ -324,10 +325,7 @@ s1.equals(s3) : true</pre>
 <li>a <b>positive</b> integer if <code>this</code> is greater.</li>
 </ul>
 <p>Once implemented, <code>Collections.sort(list)</code>, <code>Arrays.sort(array)</code>, <code>TreeSet</code> and <code>TreeMap</code> use it automatically to order the objects.</p>
-<pre class="java">
-import java.util.*;
-
-class Student implements Comparable&lt;Student&gt; {
+<pre class="java">class Student implements Comparable&lt;Student&gt; {
     private final String name; private final int marks;
     Student(String name, int marks) { this.name = name; this.marks = marks; }
     @Override public int compareTo(Student other) {
@@ -336,19 +334,25 @@ class Student implements Comparable&lt;Student&gt; {
     @Override public String toString() { return name + " (" + marks + ")"; }
 }
 public class SortByMarks {
+    static void show(String label, Student[] a) {
+        System.out.print(label);
+        for (Student s : a) System.out.print(s + "  ");
+        System.out.println();
+    }
     public static void main(String[] args) {
-        List&lt;Student&gt; list = new ArrayList&lt;&gt;(List.of(
-            new Student("Asha", 78), new Student("Ravi", 92),
-            new Student("Meena", 65), new Student("Kiran", 85)));
-        System.out.println("Before: " + list);
-        Collections.sort(list);                                  // uses compareTo
-        System.out.println("After : " + list);
+        Student[] list = { new Student("Asha", 78), new Student("Ravi", 92),
+                           new Student("Meena", 65), new Student("Kiran", 85) };
+        show("Before: ", list);
+        for (int i = 0; i &lt; list.length - 1; i++)                // bubble sort driven by compareTo
+            for (int j = 0; j &lt; list.length - 1 - i; j++)
+                if (list[j].compareTo(list[j + 1]) &gt; 0) { Student t = list[j]; list[j] = list[j + 1]; list[j + 1] = t; }
+        show("After : ", list);
     }
 }
 </pre>
-<pre class="output">Before: [Asha (78), Ravi (92), Meena (65), Kiran (85)]
-After : [Meena (65), Asha (78), Kiran (85), Ravi (92)]</pre>
-<p><b>Explanation:</b> <code>Collections.sort</code> repeatedly calls <code>a.compareTo(b)</code>. A negative result means <code>a</code> goes before <code>b</code>. <code>Integer.compare(this.marks, other.marks)</code> therefore puts lower marks first, so the list ends in ascending order of marks: Meena 65, Asha 78, Kiran 85, Ravi 92. (Use <code>Integer.compare</code> rather than <code>this.marks - other.marks</code> to avoid integer overflow.)</p>
+<pre class="output">Before: Asha (78)  Ravi (92)  Meena (65)  Kiran (85)
+After : Meena (65)  Asha (78)  Kiran (85)  Ravi (92)</pre>
+<p><b>Explanation:</b> The sorting loop repeatedly calls <code>a.compareTo(b)</code>. A negative result means <code>a</code> goes before <code>b</code>. <code>Integer.compare(this.marks, other.marks)</code> therefore puts lower marks first, so the array ends in ascending order of marks: Meena 65, Asha 78, Kiran 85, Ravi 92. (Use <code>Integer.compare</code> rather than <code>this.marks - other.marks</code> to avoid integer overflow.)</p>
 </div></div>
 
 <div class="qa" id="q-cmp"><h3>Comparable vs Comparator; sorting by multiple attributes</h3>
@@ -359,14 +363,13 @@ After : [Meena (65), Asha (78), Kiran (85), Ravi (92)]</pre>
 <tr><th>Basis</th><th>Comparable</th><th>Comparator</th></tr>
 <tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
 <tr><td>Method</td><td><code>int compareTo(T o)</code></td><td><code>int compare(T o1, T o2)</code></td></tr>
-<tr><td>Defined</td><td><b>Inside</b> the class being sorted</td><td><b>Outside</b>: separate class or lambda</td></tr>
+<tr><td>Defined</td><td><b>Inside</b> the class being sorted</td><td><b>Outside</b>: a separate class</td></tr>
 <tr><td>Orderings</td><td>Only <b>one</b> natural ordering</td><td><b>Many</b> custom orderings</td></tr>
 <tr><td>Class modified?</td><td>Yes</td><td>No (works on classes you cannot edit)</td></tr>
 <tr><td>Usage</td><td><code>Collections.sort(list)</code></td><td><code>Collections.sort(list, cmp)</code> or <code>list.sort(cmp)</code></td></tr>
 <tr><td>Use when</td><td>One obvious default order (e.g. id)</td><td>Different criteria, multiple keys, or no source access</td></tr>
 </table>
-<pre class="java">
-import java.util.*;
+<pre class="java">import java.util.Comparator;
 
 class Student implements Comparable&lt;Student&gt; {          // COMPARABLE: natural order = by id
     private final int id; private final String name; private final int marks;
@@ -375,37 +378,49 @@ class Student implements Comparable&lt;Student&gt; {          // COMPARABLE: nat
     @Override public int compareTo(Student o) { return Integer.compare(id, o.id); }
     @Override public String toString() { return id + ":" + name + ":" + marks; }
 }
+class ByName implements Comparator&lt;Student&gt; {           // COMPARATOR: by name
+    public int compare(Student a, Student b) { return a.getName().compareTo(b.getName()); }
+}
+class ByMarksDescThenName implements Comparator&lt;Student&gt; {   // MULTIPLE ATTRIBUTES: marks descending, then name ascending
+    public int compare(Student a, Student b) {
+        int byMarks = Integer.compare(b.getMarks(), a.getMarks());   // descending
+        return byMarks != 0 ? byMarks : a.getName().compareTo(b.getName());
+    }
+}
 public class SortDemo {
+    static void sortNatural(Student[] a) {
+        for (int i = 0; i &lt; a.length - 1; i++)
+            for (int j = 0; j &lt; a.length - 1 - i; j++)
+                if (a[j].compareTo(a[j + 1]) &gt; 0) swap(a, j);
+    }
+    static void sortBy(Student[] a, Comparator&lt;Student&gt; c) {
+        for (int i = 0; i &lt; a.length - 1; i++)
+            for (int j = 0; j &lt; a.length - 1 - i; j++)
+                if (c.compare(a[j], a[j + 1]) &gt; 0) swap(a, j);
+    }
+    static void swap(Student[] a, int j) { Student t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }
+    static void show(String label, Student[] a) {
+        System.out.print(label);
+        for (Student s : a) System.out.print(s + " ");
+        System.out.println();
+    }
     public static void main(String[] args) {
-        List&lt;Student&gt; list = new ArrayList&lt;&gt;(List.of(
-            new Student(3, "Asha", 85), new Student(1, "Ravi", 92),
-            new Student(4, "Meena", 85), new Student(2, "Kiran", 92)));
+        Student[] list = { new Student(3, "Asha", 85), new Student(1, "Ravi", 92),
+                           new Student(4, "Meena", 85), new Student(2, "Kiran", 92) };
 
-        Collections.sort(list);                                       // Comparable: by id
-        System.out.println("By id            : " + list);
+        sortNatural(list);                                       // Comparable: by id
+        show("By id            : ", list);
 
-        list.sort(Comparator.comparing(Student::getName));            // Comparator: by name
-        System.out.println("By name          : " + list);
+        sortBy(list, new ByName());                              // Comparator: by name
+        show("By name          : ", list);
 
-        // MULTIPLE ATTRIBUTES: marks descending, then name ascending
-        list.sort(Comparator.comparingInt(Student::getMarks).reversed()
-                            .thenComparing(Student::getName));
-        System.out.println("Marks desc, name : " + list);
-
-        // the same with a hand-written Comparator (classic form)
-        list.sort(new Comparator&lt;Student&gt;() {
-            @Override public int compare(Student a, Student b) {
-                int byMarks = Integer.compare(b.getMarks(), a.getMarks());   // descending
-                return byMarks != 0 ? byMarks : a.getName().compareTo(b.getName());
-            }
-        });
-        System.out.println("Hand-written     : " + list);
+        sortBy(list, new ByMarksDescThenName());                 // multiple attributes
+        show("Marks desc, name : ", list);
     }
 }
 </pre>
-<pre class="output">By id            : [1:Ravi:92, 2:Kiran:92, 3:Asha:85, 4:Meena:85]
-By name          : [3:Asha:85, 2:Kiran:92, 4:Meena:85, 1:Ravi:92]
-Marks desc, name : [2:Kiran:92, 1:Ravi:92, 3:Asha:85, 4:Meena:85]
-Hand-written     : [2:Kiran:92, 1:Ravi:92, 3:Asha:85, 4:Meena:85]</pre>
+<pre class="output">By id            : 1:Ravi:92 2:Kiran:92 3:Asha:85 4:Meena:85
+By name          : 3:Asha:85 2:Kiran:92 4:Meena:85 1:Ravi:92
+Marks desc, name : 2:Kiran:92 1:Ravi:92 3:Asha:85 4:Meena:85</pre>
 <p><b>Explanation:</b> <code>Comparable</code> gives the single default order (by id) inside the class. The <code>Comparator</code>s sort the same list differently without touching the class. For multiple attributes the comparator compares the <b>primary key (marks, descending)</b> first and falls back to the <b>secondary key (name)</b> only when the marks tie: Kiran and Ravi both have 92, so name order decides (Kiran before Ravi), and likewise Asha before Meena at 85.</p>
 </div></div>

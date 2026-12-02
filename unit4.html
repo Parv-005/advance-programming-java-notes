@@ -166,10 +166,12 @@ public class Main {
 Downloading file...
 Processing file...</pre>
 <h3 id="3-6-waiting-for-threads-with-join-added">3.6 Waiting for threads with <code>join()</code> <b>(added)</b></h3>
-<pre class="java">
+<pre class="java">class Task implements Runnable {
+    public void run() { System.out.println("worker finished"); }
+}
 public class JoinDemo {
     public static void main(String[] args) throws InterruptedException {
-        Thread t = new Thread(() -&gt; System.out.println("worker finished"));
+        Thread t = new Thread(new Task());
         t.start();
         t.join();                                   // main waits here until t terminates
         System.out.println("main continues after join, alive = " + t.isAlive());
@@ -189,17 +191,20 @@ public synchronized void syncMethod() {
 }
 </pre>
 <h3 id="4-1-example-added-to-illustrate-the-slide-syntax">4.1 Example <b>(added, to illustrate the slide syntax)</b></h3>
-<pre class="java">
-class Counter {
+<pre class="java">class Counter {
     private int count = 0;
     public synchronized void increment() { count++; }     // one thread at a time
     public int get() { return count; }
 }
+class IncrementTask implements Runnable {
+    private final Counter c;
+    IncrementTask(Counter c) { this.c = c; }
+    public void run() { for (int i = 0; i &lt; 1000; i++) c.increment(); }
+}
 public class SyncDemo {
     public static void main(String[] args) throws InterruptedException {
         Counter c = new Counter();
-        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); };
-        Thread t1 = new Thread(task), t2 = new Thread(task);
+        Thread t1 = new Thread(new IncrementTask(c)), t2 = new Thread(new IncrementTask(c));
         t1.start(); t2.start();
         t1.join(); t2.join();
         System.out.println("Count = " + c.get());
@@ -435,30 +440,34 @@ public class Client {
 </pre>
 <h3 id="8-4-a-self-contained-run-added">8.4 A self-contained run <b>(added)</b></h3>
 <p>This program starts the server in a background thread and connects <b>two clients at the same time</b>; the two handler threads serve them independently.</p>
-<pre class="java">
-import java.io.*;
+<pre class="java">import java.io.*;
 import java.net.*;
 
-public class EchoDemo {
-    static class Handler extends Thread {
-        private final Socket s;
-        Handler(Socket s) { this.s = s; }
-        public void run() {
-            try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
-                 PrintWriter out = new PrintWriter(s.getOutputStream(), true)) {
-                String line;
-                while ((line = in.readLine()) != null) out.println("Server: " + line);
-            } catch (IOException e) { }
-        }
+class Handler extends Thread {
+    private final Socket s;
+    Handler(Socket s) { this.s = s; }
+    public void run() {
+        try {
+            BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+            PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+            String line;
+            while ((line = in.readLine()) != null) out.println("Server: " + line);
+        } catch (IOException e) { }
     }
+}
+class Acceptor extends Thread {                               // accepts two clients, one Handler thread each
+    private final ServerSocket server;
+    Acceptor(ServerSocket server) { this.server = server; }
+    public void run() {
+        try { for (int i = 0; i &lt; 2; i++) new Handler(server.accept()).start(); }
+        catch (IOException e) { }
+    }
+}
+public class EchoDemo {
     public static void main(String[] args) throws Exception {
-        ServerSocket server = new ServerSocket(0);                 // any free port
+        ServerSocket server = new ServerSocket(0);            // any free port
         int port = server.getLocalPort();
-        Thread acceptor = new Thread(() -&gt; {
-            try { for (int i = 0; i &lt; 2; i++) new Handler(server.accept()).start(); }
-            catch (IOException e) { }
-        });
-        acceptor.start();
+        new Acceptor(server).start();
 
         Socket c1 = new Socket("localhost", port), c2 = new Socket("localhost", port);   // both connected now
         PrintWriter w1 = new PrintWriter(c1.getOutputStream(), true), w2 = new PrintWriter(c2.getOutputStream(), true);
@@ -755,17 +764,20 @@ Runnable: B</pre>
 <li><b>Synchronized block:</b> <code>synchronized (obj) { ... }</code> locks only the critical part.</li>
 <li><b>Inter-thread communication:</b> <code>wait()</code>, <code>notify()</code> and <code>notifyAll()</code>, used inside synchronized code, let threads coordinate.</li>
 </ul>
-<pre class="java">
-class Counter {
+<pre class="java">class Counter {
     private int count = 0;
     public synchronized void increment() { count++; }
     public int get() { return count; }
 }
+class IncrementTask implements Runnable {
+    private final Counter c;
+    IncrementTask(Counter c) { this.c = c; }
+    public void run() { for (int i = 0; i &lt; 1000; i++) c.increment(); }
+}
 public class SyncAnswer {
     public static void main(String[] args) throws InterruptedException {
         Counter c = new Counter();
-        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); };
-        Thread t1 = new Thread(task), t2 = new Thread(task);
+        Thread t1 = new Thread(new IncrementTask(c)), t2 = new Thread(new IncrementTask(c));
         t1.start(); t2.start();
         t1.join(); t2.join();
         System.out.println("Final count = " + c.get());
@@ -831,14 +843,18 @@ Parallel efficiency E = S / N = 2.29 / 4 ≈ 0.571 = <b>57.1%</b></p>
 <li>Submit the tasks to the pool with <code>submit()</code> or <code>execute()</code>; the pool queues them and assigns free threads.</li>
 <li>Shut the pool down with <code>shutdown()</code> when no more tasks will be submitted (optionally <code>awaitTermination()</code>).</li>
 </ol>
-<pre class="java">
-import java.util.concurrent.*;
+<pre class="java">import java.util.concurrent.*;
+
+class PrintTask implements Runnable {
+    private final int id;
+    PrintTask(int id) { this.id = id; }
+    public void run() { System.out.println("Task " + id + " done"); }
+}
 public class PoolSteps {
     public static void main(String[] args) throws InterruptedException {
         ExecutorService executor = Executors.newFixedThreadPool(3);        // step 1
         for (int i = 1; i &lt;= 5; i++) {
-            final int id = i;
-            executor.submit(() -&gt; System.out.println("Task " + id + " done"));   // steps 2 and 3
+            executor.submit(new PrintTask(i));                              // steps 2 and 3
         }
         executor.shutdown();                                               // step 4
         executor.awaitTermination(5, TimeUnit.SECONDS);

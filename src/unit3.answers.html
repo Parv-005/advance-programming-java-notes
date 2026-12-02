@@ -232,12 +232,11 @@ Hi</pre>
 <div class="q"><span class="src">Endsem 2025 · Q3c · 5 marks · CO3</span>What is defensive programming? Explain its importance in secure software design.</div>
 <div class="ans">
 <p><b>Defensive programming</b> is writing code on the assumption that things will go wrong (bad input, unavailable resources, failures) so that the software keeps working correctly, or fails safely, under unforeseen circumstances.</p>
-<p><b>Techniques:</b> validate every external input (whitelist, sanitise, limit size); catch specific exceptions and fail safe; fail fast with argument checks (<code>Objects.requireNonNull</code>); use immutable objects and defensive copies; minimise global state; <code>private</code>/<code>final</code> by default; never swallow exceptions.</p>
-<pre class="java">
-public class DefensiveAns {
+<p><b>Techniques:</b> validate every external input (whitelist, sanitise, limit size); catch specific exceptions and fail safe; fail fast with argument checks (reject <code>null</code> and bad values immediately); use immutable objects and defensive copies; minimise global state; <code>private</code>/<code>final</code> by default; never swallow exceptions.</p>
+<pre class="java">public class DefensiveAns {
     private final String name; private final int age;
     DefensiveAns(String name, int age) {
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("name required");
+        if (name == null || name.trim().length() == 0) throw new IllegalArgumentException("name required");
         if (age &lt; 0 || age &gt; 120) throw new IllegalArgumentException("age out of range");
         this.name = name; this.age = age;
     }
@@ -261,32 +260,46 @@ public class DefensiveAns {
 <div class="qa" id="q-generics"><h3>Java generics (collections part not in syllabus)</h3>
 <div class="q"><span class="src">Endsem 2026 · Q3a · 5 marks · CO3</span>Explain Java Generics and Collection Framework. Develop a Java program that stores employee details using an appropriate collection and performs searching and sorting operations.</div>
 <div class="ans">
-<p class="note"><b>Scope note:</b> the Collection Framework was deleted from your syllabus, so only generics are explained. The program below uses <code>ArrayList&lt;Employee&gt;</code> only as the typed container that shows generics at work; delete the sort/search part if you prefer.</p>
+<p class="note"><b>Scope note:</b> the Collection Framework was deleted from your syllabus, so only generics are explained. The program below uses only an array of <code>Employee</code> objects with <b>generic methods</b> (<code>find</code>, <code>sort</code>) and generic interfaces, written by hand with no collection classes.</p>
 <p><b>Generics</b> let classes, interfaces and methods work on many types with <b>compile-time type safety</b>: no casts, no <code>ClassCastException</code>, reusable code. Type parameters (<code>T</code>, <code>E</code>, <code>K</code>, <code>V</code>) are written in angle brackets; bounds (<code>T extends Number</code>) and wildcards (<code>? extends</code>, <code>? super</code>) restrict types; type erasure removes them at run time; primitives and <code>new T()</code> are not allowed.</p>
-<pre class="java">
-import java.util.*;
-class Employee {
+<pre class="java">class Employee {
     int id; String name; double salary;
     Employee(int id, String name, double salary) { this.id = id; this.name = name; this.salary = salary; }
     public String toString() { return id + ":" + name + ":" + salary; }
 }
+interface Matcher&lt;T&gt; { boolean matches(T x); }                      // generic interface
+interface Order&lt;T&gt;   { boolean before(T a, T b); }                  // generic ordering rule
+
+class BySalary implements Order&lt;Employee&gt; {
+    public boolean before(Employee a, Employee b) { return a.salary &lt; b.salary; }
+}
+class NameIsMeera implements Matcher&lt;Employee&gt; {
+    public boolean matches(Employee e) { return e.name.equals("Meera"); }
+}
 public class EmpGenerics {
-    static &lt;T&gt; T find(List&lt;T&gt; list, java.util.function.Predicate&lt;T&gt; p) {   // generic search method
-        for (T x : list) if (p.test(x)) return x;
+    static &lt;T&gt; T find(T[] items, Matcher&lt;T&gt; m) {                    // generic search method
+        for (T x : items) if (m.matches(x)) return x;
         return null;
     }
+    static &lt;T&gt; void sort(T[] items, Order&lt;T&gt; order) {               // generic sort method (selection sort)
+        for (int i = 0; i &lt; items.length - 1; i++) {
+            int min = i;
+            for (int j = i + 1; j &lt; items.length; j++)
+                if (order.before(items[j], items[min])) min = j;
+            T t = items[i]; items[i] = items[min]; items[min] = t;
+        }
+    }
     public static void main(String[] args) {
-        List&lt;Employee&gt; emps = new ArrayList&lt;&gt;();                 // type-safe: only Employee allowed
-        emps.add(new Employee(3, "Ravi", 40000));
-        emps.add(new Employee(1, "Asha", 55000));
-        emps.add(new Employee(2, "Meera", 48000));
-        emps.sort(Comparator.comparingDouble(e -&gt; e.salary));       // sort by salary
-        System.out.println("Sorted: " + emps);
-        System.out.println("Found : " + find(emps, e -&gt; e.name.equals("Meera")));
+        Employee[] emps = { new Employee(3, "Ravi", 40000), new Employee(1, "Asha", 55000), new Employee(2, "Meera", 48000) };
+        sort(emps, new BySalary());                                 // sort by salary
+        System.out.print("Sorted: ");
+        for (Employee e : emps) System.out.print(e + "  ");
+        System.out.println();
+        System.out.println("Found : " + find(emps, new NameIsMeera()));
     }
 }
 </pre>
-<pre class="output">Sorted: [3:Ravi:40000.0, 2:Meera:48000.0, 1:Asha:55000.0]
+<pre class="output">Sorted: 3:Ravi:40000.0  2:Meera:48000.0  1:Asha:55000.0
 Found : 2:Meera:48000.0</pre>
 </div></div>
 

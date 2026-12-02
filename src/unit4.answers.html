@@ -51,14 +51,18 @@ All four threads finished</pre>
 <li>Submit the tasks to the pool with <code>submit()</code> or <code>execute()</code>; the pool queues them and assigns free threads.</li>
 <li>Shut the pool down with <code>shutdown()</code> when no more tasks will be submitted (optionally <code>awaitTermination()</code>).</li>
 </ol>
-<pre class="java">
-import java.util.concurrent.*;
+<pre class="java">import java.util.concurrent.*;
+
+class PrintTask implements Runnable {
+    private final int id;
+    PrintTask(int id) { this.id = id; }
+    public void run() { System.out.println("Task " + id + " done"); }
+}
 public class PoolSteps {
     public static void main(String[] args) throws InterruptedException {
         ExecutorService executor = Executors.newFixedThreadPool(3);        // step 1
         for (int i = 1; i &lt;= 5; i++) {
-            final int id = i;
-            executor.submit(() -&gt; System.out.println("Task " + id + " done"));   // steps 2 and 3
+            executor.submit(new PrintTask(i));                              // steps 2 and 3
         }
         executor.shutdown();                                               // step 4
         executor.awaitTermination(5, TimeUnit.SECONDS);
@@ -106,17 +110,20 @@ E = S / N = 2.5 / 4 = 0.625 = <b>62.5%</b><br>
 <li><b>Synchronized block:</b> <code>synchronized (obj) { ... }</code> locks only the critical part.</li>
 <li><b>Inter-thread communication:</b> <code>wait()</code>, <code>notify()</code> and <code>notifyAll()</code>, used inside synchronized code, let threads coordinate.</li>
 </ul>
-<pre class="java">
-class Counter {
+<pre class="java">class Counter {
     private int count = 0;
     public synchronized void increment() { count++; }
     public int get() { return count; }
 }
+class IncrementTask implements Runnable {
+    private final Counter c;
+    IncrementTask(Counter c) { this.c = c; }
+    public void run() { for (int i = 0; i &lt; 1000; i++) c.increment(); }
+}
 public class SyncAnswer {
     public static void main(String[] args) throws InterruptedException {
         Counter c = new Counter();
-        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); };
-        Thread t1 = new Thread(task), t2 = new Thread(task);
+        Thread t1 = new Thread(new IncrementTask(c)), t2 = new Thread(new IncrementTask(c));
         t1.start(); t2.start();
         t1.join(); t2.join();
         System.out.println("Final count = " + c.get());

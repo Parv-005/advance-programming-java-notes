@@ -493,25 +493,22 @@ public final class Person {
 <li>For <b>mutable fields</b> (arrays, <code>List</code>, <code>Date</code>) make a <b>defensive copy on the way in</b> (constructor) <b>and on the way out</b> (getter), or return an unmodifiable view.</li>
 <li>Do not expose references to internal mutable objects, and do not let <code>this</code> escape from the constructor.</li>
 </ol>
-<div class="box warn"><span class="lbl">Shallow vs deep immutability</span><code>private final List&lt;String&gt; list</code> only makes the <i>reference</i> final. The list's contents can still be changed by anyone holding a reference. <b>Defensive (deep) copying</b> closes this hole.</div>
-<pre class="java">
-import java.util.*;
-
-final class Student {                              // 1. final class
+<div class="box warn"><span class="lbl">Shallow vs deep immutability</span><code>private final String[] courses</code> only makes the <i>reference</i> final. The array's elements can still be changed by anyone holding a reference. <b>Defensive (deep) copying</b> closes this hole.</div>
+<pre class="java">final class Student {                              // 1. final class
     private final int id;                                 // 2. private final fields
     private final String name;
-    private final List&lt;String&gt; courses;
+    private final String[] courses;
 
-    public Student(int id, String name, List&lt;String&gt; courses) {
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("name required");
+    public Student(int id, String name, String[] courses) {
+        if (name == null || name.trim().length() == 0) throw new IllegalArgumentException("name required");
         this.id = id;                                     // 4. set once in the constructor
         this.name = name;
-        this.courses = new ArrayList&lt;&gt;(courses);          // 5. defensive copy IN
+        this.courses = courses.clone();                   // 5. defensive copy IN
     }
     public int getId()      { return id; }                // 3. getters only
     public String getName() { return name; }
-    public List&lt;String&gt; getCourses() {
-        return Collections.unmodifiableList(courses);     //    protect OUT
+    public String[] getCourses() {
+        return courses.clone();                           //    defensive copy OUT
     }
     public Student withName(String newName) {             // "modify" = create a new object
         return new Student(id, newName, courses);
@@ -519,19 +516,19 @@ final class Student {                              // 1. final class
 }
 public class Demo {
     public static void main(String[] args) {
-        List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("Java", "DS"));
+        String[] list = {"Java", "DS"};
         Student s = new Student(1, "Asha", list);
-        list.add("AI");                                   // caller changes its own list
-        System.out.println(s.getCourses());               // still [Java, DS]
-        try { s.getCourses().add("X"); }
-        catch (UnsupportedOperationException e) { System.out.println("Cannot modify"); }
+        list[0] = "AI";                                   // caller changes its own array
+        System.out.println(s.getCourses()[0]);            // still Java
+        s.getCourses()[1] = "X";                          // changes only a copy
+        System.out.println(s.getCourses()[1]);            // still DS
         Student s2 = s.withName("Ravi");
         System.out.println(s.getName() + " " + s2.getName());
     }
 }
 </pre>
-<pre class="output">[Java, DS]
-Cannot modify
+<pre class="output">Java
+DS
 Asha Ravi</pre>
 <h3>Why use immutable classes?</h3>
 <ul>
@@ -582,10 +579,7 @@ Asha Ravi</pre>
 <p>Returns the exact runtime <code>Class</code> object. <code>getClass().getName()</code> gives the full name, <code>getSimpleName()</code> the short one. Note: <code>getClass()</code> reports the <b>actual</b> class even through a parent reference. Compare <code>a.getClass() == b.getClass()</code> inside <code>equals</code> to ensure the same exact type.</p>
 <h3><code>clone()</code></h3>
 <p><code>protected</code> in <code>Object</code>, so a class must override it (usually making it <code>public</code>) and implement the marker interface <code>Cloneable</code>, otherwise <code>CloneNotSupportedException</code> is thrown. The default copy is <b>shallow</b>: reference fields still point to the same objects. Full treatment in Unit 3 (Object cloning).</p>
-<pre class="java">
-import java.util.Objects;
-
-class Person implements Cloneable {
+<pre class="java">class Person implements Cloneable {
     private String name; private int age;
     Person(String name, int age) { this.name = name; this.age = age; }
 
@@ -595,13 +589,16 @@ class Person implements Cloneable {
         if (this == o) return true;                              // same reference
         if (o == null || getClass() != o.getClass()) return false;
         Person p = (Person) o;
-        return age == p.age &amp;&amp; Objects.equals(name, p.name);
+        return age == p.age &amp;&amp; (name == null ? p.name == null : name.equals(p.name));
     }
-    @Override public int hashCode() { return Objects.hash(name, age); }   // consistent with equals
+    @Override public int hashCode() {                            // consistent with equals
+        int result = (name == null) ? 0 : name.hashCode();
+        return 31 * result + age;
+    }
 
     @Override public Person clone() {
         try { return (Person) super.clone(); }
-        catch (CloneNotSupportedException e) { throw new AssertionError(e); }
+        catch (CloneNotSupportedException e) { throw new RuntimeException(e); }
     }
 }
 public class ObjectDemo {
@@ -664,11 +661,12 @@ true</pre>
 <li>If the hash codes are equal, the objects <i>may or may not</i> be equal (collisions are allowed).</li>
 <li>Use <code>Objects.hash(field1, field2, ...)</code> over exactly the fields used in <code>equals</code>.</li>
 </ul>
-<pre class="java">
-import java.util.*;
-class Key {
+<pre class="java">class Key {
     String id;  Key(String id) { this.id = id; }
-    @Override public boolean equals(Object o) { return o instanceof Key k &amp;&amp; id.equals(k.id); }
+    @Override public boolean equals(Object o) {
+        if (!(o instanceof Key)) return false;
+        return id.equals(((Key) o).id);
+    }
     // hashCode NOT overridden: this breaks the contract
 }
 class GoodKey extends Key {
@@ -677,17 +675,19 @@ class GoodKey extends Key {
 }
 public class HashDemo {
     public static void main(String[] args) {
-        Set&lt;Key&gt; bad = new HashSet&lt;&gt;();
-        bad.add(new Key("A")); bad.add(new Key("A"));
-        System.out.println(bad.size());       // normally 2: equal objects, different hash buckets
-        Set&lt;Key&gt; good = new HashSet&lt;&gt;();
-        good.add(new GoodKey("A")); good.add(new GoodKey("A"));
-        System.out.println(good.size());      // 1
+        Key a = new Key("A"), b = new Key("A");
+        System.out.println(a.equals(b));                      // true: equal objects ...
+        System.out.println(a.hashCode() == b.hashCode());     // false (normally): ... but different hash codes, contract broken
+        GoodKey c = new GoodKey("A"), d = new GoodKey("A");
+        System.out.println(c.equals(d));                      // true
+        System.out.println(c.hashCode() == d.hashCode());     // true: contract holds
     }
 }
 </pre>
-<pre class="output">2
-1</pre>
+<pre class="output">true
+false
+true
+true</pre>
 <h3>8.4 <code>Comparable</code>: natural ordering</h3>
 <p><code>java.lang.Comparable&lt;T&gt;</code> has one method, <code>int compareTo(T other)</code>. The class itself says how its objects are ordered, its <b>natural ordering</b>. The result: <b>negative</b> if <code>this &lt; other</code>, <b>0</b> if equal, <b>positive</b> if <code>this &gt; other</code>.</p>
 <ul>
@@ -698,17 +698,24 @@ public class HashDemo {
 </ul>
 <h3>8.5 <code>Comparator</code>: custom ordering</h3>
 <p><code>java.util.Comparator&lt;T&gt;</code> has <code>int compare(T a, T b)</code>. It lives <b>outside</b> the class, so you can have <b>many</b> different orderings, and you can sort classes you cannot modify. It is also a functional interface, so lambdas work.</p>
-<pre class="java">
-list.sort(Comparator.comparing(Student::getName));                                  // by name
-list.sort(Comparator.comparingInt(Student::getMarks).reversed());                   // marks descending
-list.sort(Comparator.comparingInt(Student::getMarks).reversed()
-                    .thenComparing(Student::getName));                              // multiple keys
+<pre class="java">class ByName implements Comparator&lt;Student&gt; {
+    public int compare(Student a, Student b) { return a.getName().compareTo(b.getName()); }       // by name
+}
+class ByMarksDesc implements Comparator&lt;Student&gt; {
+    public int compare(Student a, Student b) { return Integer.compare(b.getMarks(), a.getMarks()); }   // marks descending
+}
+class ByMarksDescThenName implements Comparator&lt;Student&gt; {                                          // multiple keys
+    public int compare(Student a, Student b) {
+        int byMarks = Integer.compare(b.getMarks(), a.getMarks());
+        return byMarks != 0 ? byMarks : a.getName().compareTo(b.getName());
+    }
+}
 </pre>
 <table>
 <tr><th>Basis</th><th>Comparable</th><th>Comparator</th></tr>
 <tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
 <tr><td>Method</td><td><code>compareTo(T o)</code> (one parameter)</td><td><code>compare(T o1, T o2)</code> (two parameters)</td></tr>
-<tr><td>Where written</td><td><b>Inside</b> the class being sorted</td><td><b>Separate</b> class / lambda</td></tr>
+<tr><td>Where written</td><td><b>Inside</b> the class being sorted</td><td><b>Separate</b> class</td></tr>
 <tr><td>Ordering</td><td>One <b>natural</b> order only</td><td><b>Multiple</b> custom orders</td></tr>
 <tr><td>Modifies the class?</td><td>Yes</td><td>No (works for classes you cannot edit)</td></tr>
 <tr><td>Sorting call</td><td><code>Collections.sort(list)</code></td><td><code>Collections.sort(list, cmp)</code> / <code>list.sort(cmp)</code></td></tr>
@@ -716,8 +723,7 @@ list.sort(Comparator.comparingInt(Student::getMarks).reversed()
 </table>
 
 <h3>8.6 Slide example: sorting with Comparable and Comparator</h3>
-<pre class="java">
-import java.util.*;
+<pre class="java">import java.util.Comparator;
 
 class Person implements Comparable&lt;Person&gt; {
     private String name; private int age;
@@ -730,18 +736,32 @@ class PersonNameComparator implements Comparator&lt;Person&gt; {
     @Override public int compare(Person p1, Person p2) { return p1.getName().compareTo(p2.getName()); }  // custom: by name
 }
 public class SlideSort {
+    static void sortNatural(Person[] a) {                        // simple bubble sort using compareTo
+        for (int i = 0; i &lt; a.length - 1; i++)
+            for (int j = 0; j &lt; a.length - 1 - i; j++)
+                if (a[j].compareTo(a[j + 1]) &gt; 0) { Person t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }
+    }
+    static void sortBy(Person[] a, Comparator&lt;Person&gt; c) {       // same sort, but order decided by a Comparator
+        for (int i = 0; i &lt; a.length - 1; i++)
+            for (int j = 0; j &lt; a.length - 1 - i; j++)
+                if (c.compare(a[j], a[j + 1]) &gt; 0) { Person t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }
+    }
+    static void show(String label, Person[] a) {
+        System.out.print(label);
+        for (Person p : a) System.out.print(p + " ");
+        System.out.println();
+    }
     public static void main(String[] args) {
-        List&lt;Person&gt; personList = new ArrayList&lt;&gt;(List.of(
-            new Person("Meena", 30), new Person("Asha", 25), new Person("Ravi", 20)));
-        Collections.sort(personList);                                // Comparable: sorts by age (default)
-        System.out.println("By age : " + personList);
-        Collections.sort(personList, new PersonNameComparator());    // Comparator: sorts by name (custom)
-        System.out.println("By name: " + personList);
+        Person[] people = { new Person("Meena", 30), new Person("Asha", 25), new Person("Ravi", 20) };
+        sortNatural(people);                                     // Comparable: sorts by age (default)
+        show("By age : ", people);
+        sortBy(people, new PersonNameComparator());              // Comparator: sorts by name (custom)
+        show("By name: ", people);
     }
 }
 </pre>
-<pre class="output">By age : [Ravi(20), Asha(25), Meena(30)]
-By name: [Asha(25), Meena(30), Ravi(20)]</pre>
+<pre class="output">By age : Ravi(20) Asha(25) Meena(30)
+By name: Asha(25) Meena(30) Ravi(20)</pre>
 
 <div class="box note"><span class="lbl">Remember</span><b>equals</b> answers "same?", <b>Comparable / Comparator</b> answer "which comes first?". A class used in a <code>HashSet</code> needs <code>equals</code>+<code>hashCode</code>. A class used in a <code>TreeSet</code> needs <code>Comparable</code> (or a <code>Comparator</code>).</div>
 

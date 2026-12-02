@@ -239,12 +239,10 @@ class Square extends Shape {
 <li><b>JavaBean convention.</b> Private fields, a public no-argument constructor, and <code>getX()</code>/<code>setX()</code> (<code>isX()</code> for booleans). Frameworks rely on it.</li>
 </ul>
 <div class="box warn"><span class="lbl">Common pitfall: leaking a mutable reference</span>A getter that returns a mutable field (an array or <code>List</code>) hands the caller the real object, which breaks encapsulation. Return a <b>copy</b> (defensive copy) or an unmodifiable view.</div>
-<pre class="java">
-class Team {
-    private final java.util.List&lt;String&gt; players = new java.util.ArrayList&lt;&gt;();
-    void add(String p) { players.add(p); }
-    java.util.List&lt;String&gt; leaky()  { return players; }                          // BAD: caller can clear() it
-    java.util.List&lt;String&gt; safe()   { return java.util.List.copyOf(players); }   // GOOD: read-only copy
+<pre class="java">class Team {
+    private final String[] players = {"Asha", "Ravi"};
+    String[] leaky() { return players; }                  // BAD: caller can overwrite the elements
+    String[] safe()  { return players.clone(); }          // GOOD: caller gets a copy
 }
 </pre>
 
@@ -326,13 +324,25 @@ class Order2 {
 
 <h3 id="inheritance-vs-composition-for-reuse">Inheritance vs composition for reuse</h3>
 <p>The same reuse goal can be reached two ways:</p>
-<pre class="java">
-// Inheritance: Stack IS-A ArrayList (wrong: exposes add(), remove(i) and more)
-class BadStack extends java.util.ArrayList&lt;Integer&gt; { }
+<pre class="java">class IntList {                                           // a simple list written by us
+    private int[] items = new int[10];
+    private int size = 0;
+    public void add(int x) { items[size++] = x; }
+    public int get(int i)  { return items[i]; }
+    public int remove(int i) {
+        int v = items[i];
+        for (int k = i; k &lt; size - 1; k++) items[k] = items[k + 1];
+        size--;
+        return v;
+    }
+    public int size() { return size; }
+}
+// Inheritance: Stack IS-A IntList (wrong: exposes add(), get(i), remove(i) and more)
+class BadStack extends IntList { }
 
 // Composition: Stack HAS-A list and exposes only what it should
 class GoodStack {
-    private final java.util.ArrayList&lt;Integer&gt; data = new java.util.ArrayList&lt;&gt;();
+    private final IntList data = new IntList();
     void push(int x) { data.add(x); }                    // delegation
     int  pop()       { return data.remove(data.size() - 1); }
 }
@@ -407,10 +417,7 @@ class GoodStack {
 <li><b>Library ◆ Loan</b> is <b>composition</b>: a loan record has no meaning without the library that created it.</li>
 <li><b>Librarian — Library</b> and <b>Member — Loan — Book</b> are plain <b>associations</b> (independent objects that merely know about each other).</li>
 </ul>
-<pre class="java">
-import java.util.*;
-
-class Book {
+<pre class="java">class Book {
     private final String title; private boolean available = true;
     Book(String title) { this.title = title; }
     String getTitle()  { return title; }
@@ -418,19 +425,20 @@ class Book {
     void setAvailable(boolean a) { available = a; }
 }
 class Member {
-    private final String name; private final List&lt;Book&gt; borrowed = new ArrayList&lt;&gt;();
+    private final String name; private final Book[] borrowed = new Book[5]; private int count = 0;
     Member(String name) { this.name = name; }
     String getName() { return name; }
-    List&lt;Book&gt; getBorrowed() { return borrowed; }
+    int borrowedCount() { return count; }
+    void borrow(Book b) { borrowed[count++] = b; }
 }
 class Library {
-    private final List&lt;Book&gt; books = new ArrayList&lt;&gt;();       // aggregation
-    private final List&lt;Member&gt; members = new ArrayList&lt;&gt;();   // aggregation
-    void addBook(Book b) { books.add(b); }
-    void join(Member m)  { members.add(m); }
+    private final Book[] books = new Book[100];       private int bookCount = 0;     // aggregation
+    private final Member[] members = new Member[50];  private int memberCount = 0;   // aggregation
+    void addBook(Book b) { books[bookCount++] = b; }
+    void join(Member m)  { members[memberCount++] = m; }
     boolean issue(Member m, Book b) {
-        if (!b.isAvailable() || m.getBorrowed().size() &gt;= 5) return false;
-        b.setAvailable(false); m.getBorrowed().add(b); return true;
+        if (!b.isAvailable() || m.borrowedCount() &gt;= 5) return false;
+        b.setAvailable(false); m.borrow(b); return true;
     }
 }
 public class LibraryApp {
@@ -701,16 +709,16 @@ public class Main {
 <h3 id="7-4-dependency">7.4 Dependency</h3>
 <p>The weakest link: class A <b>uses</b> class B temporarily, as a method parameter, local variable or return type, without keeping a reference as a field. If B changes, A may break. Example: <i>Customer uses PaymentGateway to pay</i>, <i>Report uses Printer</i>.</p>
 
-<pre class="java">
-class Student { String name; Student(String n) { name = n; } }
+<pre class="java">class Student { String name; Student(String n) { name = n; } }
 class Teacher {                              // ASSOCIATION: Teacher knows a Student
     private Student student;
     void teach(Student s) { this.student = s; }
 }
 class Book { String title; Book(String t) { title = t; } }
 class Library {                              // AGGREGATION: books are created outside
-    private java.util.List&lt;Book&gt; books = new java.util.ArrayList&lt;&gt;();
-    void add(Book b) { books.add(b); }       // book can outlive the library
+    private Book[] books = new Book[100];
+    private int count = 0;
+    void add(Book b) { books[count++] = b; } // book can outlive the library
 }
 class Engine { void start() { System.out.println("Engine on"); } }
 class Car {                                  // COMPOSITION: Car creates and owns its Engine
@@ -746,13 +754,11 @@ class Report {                               // DEPENDENCY: only a parameter, no
 <p><b>Why use interfaces?</b> (1) <b>Abstraction</b> by separating "what" from "how". (2) <b>Multiple inheritance</b>, since a class can implement many interfaces. (3) <b>Loose coupling</b>: code depends on the interface, so implementations can be swapped. (4) <b>Polymorphism</b>: one reference type, many implementations.</p>
 
 <h3 id="syntax-and-rules">Syntax and rules</h3>
-<pre class="java">
-interface Drawable {
+<pre class="java">interface Drawable {
     int MAX_SIZE = 100;                 // implicitly public static final (a constant)
     void draw();                        // implicitly public abstract
-    default void info() { System.out.println("Drawable shape"); }   // Java 8
-    static Drawable none() { return () -&gt; {}; }                      // Java 8, called via Drawable.none()
-    private void helper() { }                                         // Java 9, internal use
+    default void info() { System.out.println("Drawable shape"); }       // default method (Java 8)
+    static void describe() { System.out.println("Drawable utility"); }  // static method (Java 8), called as Drawable.describe()
 }
 class Circle implements Drawable {
     public void draw() { System.out.println("Drawing circle"); }   // must be public
@@ -900,13 +906,10 @@ class Duck implements Amphibious {
     public static void main(String[] a) {
         Swimmer s = new Duck();     // through this reference only swim() is visible
         s.swim();
-        Runnable r = () -&gt; System.out.println("lambda is an interface implementation");
-        r.run();
     }
 }
 </pre>
-<pre class="output">Duck swims
-lambda is an interface implementation</pre>
+<pre class="output">Duck swims</pre>
 
 <h3 id="multiple-inheritance-through-interfaces">Multiple inheritance through interfaces</h3>
 <p>Java does <b>not</b> allow a class to <code>extend</code> two classes (the <b>diamond problem</b>: if both parents define the same method, which one is inherited?). Interfaces avoid this because they carry no state and (traditionally) no implementation.</p>
@@ -1025,7 +1028,7 @@ public class Demo {
         Animal x = new Dog();      // UPCAST: implicit, always safe
         x.speak();                 // Woof  : decided at RUN time by the object (Dog)
         // x.fetch();              // compile error: the reference type Animal has no fetch()
-        if (x instanceof Dog d) d.fetch();   // DOWNCAST: explicit, checked at run time
+        if (x instanceof Dog) { Dog d = (Dog) x; d.fetch(); }   // DOWNCAST: explicit, checked at run time
     }
 }
 </pre>
@@ -1345,29 +1348,28 @@ Honda boot opened
 <tr><td>Library</td><td>books, members</td><td>addBook(), join(), issue()</td></tr>
 <tr><td>Librarian</td><td>employeeId</td><td>issueBook()</td></tr>
 </table>
-<pre class="java">
-import java.util.*;
-class Book {
+<pre class="java">class Book {
     private final String title; private boolean available = true;
     Book(String title) { this.title = title; }
+    String getTitle()  { return title; }
     boolean isAvailable() { return available; }
     void setAvailable(boolean a) { available = a; }
-    String getTitle() { return title; }
 }
 class Member {
-    private final String name; private final List&lt;Book&gt; borrowed = new ArrayList&lt;&gt;();
+    private final String name; private final Book[] borrowed = new Book[5]; private int count = 0;
     Member(String name) { this.name = name; }
-    List&lt;Book&gt; getBorrowed() { return borrowed; }
     String getName() { return name; }
+    int borrowedCount() { return count; }
+    void borrow(Book b) { borrowed[count++] = b; }
 }
 class Library {
-    private final List&lt;Book&gt; books = new ArrayList&lt;&gt;();
-    private final List&lt;Member&gt; members = new ArrayList&lt;&gt;();
-    void addBook(Book b) { books.add(b); }
-    void join(Member m)  { members.add(m); }
+    private final Book[] books = new Book[100];       private int bookCount = 0;     // aggregation
+    private final Member[] members = new Member[50];  private int memberCount = 0;   // aggregation
+    void addBook(Book b) { books[bookCount++] = b; }
+    void join(Member m)  { members[memberCount++] = m; }
     boolean issue(Member m, Book b) {
-        if (!b.isAvailable() || m.getBorrowed().size() &gt;= 5) return false;
-        b.setAvailable(false); m.getBorrowed().add(b); return true;
+        if (!b.isAvailable() || m.borrowedCount() &gt;= 5) return false;
+        b.setAvailable(false); m.borrow(b); return true;
     }
 }
 public class LibraryApp {
@@ -1376,8 +1378,8 @@ public class LibraryApp {
         Book b1 = new Book("Core Java");       // objects
         Member m1 = new Member("Asha");
         lib.addBook(b1); lib.join(m1);
-        System.out.println(lib.issue(m1, b1));
-        System.out.println(lib.issue(m1, b1));
+        System.out.println(lib.issue(m1, b1));   // true
+        System.out.println(lib.issue(m1, b1));   // false, already issued
     }
 }
 </pre>
@@ -1428,12 +1430,12 @@ false</pre>
 <tr><td>Librarian — Member</td><td><b>Association</b></td><td>A librarian serves members (issues and takes back books). They merely collaborate.</td></tr>
 </table>
 <p><b>Rule used:</b> <i>does the part survive the whole?</i> Yes → aggregation. No → composition. Just collaborates → association.</p>
-<pre class="java">
-class Library {
-    private final java.util.List&lt;Book&gt;   books   = new java.util.ArrayList&lt;&gt;();   // aggregation (added from outside)
-    private final java.util.List&lt;Member&gt; members = new java.util.ArrayList&lt;&gt;();   // aggregation
-    private final java.util.List&lt;Loan&gt;   loans   = new java.util.ArrayList&lt;&gt;();   // composition (created inside)
-    void issue(Member m, Book b) { loans.add(new Loan(m, b)); b.setAvailable(false); }
+<pre class="java">class Library {
+    private final Book[]   books   = new Book[100];    // aggregation (added from outside)
+    private final Member[] members = new Member[50];   // aggregation
+    private final Loan[]   loans   = new Loan[200];    // composition (created inside)
+    private int loanCount = 0;
+    void issue(Member m, Book b) { loans[loanCount++] = new Loan(m, b); b.setAvailable(false); }
 }
 </pre>
 </div></div>
@@ -1557,16 +1559,15 @@ public class Main {                                            // a different cl
 <tr><td>Strength</td><td>Weakest</td><td>Weak</td><td>Moderate</td><td>Strongest</td></tr>
 <tr><td>Example</td><td>Customer–Gateway</td><td>Teacher–Student</td><td>Library–Book</td><td>House–Room, Car–Engine</td></tr>
 </table>
-<pre class="java">
-class Printer { void print(String s) { System.out.println(s); } }
+<pre class="java">class Printer { void print(String s) { System.out.println(s); } }
 class Student { String name; }
 class Book    { String title; }
 class Engine  { void start() { System.out.println("Engine on"); } }
 
 class Report  { void publish(Printer p) { p.print("Report"); } }            // DEPENDENCY: parameter only
 class Teacher { Student student; void teach(Student s) { student = s; } }   // ASSOCIATION: field reference
-class Library { java.util.List&lt;Book&gt; books = new java.util.ArrayList&lt;&gt;();     // AGGREGATION: books come from outside
-                void add(Book b) { books.add(b); } }
+class Library { Book[] books = new Book[100]; int count = 0;                // AGGREGATION: books come from outside
+                void add(Book b) { books[count++] = b; } }
 class Car     { private final Engine engine = new Engine();                 // COMPOSITION: Car creates and owns Engine
                 void drive() { engine.start(); } }
 </pre>
