@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unit 4 · Multithreading — Advance Programming</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
-<body><div class="layout"><aside><div class="brand">Advance Programming</div><div class="sub">Java · Theory exam notes</div><h4>Pages</h4><a href="basics.html">Java Basics</a><a href="unit1.html">Unit 1 · OOP Foundations</a><a href="unit2.html">Unit 2 · Inheritance & Objects</a><a href="unit3.html">Unit 3 · Cloning, Exceptions, I/O, UML</a><a class="cur" href="unit4.html">Unit 4 · Multithreading</a><a data-h="1-introduction-to-multithreading" href="#1-introduction-to-multithreading">1. Introduction to multithreading</a><a class="t3" data-h="1-1-why-use-multithreading" href="#1-1-why-use-multithreading">1.1 Why use multithreading?</a><a class="t3" data-h="1-2-threads-vs-processes" href="#1-2-threads-vs-processes">1.2 Threads vs processes</a><a class="t3" data-h="1-3-best-practices-slides" href="#1-3-best-practices-slides">1.3 Best practices (slides)</a><a data-h="2-thread-life-cycle-and-thread-methods" href="#2-thread-life-cycle-and-thread-methods">2. Thread life cycle and thread methods</a><a class="t3" data-h="2-1-thread-methods-slides" href="#2-1-thread-methods-slides">2.1 Thread methods (slides)</a><a data-h="3-creating-threads-thread-class-and-runnable-interface" href="#3-creating-threads-thread-class-and-runnable-interface">3. Creating threads: Thread class and Runnable interface</a><a class="t3" data-h="3-1-method-1-extending-thread" href="#3-1-method-1-extending-thread">3.1 Method 1: extending Thread</a><a class="t3" data-h="3-2-method-2-implementing-runnable" href="#3-2-method-2-implementing-runnable">3.2 Method 2: implementing Runnable</a><a class="t3" data-h="3-3-runnable-vs-thread-slides" href="#3-3-runnable-vs-thread-slides">3.3 Runnable vs Thread (slides)</a><a class="t3" data-h="3-4-two-threads-running-concurrently-slide-example" href="#3-4-two-threads-running-concurrently-slide-example">3.4 Two threads running concurrently (slide example)</a><a class="t3" data-h="3-5-real-world-example-slides-download-and-process-a-file" href="#3-5-real-world-example-slides-download-and-process-a-file">3.5 Real-world example (slides): download and process a file</a><a class="t3" data-h="3-6-waiting-for-threads-with-join-added" href="#3-6-waiting-for-threads-with-join-added">3.6 Waiting for threads with join() (added)</a><a data-h="4-synchronization-and-inter-thread-communication-introduction" href="#4-synchronization-and-inter-thread-communication-introduction">4. Synchronization and inter-thread communication (introduction)</a><a class="t3" data-h="4-1-example-added-to-illustrate-the-slide-syntax" href="#4-1-example-added-to-illustrate-the-slide-syntax">4.1 Example (added, to illustrate the slide syntax)</a><a class="t3" data-h="4-2-inter-thread-communication-slides" href="#4-2-inter-thread-communication-slides">4.2 Inter-thread communication (slides)</a><a data-h="5-amdahl-s-law" href="#5-amdahl-s-law">5. Amdahl's law</a><a class="t3" data-h="5-1-formula" href="#5-1-formula">5.1 Formula</a><a class="t3" data-h="5-2-example-from-the-slides-p-0-7-n-4" href="#5-2-example-from-the-slides-p-0-7-n-4">5.2 Example from the slides (P = 0.7, N = 4)</a><a class="t3" data-h="5-3-maximum-speedup-infinite-processors" href="#5-3-maximum-speedup-infinite-processors">5.3 Maximum speedup (infinite processors)</a><a class="t3" data-h="5-4-diminishing-returns-graph" href="#5-4-diminishing-returns-graph">5.4 Diminishing returns (graph)</a><a class="t3" data-h="5-5-in-practice-and-limitations-slides" href="#5-5-in-practice-and-limitations-slides">5.5 In practice and limitations (slides)</a><a data-h="6-speedup" href="#6-speedup">6. Speedup</a><a class="t3" data-h="6-1-ideal-vs-real-speedup" href="#6-1-ideal-vs-real-speedup">6.1 Ideal vs real speedup</a><a class="t3" data-h="6-2-superlinear-speedup" href="#6-2-superlinear-speedup">6.2 Superlinear speedup</a><a class="t3" data-h="6-3-factors-affecting-speedup" href="#6-3-factors-affecting-speedup">6.3 Factors affecting speedup</a><a class="t3" data-h="6-4-scalability-examples-limitations" href="#6-4-scalability-examples-limitations">6.4 Scalability, examples, limitations</a><a data-h="7-parallel-efficiency" href="#7-parallel-efficiency">7. Parallel efficiency</a><a class="t3" data-h="7-1-examples-slides" href="#7-1-examples-slides">7.1 Examples (slides)</a><a class="t3" data-h="7-2-why-efficiency-is-below-100" href="#7-2-why-efficiency-is-below-100">7.2 Why efficiency is below 100%</a><a class="t3" data-h="7-3-efficiency-and-amdahl-s-law" href="#7-3-efficiency-and-amdahl-s-law">7.3 Efficiency and Amdahl's law</a><a class="t3" data-h="7-4-improving-parallel-efficiency-slides" href="#7-4-improving-parallel-efficiency-slides">7.4 Improving parallel efficiency (slides)</a><a data-h="8-multithreaded-client-server-application" href="#8-multithreaded-client-server-application">8. Multithreaded client-server application</a><a class="t3" data-h="8-1-components" href="#8-1-components">8.1 Components</a><a class="t3" data-h="8-2-server-side-slide-code" href="#8-2-server-side-slide-code">8.2 Server side (slide code)</a><a class="t3" data-h="8-3-client-side-slide-code" href="#8-3-client-side-slide-code">8.3 Client side (slide code)</a><a class="t3" data-h="8-4-a-self-contained-run-added" href="#8-4-a-self-contained-run-added">8.4 A self-contained run (added)</a><a class="t3" data-h="8-5-benefits-challenges-thread-pools-and-uses-slides" href="#8-5-benefits-challenges-thread-pools-and-uses-slides">8.5 Benefits, challenges, thread pools and uses (slides)</a><a data-h="9-thread-pools-executorservice-and-forkjoinpool" href="#9-thread-pools-executorservice-and-forkjoinpool">9. Thread pools: ExecutorService and ForkJoinPool</a><a class="t3" data-h="9-1-why-use-a-thread-pool" href="#9-1-why-use-a-thread-pool">9.1 Why use a thread pool?</a><a class="t3" data-h="9-2-executor-framework" href="#9-2-executor-framework">9.2 Executor framework</a><a class="t3" data-h="9-3-executorservice" href="#9-3-executorservice">9.3 ExecutorService</a><a class="t3" data-h="9-4-steps-to-create-and-use-a-thread-pool" href="#9-4-steps-to-create-and-use-a-thread-pool">9.4 Steps to create and use a thread pool</a><a class="t3" data-h="9-5-fixed-thread-pool-example-slides" href="#9-5-fixed-thread-pool-example-slides">9.5 Fixed thread pool example (slides)</a><a class="t3" data-h="9-6-types-of-executorservice-implementations-slides" href="#9-6-types-of-executorservice-implementations-slides">9.6 Types of ExecutorService implementations (slides)</a><a class="t3" data-h="9-7-forkjoinpool" href="#9-7-forkjoinpool">9.7 ForkJoinPool</a><a class="t3" data-h="9-8-forkjoinpool-vs-executorservice-slides" href="#9-8-forkjoinpool-vs-executorservice-slides">9.8 ForkJoinPool vs ExecutorService (slides)</a><a class="t3" data-h="9-9-advantages-and-challenges-slides" href="#9-9-advantages-and-challenges-slides">9.9 Advantages and challenges (slides)</a><a data-h="quick-revision-unit-4" href="#quick-revision-unit-4">Quick revision: Unit 4</a><a data-h="pyq-tracker-for-unit-4" href="#pyq-tracker-for-unit-4">PYQ tracker for Unit 4</a><a data-h="pyq-model-answers" href="#pyq-model-answers">PYQ model answers</a><a class="t3" data-h="thread-phases-life-cycle-and-four-threads-using-runnable" href="#thread-phases-life-cycle-and-four-threads-using-runnable">Thread phases (life cycle) and four threads using Runnable</a><a class="t3" data-h="ways-to-create-multithreaded-programs-and-their-differences" href="#ways-to-create-multithreaded-programs-and-their-differences">Ways to create multithreaded programs and their differences</a><a class="t3" data-h="synchronization-in-java" href="#synchronization-in-java">Synchronization in Java</a><a class="t3" data-h="amdahl-s-law-speedup-and-efficiency-80-parallel-4-processors" href="#amdahl-s-law-speedup-and-efficiency-80-parallel-4-processors">Amdahl's law, speedup and efficiency (80% parallel, 4 processors)</a><a class="t3" data-h="amdahl-s-law-formula-example-and-effect-on-performance" href="#amdahl-s-law-formula-example-and-effect-on-performance">Amdahl's law: formula, example and effect on performance</a><a class="t3" data-h="amdahl-s-law-75-parallel-on-four-processors" href="#amdahl-s-law-75-parallel-on-four-processors">Amdahl's law: 75% parallel on four processors</a><a class="t3" data-h="steps-for-creating-a-thread-pool-and-its-risks" href="#steps-for-creating-a-thread-pool-and-its-risks">Steps for creating a thread pool, and its risks</a><a class="t3" data-h="thread-life-cycle-executorservice-program-and-its-advantages" href="#thread-life-cycle-executorservice-program-and-its-advantages">Thread life cycle, ExecutorService program and its advantages</a><a href="unit5.html">Unit 5 · Design Patterns</a><button class="toggle" id="tg">Toggle dark / light</button></aside>
+<body><div class="layout"><aside><div class="brand">Advance Programming</div><div class="sub">Java · Theory exam notes</div><h4>Pages</h4><a href="basics.html">Java Basics</a><a href="unit1.html">Unit 1 · OOP Foundations</a><a href="unit2.html">Unit 2 · Inheritance & Objects</a><a href="unit3.html">Unit 3 · Cloning, Exceptions, I/O, UML</a><a class="cur" href="unit4.html">Unit 4 · Multithreading</a><a data-h="1-introduction-to-multithreading" href="#1-introduction-to-multithreading">1. Introduction to multithreading</a><a class="t3" data-h="1-1-why-use-multithreading" href="#1-1-why-use-multithreading">1.1 Why use multithreading?</a><a class="t3" data-h="1-2-threads-vs-processes" href="#1-2-threads-vs-processes">1.2 Threads vs processes</a><a class="t3" data-h="1-3-best-practices-slides" href="#1-3-best-practices-slides">1.3 Best practices (slides)</a><a data-h="2-thread-life-cycle-and-thread-methods" href="#2-thread-life-cycle-and-thread-methods">2. Thread life cycle and thread methods</a><a class="t3" data-h="2-1-thread-methods-slides" href="#2-1-thread-methods-slides">2.1 Thread methods (slides)</a><a data-h="3-creating-threads-thread-class-and-runnable-interface" href="#3-creating-threads-thread-class-and-runnable-interface">3. Creating threads: Thread class and Runnable interface</a><a class="t3" data-h="3-1-method-1-extending-thread" href="#3-1-method-1-extending-thread">3.1 Method 1: extending Thread</a><a class="t3" data-h="3-2-method-2-implementing-runnable" href="#3-2-method-2-implementing-runnable">3.2 Method 2: implementing Runnable</a><a class="t3" data-h="3-3-runnable-vs-thread-slides" href="#3-3-runnable-vs-thread-slides">3.3 Runnable vs Thread (slides)</a><a class="t3" data-h="3-4-two-threads-running-concurrently-slide-example" href="#3-4-two-threads-running-concurrently-slide-example">3.4 Two threads running concurrently (slide example)</a><a class="t3" data-h="3-5-real-world-example-slides-download-and-process-a-file" href="#3-5-real-world-example-slides-download-and-process-a-file">3.5 Real-world example (slides): download and process a file</a><a class="t3" data-h="3-6-waiting-for-threads-with-join-added" href="#3-6-waiting-for-threads-with-join-added">3.6 Waiting for threads with join() (added)</a><a data-h="4-synchronization-and-inter-thread-communication-introduction" href="#4-synchronization-and-inter-thread-communication-introduction">4. Synchronization and inter-thread communication (introduction)</a><a class="t3" data-h="4-1-example-added-to-illustrate-the-slide-syntax" href="#4-1-example-added-to-illustrate-the-slide-syntax">4.1 Example (added, to illustrate the slide syntax)</a><a class="t3" data-h="4-2-inter-thread-communication-slides" href="#4-2-inter-thread-communication-slides">4.2 Inter-thread communication (slides)</a><a class="t3" data-h="4-3-race-condition-in-more-detail-added-from-geeksforgeeks-not-in-the-slides" href="#4-3-race-condition-in-more-detail-added-from-geeksforgeeks-not-in-the-slides">4.3 Race condition in more detail (added from GeeksforGeeks, not in the slides)</a><a data-h="5-amdahl-s-law" href="#5-amdahl-s-law">5. Amdahl's law</a><a class="t3" data-h="5-1-formula" href="#5-1-formula">5.1 Formula</a><a class="t3" data-h="5-2-example-from-the-slides-p-0-7-n-4" href="#5-2-example-from-the-slides-p-0-7-n-4">5.2 Example from the slides (P = 0.7, N = 4)</a><a class="t3" data-h="5-3-maximum-speedup-infinite-processors" href="#5-3-maximum-speedup-infinite-processors">5.3 Maximum speedup (infinite processors)</a><a class="t3" data-h="5-4-diminishing-returns-graph" href="#5-4-diminishing-returns-graph">5.4 Diminishing returns (graph)</a><a class="t3" data-h="5-5-in-practice-and-limitations-slides" href="#5-5-in-practice-and-limitations-slides">5.5 In practice and limitations (slides)</a><a data-h="6-speedup" href="#6-speedup">6. Speedup</a><a class="t3" data-h="6-1-ideal-vs-real-speedup" href="#6-1-ideal-vs-real-speedup">6.1 Ideal vs real speedup</a><a class="t3" data-h="6-2-superlinear-speedup" href="#6-2-superlinear-speedup">6.2 Superlinear speedup</a><a class="t3" data-h="6-3-factors-affecting-speedup" href="#6-3-factors-affecting-speedup">6.3 Factors affecting speedup</a><a class="t3" data-h="6-4-scalability-examples-limitations" href="#6-4-scalability-examples-limitations">6.4 Scalability, examples, limitations</a><a data-h="7-parallel-efficiency" href="#7-parallel-efficiency">7. Parallel efficiency</a><a class="t3" data-h="7-1-examples-slides" href="#7-1-examples-slides">7.1 Examples (slides)</a><a class="t3" data-h="7-2-why-efficiency-is-below-100" href="#7-2-why-efficiency-is-below-100">7.2 Why efficiency is below 100%</a><a class="t3" data-h="7-3-efficiency-and-amdahl-s-law" href="#7-3-efficiency-and-amdahl-s-law">7.3 Efficiency and Amdahl's law</a><a class="t3" data-h="7-4-improving-parallel-efficiency-slides" href="#7-4-improving-parallel-efficiency-slides">7.4 Improving parallel efficiency (slides)</a><a data-h="8-multithreaded-client-server-application" href="#8-multithreaded-client-server-application">8. Multithreaded client-server application</a><a class="t3" data-h="8-1-components" href="#8-1-components">8.1 Components</a><a class="t3" data-h="8-2-server-side-slide-code" href="#8-2-server-side-slide-code">8.2 Server side (slide code)</a><a class="t3" data-h="8-3-client-side-slide-code" href="#8-3-client-side-slide-code">8.3 Client side (slide code)</a><a class="t3" data-h="8-4-a-self-contained-run-added" href="#8-4-a-self-contained-run-added">8.4 A self-contained run (added)</a><a class="t3" data-h="8-5-benefits-challenges-thread-pools-and-uses-slides" href="#8-5-benefits-challenges-thread-pools-and-uses-slides">8.5 Benefits, challenges, thread pools and uses (slides)</a><a class="t3" data-h="8-6-more-on-multithreaded-servers-added-from-geeksforgeeks-not-in-the-slides" href="#8-6-more-on-multithreaded-servers-added-from-geeksforgeeks-not-in-the-slides">8.6 More on multithreaded servers (added from GeeksforGeeks, not in the slides)</a><a data-h="9-thread-pools-executorservice-and-forkjoinpool" href="#9-thread-pools-executorservice-and-forkjoinpool">9. Thread pools: ExecutorService and ForkJoinPool</a><a class="t3" data-h="9-1-why-use-a-thread-pool" href="#9-1-why-use-a-thread-pool">9.1 Why use a thread pool?</a><a class="t3" data-h="9-2-executor-framework" href="#9-2-executor-framework">9.2 Executor framework</a><a class="t3" data-h="9-3-executorservice" href="#9-3-executorservice">9.3 ExecutorService</a><a class="t3" data-h="9-4-steps-to-create-and-use-a-thread-pool" href="#9-4-steps-to-create-and-use-a-thread-pool">9.4 Steps to create and use a thread pool</a><a class="t3" data-h="9-5-fixed-thread-pool-example-slides" href="#9-5-fixed-thread-pool-example-slides">9.5 Fixed thread pool example (slides)</a><a class="t3" data-h="9-6-types-of-executorservice-implementations-slides" href="#9-6-types-of-executorservice-implementations-slides">9.6 Types of ExecutorService implementations (slides)</a><a class="t3" data-h="9-7-forkjoinpool" href="#9-7-forkjoinpool">9.7 ForkJoinPool</a><a class="t3" data-h="9-8-forkjoinpool-vs-executorservice-slides" href="#9-8-forkjoinpool-vs-executorservice-slides">9.8 ForkJoinPool vs ExecutorService (slides)</a><a class="t3" data-h="9-9-advantages-and-challenges-slides" href="#9-9-advantages-and-challenges-slides">9.9 Advantages and challenges (slides)</a><a class="t3" data-h="9-10-more-on-thread-pools-added-from-geeksforgeeks-not-in-the-slides" href="#9-10-more-on-thread-pools-added-from-geeksforgeeks-not-in-the-slides">9.10 More on thread pools (added from GeeksforGeeks, not in the slides)</a><a data-h="quick-revision-unit-4" href="#quick-revision-unit-4">Quick revision: Unit 4</a><a data-h="pyq-tracker-for-unit-4" href="#pyq-tracker-for-unit-4">PYQ tracker for Unit 4</a><a data-h="pyq-model-answers" href="#pyq-model-answers">PYQ model answers</a><a class="t3" data-h="thread-phases-life-cycle-and-four-threads-using-runnable" href="#thread-phases-life-cycle-and-four-threads-using-runnable">Thread phases (life cycle) and four threads using Runnable</a><a class="t3" data-h="ways-to-create-multithreaded-programs-and-their-differences" href="#ways-to-create-multithreaded-programs-and-their-differences">Ways to create multithreaded programs and their differences</a><a class="t3" data-h="synchronization-in-java" href="#synchronization-in-java">Synchronization in Java</a><a class="t3" data-h="amdahl-s-law-speedup-and-efficiency-80-parallel-4-processors" href="#amdahl-s-law-speedup-and-efficiency-80-parallel-4-processors">Amdahl's law, speedup and efficiency (80% parallel, 4 processors)</a><a class="t3" data-h="amdahl-s-law-formula-example-and-effect-on-performance" href="#amdahl-s-law-formula-example-and-effect-on-performance">Amdahl's law: formula, example and effect on performance</a><a class="t3" data-h="amdahl-s-law-75-parallel-on-four-processors" href="#amdahl-s-law-75-parallel-on-four-processors">Amdahl's law: 75% parallel on four processors</a><a class="t3" data-h="steps-for-creating-a-thread-pool-and-its-risks" href="#steps-for-creating-a-thread-pool-and-its-risks">Steps for creating a thread pool, and its risks</a><a class="t3" data-h="thread-life-cycle-executorservice-program-and-its-advantages" href="#thread-life-cycle-executorservice-program-and-its-advantages">Thread life cycle, ExecutorService program and its advantages</a><a href="unit5.html">Unit 5 · Design Patterns</a><button class="toggle" id="tg">Toggle dark / light</button></aside>
 <main><h1>Unit 4 — Multithreading, Parallel Performance and Thread Pools</h1><p class="lead">Threads and their life cycle, Runnable and Thread, Amdahl's law, speedup, parallel efficiency, the multithreaded client-server application and thread pools (ExecutorService, ForkJoinPool).</p><div class="box note"><span class="lbl">Scope of Unit 4 (after your syllabus cuts)</span>Introduction to multithreading · Amdahl's law · speedup · parallel efficiency · thread creation (<code>Runnable</code>, <code>Thread</code>) · multithreaded client-server application · thread pools (<code>ExecutorService</code>, <code>ForkJoinPool</code>). <b>Not included</b> because they were deleted: JavaFX (event-driven programming), task granularity, and from Unit 5 mutual exclusion, monitor locks, deadlocks, the Java memory model and producer-consumer. The content follows your professor's slides; the few things I added are marked <b>(added)</b>. Exam answers are at the end.</div>
 
 <h2 id="1-introduction-to-multithreading">1. Introduction to multithreading</h2>
@@ -166,12 +166,10 @@ public class Main {
 Downloading file...
 Processing file...</pre>
 <h3 id="3-6-waiting-for-threads-with-join-added">3.6 Waiting for threads with <code>join()</code> <b>(added)</b></h3>
-<pre class="java">class Task implements Runnable {
-    public void run() { System.out.println("worker finished"); }
-}
+<pre class="java">
 public class JoinDemo {
     public static void main(String[] args) throws InterruptedException {
-        Thread t = new Thread(new Task());
+        Thread t = new Thread(() -&gt; System.out.println("worker finished"));
         t.start();
         t.join();                                   // main waits here until t terminates
         System.out.println("main continues after join, alive = " + t.isAlive());
@@ -191,20 +189,17 @@ public synchronized void syncMethod() {
 }
 </pre>
 <h3 id="4-1-example-added-to-illustrate-the-slide-syntax">4.1 Example <b>(added, to illustrate the slide syntax)</b></h3>
-<pre class="java">class Counter {
+<pre class="java">
+class Counter {
     private int count = 0;
     public synchronized void increment() { count++; }     // one thread at a time
     public int get() { return count; }
 }
-class IncrementTask implements Runnable {
-    private final Counter c;
-    IncrementTask(Counter c) { this.c = c; }
-    public void run() { for (int i = 0; i &lt; 1000; i++) c.increment(); }
-}
 public class SyncDemo {
     public static void main(String[] args) throws InterruptedException {
         Counter c = new Counter();
-        Thread t1 = new Thread(new IncrementTask(c)), t2 = new Thread(new IncrementTask(c));
+        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); };
+        Thread t1 = new Thread(task), t2 = new Thread(task);
         t1.start(); t2.start();
         t1.join(); t2.join();
         System.out.println("Count = " + c.get());
@@ -226,6 +221,22 @@ synchronized (obj) {
 }
 </pre>
 <p>These methods must be called from inside a <code>synchronized</code> block on the same object.</p>
+
+<h3 id="4-3-race-condition-in-more-detail-added-from-geeksforgeeks-not-in-the-slides">4.3 Race condition in more detail <b>(added from GeeksforGeeks, not in the slides)</b></h3>
+<p>The slides define a race condition and show the 2000-count example in <a href="unit5.html#9-race-conditions">Unit 5, section 9</a>. GeeksforGeeks adds the following explanation.</p>
+<ul>
+<li><b>What it is:</b> multiple threads read and write the same shared variable at the same time. A typical <b>lost update</b>: thread A reads the value, thread B reads the same value before A writes, A writes its result, then B writes and overwrites A's update.</li>
+<li><b>Why it happens in Java:</b> (1) several threads access shared <b>mutable</b> data and at least one modifies it; (2) there is <b>no proper synchronization</b>, so operations interleave unpredictably; (3) the operation is <b>not atomic</b>: <code>count++</code> looks like one step but is really read, add, write.</li>
+</ul>
+<table>
+<tr><th>Type of race condition</th><th>Meaning</th></tr>
+<tr><td>Read-modify-write</td><td>read a value, change it and write it back without synchronization (the <code>count++</code> case)</td></tr>
+<tr><td>Check-then-act</td><td>a thread checks a condition, but it changes before the thread acts on it</td></tr>
+<tr><td>Initialization race</td><td>several threads initialise a shared resource at once (e.g. an unsynchronized lazy singleton)</td></tr>
+<tr><td>Data visibility race</td><td>a thread sees a stale value because of caching or reordering</td></tr>
+<tr><td>Order violation race</td><td>the program needs operations in a particular order, but threads run them in another</td></tr>
+</table>
+<p><b>Prevention:</b> make the critical section <code>synchronized</code> (a synchronized method or block), so only one thread runs it at a time; this is the fix that is in your syllabus. (GeeksforGeeks also lists explicit locks, atomic variables such as <code>AtomicInteger</code>, and <code>volatile</code> for visibility; these go beyond your slides.)</p>
 
 <h2 id="5-amdahl-s-law">5. Amdahl's law</h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q4c</span><span class="tag">Endsem 2025 · Q4c</span><span class="tag">Endsem 2026 · Q4b</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-amdahl-24">Amdahl's law, speedup and efficiency (80% parallel, 4 processors)</a> · <a href="#q-amdahl-25">Amdahl's law: formula, example and effect on performance</a> · <a href="#q-amdahl-26">Amdahl's law: 75% parallel on four processors</a></p>
@@ -440,34 +451,30 @@ public class Client {
 </pre>
 <h3 id="8-4-a-self-contained-run-added">8.4 A self-contained run <b>(added)</b></h3>
 <p>This program starts the server in a background thread and connects <b>two clients at the same time</b>; the two handler threads serve them independently.</p>
-<pre class="java">import java.io.*;
+<pre class="java">
+import java.io.*;
 import java.net.*;
 
-class Handler extends Thread {
-    private final Socket s;
-    Handler(Socket s) { this.s = s; }
-    public void run() {
-        try {
-            BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
-            PrintWriter out = new PrintWriter(s.getOutputStream(), true);
-            String line;
-            while ((line = in.readLine()) != null) out.println("Server: " + line);
-        } catch (IOException e) { }
-    }
-}
-class Acceptor extends Thread {                               // accepts two clients, one Handler thread each
-    private final ServerSocket server;
-    Acceptor(ServerSocket server) { this.server = server; }
-    public void run() {
-        try { for (int i = 0; i &lt; 2; i++) new Handler(server.accept()).start(); }
-        catch (IOException e) { }
-    }
-}
 public class EchoDemo {
+    static class Handler extends Thread {
+        private final Socket s;
+        Handler(Socket s) { this.s = s; }
+        public void run() {
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+                 PrintWriter out = new PrintWriter(s.getOutputStream(), true)) {
+                String line;
+                while ((line = in.readLine()) != null) out.println("Server: " + line);
+            } catch (IOException e) { }
+        }
+    }
     public static void main(String[] args) throws Exception {
-        ServerSocket server = new ServerSocket(0);            // any free port
+        ServerSocket server = new ServerSocket(0);                 // any free port
         int port = server.getLocalPort();
-        new Acceptor(server).start();
+        Thread acceptor = new Thread(() -&gt; {
+            try { for (int i = 0; i &lt; 2; i++) new Handler(server.accept()).start(); }
+            catch (IOException e) { }
+        });
+        acceptor.start();
 
         Socket c1 = new Socket("localhost", port), c2 = new Socket("localhost", port);   // both connected now
         PrintWriter w1 = new PrintWriter(c1.getOutputStream(), true), w2 = new PrintWriter(c2.getOutputStream(), true);
@@ -497,6 +504,17 @@ while (true) {
 }
 </pre>
 <p><b>Real-world uses:</b> web servers (Apache, Nginx) handling many HTTP requests, chat applications, game servers, file servers (uploads and downloads).</p>
+
+<p><b>Conclusion (slides):</b> multithreaded client-server applications handle multiple client requests concurrently, improving scalability and performance. Java provides easy mechanisms for this using sockets, threads and executor services.</p>
+<h3 id="8-6-more-on-multithreaded-servers-added-from-geeksforgeeks-not-in-the-slides">8.6 More on multithreaded servers <b>(added from GeeksforGeeks, not in the slides)</b></h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td><b>Quick and efficient:</b> responds quickly as client queries increase<br><b>Waiting time decreases:</b> in a single-threaded server users wait for the running request to finish; here all users are served at once<br><b>Threads are independent:</b> a new thread is created each time a client connects<br><b>Errors are isolated:</b> a problem in one client's thread does not disturb the others</td><td><b>Complicated code:</b> harder to write than a single-threaded server<br><b>Debugging is difficult:</b> the origin of an error is hard to find</td></tr>
+</table>
+<ul>
+<li><b>Handler as <code>Runnable</code>:</b> the per-client handler can implement <code>Runnable</code> (passed to <code>new Thread(handler).start()</code>) instead of extending <code>Thread</code>, as the slide code does. A real handler also closes its socket and streams in a <code>finally</code> block when the client disconnects (e.g. when the user types "exit").</li>
+<li><b>To run:</b> compile the server and client, start the <b>server first</b>, then start one or more clients (each in its own terminal) to see several clients served at once.</li>
+</ul>
 
 <h2 id="9-thread-pools-executorservice-and-forkjoinpool">9. Thread pools: <code>ExecutorService</code> and <code>ForkJoinPool</code></h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q4a</span><span class="tag">Endsem 2026 · Q4a</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-pool-steps">Steps for creating a thread pool, and its risks</a> · <a href="#q-pool-prog">Thread life cycle, ExecutorService program and its advantages</a></p>
@@ -658,6 +676,24 @@ public class ForkJoinExample {
 <tr><td><b>Optimised resource usage:</b> thread reuse<br><b>Scalability:</b> many tasks without overwhelming the system<br><b>Task queuing:</b> orderly execution as threads free up<br><b>Improved performance</b></td><td><b>Deadlocks:</b> improper synchronisation can hang tasks<br><b>Thread starvation:</b> too many long-running tasks block others<br><b>Task rejection:</b> a full pool may reject tasks unless handled (e.g. <code>RejectedExecutionHandler</code>)<br><b>Overhead with large pools:</b> too many threads cause resource contention</td></tr>
 </table>
 <p><b>Conclusion (slides):</b> ExecutorService is ideal for general-purpose task execution; ForkJoinPool is best for recursive, parallelisable tasks.</p>
+
+<h3 id="9-10-more-on-thread-pools-added-from-geeksforgeeks-not-in-the-slides">9.10 More on thread pools <b>(added from GeeksforGeeks, not in the slides)</b></h3>
+<p><b>How a fixed pool works (3 worker threads, 5 tasks):</b> (1) the workers are idle and the tasks are placed in the task queue; (2) tasks 1 to 3 are assigned to the three workers while tasks 4 and 5 wait in the queue; (3) as soon as a worker finishes, it is <b>reused</b> for the next waiting task, so threads 1 and 2 take tasks 4 and 5. The actual order of execution can vary.</p>
+<table>
+<tr><th>Method</th><th>What it does</th></tr>
+<tr><td><code>execute(Runnable)</code></td><td>runs a task (inherited from <code>Executor</code>)</td></tr>
+<tr><td><code>submit(...)</code></td><td>submits a task; unlike <code>execute()</code> it returns a <code>Future</code> that can report the result or an exception</td></tr>
+<tr><td><code>shutdown()</code></td><td>orderly shutdown: running and queued tasks finish, new tasks are rejected</td></tr>
+<tr><td><code>shutdownNow()</code></td><td>forceful: tries to stop running tasks and returns the tasks that never started</td></tr>
+<tr><td><code>isShutdown()</code>, <code>isTerminated()</code></td><td>report whether shutdown was requested / all tasks have completed after shutdown</td></tr>
+<tr><td><code>awaitTermination(timeout, unit)</code></td><td>blocks until all tasks finish or the timeout expires</td></tr>
+<tr><td><code>invokeAll()</code>, <code>invokeAny()</code></td><td>run a collection of tasks (all of them / any one of them)</td></tr>
+</table>
+<ul>
+<li><b>ExecutorService life cycle:</b> <b>Running</b> (after creation by a factory method) → <b>Shutting down</b> (after <code>shutdown()</code>, graceful or abrupt) → <b>Terminated</b> (all tasks complete).</li>
+<li><b>Another factory method:</b> <code>Executors.newWorkStealingPool()</code> creates a pool that uses work stealing.</li>
+<li><b>Fork/Join detail:</b> a task is split into sub-tasks, they run in parallel, then <code>join()</code> merges the results. In ForkJoinPool a worker blocked in <code>join()</code> can <b>steal</b> pending tasks from other workers; with a plain ExecutorService, workers waiting on results just stay blocked, so it is a poor fit for recursive problems. ForkJoinPool is itself an <code>ExecutorService</code> implementation that uses a deque per worker, while a fixed ExecutorService keeps waiting tasks in one blocking queue.</li>
+</ul>
 
 <div class="revision">
 <h2 id="quick-revision-unit-4">Quick revision: Unit 4</h2>
