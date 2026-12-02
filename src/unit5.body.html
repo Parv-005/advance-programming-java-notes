@@ -1,4 +1,4 @@
-<div class="box note"><span class="lbl">Scope of Unit 5 (after your syllabus cuts)</span>Introduction to design patterns and six patterns: <b>Singleton, Factory Method, Adapter, Façade, Observer, State</b>. Each has its definition, structure, a <b>UML class diagram</b>, a verified Java program, pros and cons and uses. <b>Not included</b> because they were deleted: mutual exclusion, monitor locks, deadlocks, Java memory model, producer-consumer, and the patterns Iterator, Flyweight, Strategy, Template Method, Prototype, Decorator, Composite, Proxy and Chain of Responsibility.</div>
+<div class="box note"><span class="lbl">Scope of Unit 5 (after your syllabus cuts)</span>Introduction to design patterns and six patterns: <b>Singleton, Factory Method, Adapter, Façade, Observer, State</b>. Each has its definition, structure, a <b>UML class diagram</b>, a verified Java program, pros and cons and uses. Also covered: <b>race conditions</b> (section 9). <b>Not included</b> because they were deleted: monitor locks, deadlocks, the rest of the mutual-exclusion slides, Java memory model, producer-consumer, and the patterns Iterator, Flyweight, Strategy, Template Method, Prototype, Decorator, Composite, Proxy and Chain of Responsibility.</div>
 
 <h2>1. Introduction to design patterns</h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q5b (role of patterns)</span><span class="tag">Endsem 2026 · Q5c</span></span>
@@ -229,6 +229,50 @@ Handling state B</pre>
 </table>
 <div class="box note"><span class="lbl">UML symbols in the class diagrams</span><b>Dashed line with hollow triangle</b>: implements an interface. <b>Solid line with hollow triangle</b>: extends a class. <b>Solid arrow</b>: association (has a reference). <b>Dashed arrow</b>: dependency (creates or calls). <code>«interface»</code>: interface. <code>-</code> private, <code>+</code> public.</div>
 
+<h2>9. Race conditions</h2>
+<span class="tags"><span class="tag">Endsem 2024 · Q5c</span><span class="tag">Endsem 2025 · Q5a</span><span class="tag">Endsem 2026 · Q5a</span></span>
+<div class="box def"><span class="lbl">Definition (slides)</span>A <b>race condition</b> is a situation where the <b>outcome of a program depends on the non-deterministic timing of multiple threads accessing shared data concurrently</b>.</div>
+<ul>
+<li><b>Example:</b> two threads updating the same variable simultaneously, leading to inconsistent or incorrect results.</li>
+<li><b>Key problem:</b> without proper synchronization, threads can "race" to access shared resources, leading to unpredictable behaviour.</li>
+</ul>
+<h3>9.1 Mutual exclusion: the goal</h3>
+<p><b>Mutual exclusion</b> is a property ensuring that multiple threads or processes <b>cannot access shared resources (e.g. variables, memory) concurrently</b>. Its goal is to <b>prevent race conditions and ensure data consistency</b> in multithreaded applications.</p>
+<h3>9.2 Example of a race condition (slides)</h3>
+<p>Two threads each call <code>increment()</code> 1000 times on the same <code>Counter</code>. <code>count++</code> is the <b>critical section</b>: it is really three steps (read, add, write), and the two threads can interleave them and overwrite each other's updates.</p>
+<pre class="java">
+class Counter {
+    private int count = 0;
+    public void increment() { count++; }          // critical section
+    public int getCount() { return count; }
+}
+class IncrementTask implements Runnable {
+    private final Counter counter;
+    IncrementTask(Counter counter) { this.counter = counter; }
+    public void run() { for (int i = 0; i &lt; 1000; i++) counter.increment(); }
+}
+public class RaceConditionExample {
+    public static void main(String[] args) {
+        Counter counter = new Counter();
+        Thread thread1 = new Thread(new IncrementTask(counter));
+        Thread thread2 = new Thread(new IncrementTask(counter));
+        thread1.start();
+        thread2.start();
+        try {                                      // wait for threads to complete
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        System.out.println("Final count: " + counter.getCount());   // may not be 2000 due to the race condition
+    }
+}
+</pre>
+<pre class="output nd">Final count: 1873   (varies from run to run; it may or may not be 2000)</pre>
+<p><b>Result (slides):</b> due to the race condition, the final count may not be 2000. (The slide writes the task as a lambda; it is written as a named <code>Runnable</code> here.)</p>
+<h3>9.3 Preventing it</h3>
+<p>The slides prevent it with the <code>synchronized</code> keyword (a monitor lock) so that only one thread runs the critical section at a time. Monitor locks are outside your syllabus; the <code>synchronized</code> method syntax is in section 4 of Unit 4 and is enough here: declaring <code>public synchronized void increment()</code> makes the final count always 2000.</p>
+
 <div class="revision">
 <h2>Quick revision: Unit 5</h2>
 <ul>
@@ -239,6 +283,7 @@ Handling state B</pre>
 <li><b>Façade</b> (structural): simplified interface to a complex system (e.g. JDBC); hides subsystem complexity.</li>
 <li><b>Observer</b> (behavioural): one-to-many; subject notifies all observers of state changes (<code>attach</code>, <code>notifyAllObservers</code>, <code>update</code>). Use: UI events, data change notifications.</li>
 <li><b>State</b> (behavioural): behaviour changes with internal state; context delegates to the current State object via <code>setState()</code>. Use: vending machine, games.</li>
+<li><b>Race condition:</b> outcome depends on the unpredictable timing of threads accessing shared data (e.g. two threads doing <code>count++</code>, final count may not be 2000). Mutual exclusion = only one thread in the critical section at a time, which prevents it; fix with <code>synchronized</code>.</li>
 </ul>
 </div>
 
@@ -247,5 +292,6 @@ Handling state B</pre>
 <tr><th>Paper</th><th>Question</th><th>Answered in</th></tr>
 <tr><td>Endsem 2024</td><td>5b Producer-consumer (removed topic) and "role of design patterns in Java"</td><td><a href="#q-pattern-role">role of design patterns</a></td></tr>
 <tr><td>Endsem 2026</td><td>5c Explain any two creational and any two structural design patterns with real-world applications; illustrate one with a Java program</td><td><a href="#q-four-patterns">creational and structural patterns</a></td></tr>
-<tr><td>Endsem 2025 (5a-5c), Endsem 2024 (5c), Endsem 2026 (5a, 5b)</td><td>Mutual exclusion, race conditions, deadlock, monitor locks, producer-consumer</td><td>Removed from your syllabus, so not covered</td></tr>
+<tr><td>Endsem 2024 (5c), Endsem 2025 (5a), Endsem 2026 (5a)</td><td>Mutual exclusion and race conditions (the monitor-locks part of 2024 5c is removed)</td><td><a href="#q-race">race conditions</a></td></tr>
+<tr><td>Endsem 2025 (5b, 5c), Endsem 2026 (5b)</td><td>Deadlock, producer-consumer</td><td>Removed from your syllabus, so not covered</td></tr>
 </table>

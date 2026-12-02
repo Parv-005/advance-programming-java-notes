@@ -74,3 +74,46 @@ public class SingletonAnswer {
 <pre class="output">Config loaded once
 Same instance: true</pre>
 </div></div>
+
+<div class="qa" id="q-race"><h3>Race conditions and mutual exclusion</h3>
+<div class="q"><span class="src">Endsem 2025 · Q5a · 5 marks · CO5</span>Explain mutual exclusion and race conditions in detail with examples.</div>
+<div class="q"><span class="src">Endsem 2026 · Q5a · 5 marks · CO5</span>Explain race conditions and mutual exclusion in multithreaded programming. Write a Java program using synchronized methods or blocks to eliminate race conditions.</div>
+<div class="q"><span class="src">Endsem 2024 · Q5c · 5 marks · CO5</span>Explain the concept of mutual exclusion in multithreading and its importance in preventing race conditions. Describe how monitor locks work in Java.</div>
+<div class="ans">
+<p class="note"><b>Scope note:</b> monitor locks and deadlocks were deleted from your syllabus; the monitor-lock part of the 2024 question is not answered beyond the <code>synchronized</code> keyword.</p>
+<p><b>Race condition:</b> a situation where the outcome of a program depends on the non-deterministic timing of multiple threads accessing shared data concurrently. Example: two threads updating the same variable at once give inconsistent or incorrect results. Without proper synchronization threads "race" to the shared resource and behaviour becomes unpredictable.</p>
+<p><b>Mutual exclusion:</b> a property ensuring that multiple threads cannot access a shared resource (variable, memory) concurrently. Its goal is to prevent race conditions and keep data consistent.</p>
+<p><b>Example of the problem:</b> two threads each call <code>count++</code> on one shared <code>Counter</code> 1000 times. <code>count++</code> is a critical section (read, add, write), so updates get lost and the final count may not be 2000.</p>
+<pre class="java">
+class Counter {
+    private int count = 0;
+    public void increment() { count++; }
+    public int getCount() { return count; }
+}
+</pre>
+<p><b>Elimination with <code>synchronized</code> (mutual exclusion):</b> a synchronized method lets only one thread execute it at a time; a synchronized block does the same for just one block of code, which reduces the scope of the lock.</p>
+<pre class="java">
+class Counter {
+    private int count = 0;
+    public synchronized void increment() { count++; }   // synchronized method
+    public int getCount() { return count; }
+}
+class IncrementTask implements Runnable {
+    private final Counter counter;
+    IncrementTask(Counter counter) { this.counter = counter; }
+    public void run() { for (int i = 0; i &lt; 1000; i++) counter.increment(); }
+}
+public class FixedCounter {
+    public static void main(String[] args) throws InterruptedException {
+        Counter counter = new Counter();
+        Thread t1 = new Thread(new IncrementTask(counter));
+        Thread t2 = new Thread(new IncrementTask(counter));
+        t1.start(); t2.start();
+        t1.join(); t2.join();
+        System.out.println("Final count: " + counter.getCount());
+    }
+}
+</pre>
+<pre class="output">Final count: 2000</pre>
+<p>The block form is <code>synchronized (this) { count++; }</code>. <b>Benefits:</b> mutual exclusion (one thread in the critical section), data consistency (no race conditions) and thread safety.</p>
+</div></div>

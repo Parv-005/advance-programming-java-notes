@@ -12,7 +12,7 @@ PAGES = [  # (file, nav title, h1, lead)
 ]
 ORDER = {
  "unit4": ["q-phases","q-ways","q-sync","q-amdahl-24","q-amdahl-25","q-amdahl-26","q-pool-steps","q-pool-prog"],
- "unit5": ["q-pattern-role","q-four-patterns"],
+ "unit5": ["q-pattern-role","q-four-patterns","q-race"],
  "unit3": ["q-clone","q-exc-file","q-exc-aioobe","q-exc-basic","q-exc-multi","q-streams","q-defensive","q-generics","q-serial","q-uml-diff","q-hospital"],
  "basics": ["q-platform","q-jdk","q-main","q-pass","q-cast","q-security","q-nonew","q-this","q-inh-types","q-poly-types","q-access","q-package"],
  "unit2": ["q-poly-both","q-method-res","q-iface-vs-inh","q-ctor-order","q-abstract","q-immutable","q-object","q-eq","q-comparable","q-cmp"],
@@ -35,6 +35,7 @@ POINTERS = {  # heading text -> answer ids shown as links under the tags line
   "3. Factory Method pattern (creational)": ["q-four-patterns"],
   "4. Adapter pattern (structural)": ["q-four-patterns"],
   "5. Façade pattern (structural)": ["q-four-patterns"],
+  "9. Race conditions": ["q-race"],
  },
  "unit3": {
   "1. Object cloning": ["q-clone"],
