@@ -1,0 +1,543 @@
+<div class="box note"><span class="lbl">Why this page exists</span>
+The syllabus never mentions these topics, but the <b>Sep 2025 mid-sem</b> was built entirely from them, and several appear again in end-sems (access levels, packages, type casting). Read this page before Unit 1.</div>
+
+<h2>1. How a Java program runs</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q1a</span><span class="tag">Midsem Sep 2025 · Q1b</span></span>
+
+<p>Java is both <b>compiled</b> and <b>interpreted</b>. The compiler does not produce machine code for a particular CPU. It produces <b>bytecode</b>, an intermediate, CPU-neutral instruction set. The JVM then runs that bytecode.</p>
+
+<figure>
+<svg viewBox="0 0 780 250" width="780" role="img" aria-label="Java compile and run pipeline">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="b" x="10" y="20" width="110" height="52" rx="8"/><text class="h" x="65" y="42" text-anchor="middle">Hello.java</text><text class="sm" x="65" y="58" text-anchor="middle">source code</text>
+ <path class="l" d="M120 46H170" marker-end="url(#ar)"/>
+ <rect class="s" x="172" y="20" width="110" height="52" rx="8"/><text class="h" x="227" y="42" text-anchor="middle">javac</text><text class="sm" x="227" y="58" text-anchor="middle">compiler</text>
+ <path class="l" d="M282 46H332" marker-end="url(#ar)"/>
+ <rect class="b" x="334" y="20" width="120" height="52" rx="8"/><text class="h" x="394" y="42" text-anchor="middle">Hello.class</text><text class="sm" x="394" y="58" text-anchor="middle">bytecode (portable)</text>
+ <path class="l" d="M394 72V110"/><path class="l" d="M130 110H660"/>
+ <path class="l" d="M130 110V128" marker-end="url(#ar)"/><path class="l" d="M394 110V128" marker-end="url(#ar)"/><path class="l" d="M660 110V128" marker-end="url(#ar)"/>
+ <rect class="s" x="60" y="130" width="140" height="48" rx="8"/><text class="h" x="130" y="151" text-anchor="middle">JVM for Windows</text><text class="sm" x="130" y="167" text-anchor="middle">JIT → x86 code</text>
+ <rect class="s" x="324" y="130" width="140" height="48" rx="8"/><text class="h" x="394" y="151" text-anchor="middle">JVM for Linux</text><text class="sm" x="394" y="167" text-anchor="middle">JIT → x86/ARM code</text>
+ <rect class="s" x="590" y="130" width="140" height="48" rx="8"/><text class="h" x="660" y="151" text-anchor="middle">JVM for macOS</text><text class="sm" x="660" y="167" text-anchor="middle">JIT → ARM code</text>
+ <text class="h ac" x="390" y="225" text-anchor="middle">Write Once, Run Anywhere (WORA): the .class file is identical on every machine</text>
+</svg>
+<figcaption>Only the JVM is platform-specific. The bytecode is not.</figcaption></figure>
+
+
+<h3>The compile–run cycle, step by step</h3>
+<table>
+<tr><th>Step</th><th>Command</th><th>What happens</th></tr>
+<tr><td>1. Write</td><td><code>Hello.java</code></td><td>Human-readable source. A public class must be in a file of the same name.</td></tr>
+<tr><td>2. Compile</td><td><code>javac Hello.java</code></td><td>The compiler checks syntax and types, then emits <code>Hello.class</code> containing <b>bytecode</b>. Errors found here are <b>compile-time errors</b>.</td></tr>
+<tr><td>3. Launch</td><td><code>java Hello</code></td><td>The <code>java</code> launcher starts a JVM process.</td></tr>
+<tr><td>4. Load, link, initialise</td><td>(inside JVM)</td><td>The class loader reads <code>Hello.class</code>, the verifier checks it, and static initialisers run.</td></tr>
+<tr><td>5. Execute</td><td>(inside JVM)</td><td>The JVM calls <code>main</code>. The interpreter runs bytecode and the JIT compiles hot methods to native code. Errors here are <b>run-time errors / exceptions</b>.</td></tr>
+</table>
+<p>A <code>.class</code> file always starts with the "magic number" <code>0xCAFEBABE</code>, so the JVM can recognise it, and carries a version number so that the JVM can refuse bytecode that is newer than itself. You can read bytecode with <code>javap -c Hello</code>. For <code>int c = a + b;</code> it shows stack-machine instructions:</p>
+<pre class="java">
+iload_1      // push a onto the operand stack
+iload_2      // push b
+iadd         // pop both, push a + b
+istore_3     // pop the result into c
+</pre>
+<table>
+<tr><th>Language type</th><th>Translation</th><th>Portable?</th><th>Example</th></tr>
+<tr><td>Purely compiled</td><td>Source → machine code for one CPU</td><td>No (recompile per platform)</td><td>C, C++</td></tr>
+<tr><td>Purely interpreted</td><td>Source read and run line by line</td><td>Yes, but slow</td><td>Early BASIC, shell scripts</td></tr>
+<tr><td><b>Java (hybrid)</b></td><td>Source → bytecode → interpreted / JIT-compiled</td><td><b>Yes</b>, and fast</td><td>Java, C#</td></tr>
+</table>
+
+<h3>Platform independence: the full explanation</h3>
+<ol>
+<li><b>Source → bytecode.</b> <code>javac Hello.java</code> produces <code>Hello.class</code>. Bytecode targets an imaginary machine, the JVM, not a real CPU.</li>
+<li><b>One JVM per platform.</b> Oracle and others ship a JVM for Windows, Linux, macOS and so on. Each one knows how to turn the same bytecode into that machine's native instructions.</li>
+<li><b>JIT compilation.</b> The JVM starts by interpreting bytecode. It spots "hot" methods and compiles them to native code at run time (Just-In-Time), so speed is close to compiled C/C++.</li>
+<li><b>Fixed language rules.</b> Primitive sizes never change. <code>int</code> is always 32 bits and <code>char</code> is always 16-bit Unicode, whether the OS is 32-bit or 64-bit. C leaves these to the platform, which is exactly what breaks portability.</li>
+<li><b>Standard library.</b> The same <code>java.io</code>, <code>java.net</code> and <code>java.util</code> APIs hide OS differences (file separators, threads, sockets).</li>
+</ol>
+<div class="box warn"><span class="lbl">Exam trap</span><b>Java the language is platform independent. The JVM is platform dependent.</b> Writing "JVM is platform independent" costs marks.</div>
+
+<h2>2. JDK vs JRE vs JVM</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q1b</span></span>
+
+<figure>
+<svg viewBox="0 0 560 300" width="560" role="img" aria-label="JDK contains JRE contains JVM">
+ <rect class="b" x="10" y="10" width="540" height="280" rx="14"/><text class="h" x="30" y="36">JDK — Java Development Kit (develop + run)</text>
+ <text class="sm" x="30" y="54">javac · java · javadoc · jar · jdb · jshell</text>
+ <rect class="s" x="40" y="70" width="480" height="200" rx="12"/><text class="h" x="60" y="96">JRE — Java Runtime Environment (run only)</text>
+ <text class="sm" x="60" y="114">Core class libraries: java.lang, java.util, java.io, java.net ...</text>
+ <rect class="b" x="80" y="130" width="400" height="120" rx="10"/><text class="h" x="100" y="156">JVM — Java Virtual Machine (executes bytecode)</text>
+ <text class="sm" x="100" y="178">Class loader · Bytecode verifier · Interpreter</text><text class="sm" x="100" y="196">JIT compiler · Garbage collector · Runtime memory areas</text>
+</svg></figure>
+
+<table>
+<tr><th></th><th>JVM</th><th>JRE</th><th>JDK</th></tr>
+<tr><th>Full form</th><td>Java Virtual Machine</td><td>Java Runtime Environment</td><td>Java Development Kit</td></tr>
+<tr><th>Purpose</th><td>Executes bytecode line by line / via JIT</td><td>Provides the environment to <i>run</i> Java programs</td><td>Provides tools to <i>write, compile, debug</i> and run programs</td></tr>
+<tr><th>Contains</th><td>Class loader, verifier, interpreter, JIT, GC</td><td>JVM + core libraries</td><td>JRE + compiler (<code>javac</code>), debugger, <code>jar</code>, <code>javadoc</code></td></tr>
+<tr><th>Who needs it</th><td>Part of every Java install</td><td>End users who only run apps</td><td>Developers</td></tr>
+<tr><th>Platform specific?</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>Relationship</th><td colspan="3"><b>JDK ⊃ JRE ⊃ JVM</b></td></tr>
+</table>
+
+<h3>Inside the JVM</h3>
+<ul>
+<li><b>Class loader subsystem:</b> loads <code>.class</code> files on demand (Bootstrap → Extension/Platform → Application loaders), links them (verify, prepare, resolve) and initialises them.</li>
+<li><b>Runtime data areas:</b> <i>Method area</i> (class metadata, static variables), <i>Heap</i> (all objects, shared, garbage collected), <i>Stack</i> (one per thread, holds frames with local variables), <i>PC register</i>, <i>native method stack</i>.</li>
+<li><b>Execution engine:</b> interpreter, JIT compiler, garbage collector.</li>
+</ul>
+
+
+<h3>JVM internals in more detail</h3>
+<h4>Class loading: three phases</h4>
+<ol>
+<li><b>Loading:</b> a class loader finds the <code>.class</code> data and creates a <code>Class</code> object. Loaders follow <b>parent-first delegation</b>: the <b>Bootstrap</b> loader (core classes such as <code>java.lang</code>) → the <b>Platform</b> loader → the <b>Application</b> loader (your classpath). A class is loaded <b>lazily</b>, only when first needed.</li>
+<li><b>Linking:</b> <i>verification</i> (bytecode is safe), <i>preparation</i> (static fields allocated and given default values), <i>resolution</i> (symbolic names replaced with direct references).</li>
+<li><b>Initialisation:</b> static initialisers and static field assignments run, once.</li>
+</ol>
+<h4>Runtime data areas</h4>
+<figure>
+<svg viewBox="0 0 720 250" width="720" role="img" aria-label="JVM memory areas">
+ <rect class="s" x="10" y="10" width="440" height="230" rx="10"/><text class="h" x="230" y="32" text-anchor="middle">Shared by all threads</text>
+ <rect class="b" x="30" y="48" width="400" height="110" rx="8"/><text class="h" x="230" y="70" text-anchor="middle">Heap (objects, arrays)</text>
+ <rect class="s" x="50" y="82" width="170" height="58" rx="6"/><text x="135" y="106" text-anchor="middle">Young generation</text><text class="sm" x="135" y="124" text-anchor="middle">Eden + Survivor spaces</text>
+ <rect class="s" x="240" y="82" width="170" height="58" rx="6"/><text x="325" y="106" text-anchor="middle">Old generation</text><text class="sm" x="325" y="124" text-anchor="middle">long-lived objects</text>
+ <rect class="b" x="30" y="172" width="400" height="54" rx="8"/><text class="h" x="230" y="194" text-anchor="middle">Method area / Metaspace</text><text class="sm" x="230" y="212" text-anchor="middle">class metadata · static variables · constant pool · method code</text>
+ <rect class="s" x="470" y="10" width="240" height="230" rx="10"/><text class="h" x="590" y="32" text-anchor="middle">Per thread</text>
+ <rect class="b" x="490" y="48" width="200" height="56" rx="8"/><text x="590" y="72" text-anchor="middle">JVM stack</text><text class="sm" x="590" y="90" text-anchor="middle">one frame per method call</text>
+ <rect class="b" x="490" y="116" width="200" height="40" rx="8"/><text x="590" y="141" text-anchor="middle">PC register</text>
+ <rect class="b" x="490" y="168" width="200" height="40" rx="8"/><text x="590" y="193" text-anchor="middle">Native method stack</text>
+</svg></figure>
+<ul>
+<li>A <b>stack frame</b> holds a method's local variables, operand stack and return address. It is created on call and destroyed on return. Too-deep recursion causes <code>StackOverflowError</code>.</li>
+<li>The <b>heap</b> holds every object. When it fills up, <code>OutOfMemoryError</code> occurs.</li>
+</ul>
+<h4>Execution engine</h4>
+<ul>
+<li><b>Interpreter</b> executes bytecode instruction by instruction: quick start, slow for loops.</li>
+<li><b>JIT compiler</b> counts how often a method runs. "Hot" methods are compiled to optimised native code and cached.</li>
+<li><b>Garbage collector</b> finds objects that no live reference can reach and reclaims their memory. <b>Generational GC</b> relies on the observation that most objects die young: new objects go to the young generation (cheap, frequent "minor" collections), and survivors are promoted to the old generation (rarer "major" collections). <code>System.gc()</code> is only a <i>request</i>.</li>
+</ul>
+
+<h2>3. The <code>main()</code> method</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q2a</span></span>
+<pre class="java">
+public static void main(String[] args) { ... }
+</pre>
+<table>
+<tr><th>Part</th><th>Why it is there</th></tr>
+<tr><td><code>public</code></td><td>The JVM lives <i>outside</i> your class/package, so it needs public access to call the method.</td></tr>
+<tr><td><code>static</code></td><td>The JVM must call <code>main</code> <b>without creating an object</b>. A non-static method needs an object, and no object exists yet at start-up.</td></tr>
+<tr><td><code>void</code></td><td>The JVM does not use a return value. Program termination status is set with <code>System.exit(n)</code>.</td></tr>
+<tr><td><code>main</code></td><td>The fixed name the JVM looks for.</td></tr>
+<tr><td><code>String[] args</code></td><td>Holds command-line arguments: <code>java Hello a b</code> gives <code>args = {"a","b"}</code>.</td></tr>
+</table>
+<h3>Can we change the signature?</h3>
+<ul>
+<li><b>Allowed:</b> the parameter name (<code>String[] x</code>), varargs (<code>String... args</code>), <code>final</code>, and the order <code>static public</code>. Newer Java versions (preview in 21+) also allow instance <code>main</code> and no-args <code>main</code>.</li>
+<li><b>Not allowed (the classic rule):</b> removing <code>static</code>, <code>public</code> or changing the return type, or changing the name or parameter type. The program still <i>compiles</i> but fails at run time: <code>Error: Main method not found in class X</code> (or "must be static").</li>
+<li><b>Overloading</b> <code>main</code> is legal (<code>main(int a)</code>), but the JVM only calls the <code>String[]</code> version.</li>
+</ul>
+
+
+<h3>How the JVM finds and starts <code>main</code></h3>
+<ol>
+<li>You run <code>java Demo x y</code>. The launcher creates the JVM and loads <code>Demo</code>.</li>
+<li>The class is verified and initialised (static blocks run <b>before</b> <code>main</code>).</li>
+<li>The JVM looks up a method named <code>main</code> with exactly the parameter type <code>String[]</code> and the required modifiers, builds a <code>String[]</code> from the remaining command-line words and calls it.</li>
+<li>The program ends when <code>main</code> returns and all non-daemon threads have finished (or <code>System.exit()</code> is called).</li>
+</ol>
+<pre class="java">
+public class Demo {
+    static { System.out.println("static block runs first"); }
+    public static void main(String[] args) {
+        System.out.println("args.length = " + args.length);
+        for (String s : args) System.out.println(s);
+    }
+}
+// java Demo hello 42
+</pre>
+<pre class="output">static block runs first
+args.length = 2
+hello
+42</pre>
+<p><b>Why <code>static</code> matters:</b> if <code>main</code> were an instance method, the JVM would have to <code>new</code> your class first. It would not know which constructor to call or what arguments to pass. A static entry point removes that ambiguity. (Java 21+ previews relaxed launch rules, but exams expect the classic signature.)</p>
+
+<h2>4. Pass by value vs pass by reference</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q2b</span></span>
+<div class="box def"><span class="lbl">Rule</span><b>Java is always pass-by-value.</b> For primitives the value is the data. For objects the value that is copied is the <b>reference (the address)</b>, not the object.</div>
+<table>
+<tr><th>Pass by value</th><th>Pass by reference (C++ <code>&amp;</code>)</th></tr>
+<tr><td>A <b>copy</b> of the argument is given to the method</td><td>The method gets the <b>alias</b> of the original variable</td></tr>
+<tr><td>Changing the parameter does not change the caller's variable</td><td>Changing the parameter changes the caller's variable</td></tr>
+<tr><td>Reassigning the parameter has no effect outside</td><td>Reassigning the parameter re-points the caller's variable too</td></tr>
+</table>
+<pre class="java">
+class Box { int v = 10; }
+public class Demo {
+    static void change(int x)      { x = 99; }          // copy of int
+    static void mutate(Box b)      { b.v = 99; }        // copy of reference, same object
+    static void reassign(Box b)    { b = new Box(); b.v = 500; } // only the copy re-points
+
+    public static void main(String[] a) {
+        int n = 1;      change(n);        System.out.println(n);    // 1
+        Box box = new Box();
+        mutate(box);                      System.out.println(box.v); // 99
+        reassign(box);                    System.out.println(box.v); // 99 (not 500)
+    }
+}
+</pre>
+<pre class="output">1
+99
+99</pre>
+<p><b>Why <code>reassign</code> proves Java is pass-by-value:</b> under true pass-by-reference, <code>b = new Box()</code> would have re-pointed the caller's <code>box</code> and the output would be 500.</p>
+<figure>
+<svg viewBox="0 0 640 180" width="640" role="img" aria-label="Two references to one object">
+ <text class="h" x="30" y="30">main()</text><rect class="b" x="30" y="40" width="110" height="36" rx="4"/><text x="40" y="63">box</text><circle cx="120" cy="58" r="4" class="ac"/>
+ <text class="h" x="30" y="115">mutate(Box b)</text><rect class="b" x="30" y="125" width="110" height="36" rx="4"/><text x="40" y="148">b (copy)</text><circle cx="120" cy="143" r="4" class="ac"/>
+ <path class="l" d="M124 58C250 58 320 85 420 90" /><path class="l" d="M124 143C250 143 320 110 420 100"/>
+ <rect class="s" x="420" y="60" width="150" height="70" rx="8"/><text class="h" x="495" y="88" text-anchor="middle">Box object</text><text x="495" y="110" text-anchor="middle">v = 10 → 99</text>
+</svg><figcaption>Two separate reference variables (copies of the address) point to the <i>same</i> object on the heap.</figcaption></figure>
+
+
+<h3>Common misunderstandings about pass by value</h3>
+<ul>
+<li><b>"Java passes objects by reference."</b> False. It passes the <i>reference by value</i>. Two variables (caller's and parameter) hold the same address. The proof is that a method cannot make the caller's variable point to a different object.</li>
+<li><b>Swap fails.</b> Because the method only has copies of the references, it cannot swap the caller's variables:</li>
+</ul>
+<pre class="java">
+static void swap(Integer a, Integer b) { Integer t = a; a = b; b = t; }   // swaps only the local copies
+public static void main(String[] args) {
+    Integer x = 1, y = 2;
+    swap(x, y);
+    System.out.println(x + " " + y);     // 1 2  (unchanged)
+}
+</pre>
+<ul>
+<li><b>Arrays</b> are objects. A method that changes <code>arr[0]</code> changes the caller's array. A method that assigns <code>arr = new int[5]</code> does not.</li>
+<li><b>Strings</b> are immutable, so a method cannot change the caller's string even through the shared reference. It can only create a new one.</li>
+<li><b>To "return" several values</b>, return an object or array, or pass a mutable holder such as an array or <code>AtomicInteger</code>.</li>
+</ul>
+
+<h2>5. Type casting</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q3a</span></span>
+<p><b>Type casting</b> means converting a value of one data type into another.</p>
+<table>
+<tr><th></th><th>Widening (implicit / upcasting)</th><th>Narrowing (explicit / downcasting)</th></tr>
+<tr><th>Direction</th><td>Smaller → larger type</td><td>Larger → smaller type</td></tr>
+<tr><th>Done by</th><td>Compiler automatically</td><td>Programmer with <code>(type)</code></td></tr>
+<tr><th>Data loss</th><td>No</td><td>Possible (truncation or overflow)</td></tr>
+<tr><th>Order</th><td colspan="2"><code>byte → short → int → long → float → double</code> (and <code>char → int</code>)</td></tr>
+</table>
+<pre class="java">
+int i = 100;
+double d = i;            // widening: 100.0
+double pi = 9.78;
+int k = (int) pi;        // narrowing: 9 (fraction lost)
+int big = 130;
+byte b = (byte) big;     // -126 (overflow: 130 wraps around in 8 bits)
+</pre>
+<h3>Reference casting</h3>
+<pre class="java">
+Animal a = new Dog();    // upcast: implicit and always safe
+Dog d = (Dog) a;         // downcast: explicit, checked at run time
+Cat c = (Cat) a;         // compiles, but throws ClassCastException
+if (a instanceof Dog dd) { dd.bark(); }  // safe pattern
+</pre>
+
+
+<h3>Type conversion rules in detail</h3>
+<ul>
+<li><b>Automatic promotion in expressions:</b> <code>byte</code>, <code>short</code> and <code>char</code> operands are promoted to <code>int</code> before arithmetic. If either operand is <code>long</code>, <code>float</code> or <code>double</code>, the other is promoted to match. So <code>byte b = 10; b = b + 1;</code> is a <b>compile error</b> (the result is an <code>int</code>), but <code>b += 1;</code> compiles because compound assignment inserts a hidden cast.</li>
+<li><b>Integer division:</b> <code>5 / 2</code> is <code>2</code> but <code>5 / 2.0</code> is <code>2.5</code>. Casting the <i>result</i> too late is a classic mistake: <code>(double)(5 / 2)</code> gives <code>2.0</code>, whereas <code>(double) 5 / 2</code> gives <code>2.5</code>.</li>
+<li><b>Floating → integer</b> truncates toward zero: <code>(int) 3.99 = 3</code>, <code>(int) -3.99 = -3</code>. Out-of-range values saturate at <code>Integer.MAX_VALUE</code> or <code>MIN_VALUE</code>, and <code>NaN</code> becomes 0.</li>
+<li><b>Integer narrowing</b> keeps only the low-order bits, so overflow wraps around: <code>(byte) 130 = -126</code>, <code>(byte) 300 = 44</code>.</li>
+<li><b>Char and int:</b> <code>'a' + 1</code> is the <code>int</code> 98. <code>(char) ('a' + 1)</code> is <code>'b'</code>.</li>
+<li><b><code>long</code> → <code>float</code></b> is a widening conversion but can lose precision.</li>
+<li><b>Boxing and unboxing:</b> <code>Integer i = 5;</code> (autoboxing) and <code>int n = i;</code> (unboxing) are automatic. Converting text needs parsing: <code>Integer.parseInt("42")</code>, <code>String.valueOf(42)</code>. A direct cast <code>(int) "42"</code> is illegal.</li>
+</ul>
+<pre class="java">
+System.out.println(5 / 2);                 // 2
+System.out.println((double) 5 / 2);        // 2.5
+System.out.println((int) -3.99);           // -3
+System.out.println((byte) 300);            // 44
+System.out.println('a' + 1);               // 98
+System.out.println((char) ('a' + 1));      // b
+</pre>
+<pre class="output">2
+2.5
+-3
+44
+98
+b</pre>
+<p><b>Reference casting rules:</b> upcasting (subclass → superclass or interface) is implicit and always safe. Downcasting needs an explicit cast, and the compiler only allows it when the two types are related. At run time the JVM checks the <i>actual</i> object and throws <code>ClassCastException</code> if it is not an instance of the target. Use <code>instanceof</code> first.</p>
+
+<h2>6. Java security</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q4a</span></span>
+<p>Java was designed for code downloaded over a network (applets), so security is layered. Each layer protects a different thing.</p>
+<table>
+<tr><th>Layer</th><th>What it does</th></tr>
+<tr><td><b>Language-level safety</b></td><td>No pointers or pointer arithmetic, array bounds checking, strong typing, no unchecked casts, automatic garbage collection. This rules out buffer overflows and dangling pointers.</td></tr>
+<tr><td><b>Class loader</b></td><td>Loads classes in separate <i>namespaces</i> so untrusted code cannot replace core classes such as <code>java.lang.String</code>. It follows a delegation hierarchy (parent first).</td></tr>
+<tr><td><b>Bytecode verifier</b></td><td>Checks every class <i>before</i> it runs: valid bytecode format, no stack overflow or underflow, no illegal type conversions, no forged pointers, no access to private members, correct method calls.</td></tr>
+<tr><td><b>Sandbox / Security Manager</b></td><td>Untrusted code runs inside a restricted area. It cannot read or write local files, open arbitrary network connections, run native programs or exit the JVM unless it is granted permission by policy. (The Security Manager is deprecated in recent Java, but the concept is the exam answer.)</td></tr>
+<tr><td><b>Digital signatures / JAR signing</b></td><td>Establishes the origin of code, so trusted signed code can receive more privileges.</td></tr>
+<tr><td><b>Memory management</b></td><td>The JVM manages memory. The program cannot touch raw memory addresses.</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 700 120" width="700" role="img" aria-label="Security pipeline">
+ <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="b" x="10" y="30" width="110" height="50" rx="8"/><text x="65" y="60" text-anchor="middle">.class file</text>
+ <path class="l" d="M120 55H160" marker-end="url(#a2)"/>
+ <rect class="s" x="162" y="30" width="120" height="50" rx="8"/><text x="222" y="52" text-anchor="middle">Class loader</text><text class="sm" x="222" y="68" text-anchor="middle">separate namespaces</text>
+ <path class="l" d="M282 55H322" marker-end="url(#a2)"/>
+ <rect class="s" x="324" y="30" width="130" height="50" rx="8"/><text x="389" y="52" text-anchor="middle">Bytecode verifier</text><text class="sm" x="389" y="68" text-anchor="middle">is it legal?</text>
+ <path class="l" d="M454 55H494" marker-end="url(#a2)"/>
+ <rect class="s" x="496" y="30" width="130" height="50" rx="8"/><text x="561" y="52" text-anchor="middle">Sandbox</text><text class="sm" x="561" y="68" text-anchor="middle">what may it access?</text>
+</svg></figure>
+
+
+<h3>The security model in more depth</h3>
+<h4>What the bytecode verifier actually checks</h4>
+<ul>
+<li>The file has the correct format, magic number and supported version.</li>
+<li>Every instruction is valid and every branch jumps to an instruction boundary.</li>
+<li>The <b>operand stack</b> never overflows or underflows, and the types on it match what each instruction expects (no treating an <code>int</code> as a reference).</li>
+<li>Local variables are initialised before being read.</li>
+<li><b>Access rules are obeyed:</b> no use of <code>private</code> members of another class, no overriding <code>final</code> methods or extending <code>final</code> classes.</li>
+<li>Object references cannot be forged. Only the JVM creates them.</li>
+</ul>
+<p>Verification happens <b>once at load time</b>, so the JVM can then run the code without repeating those checks at every instruction.</p>
+<h4>Class loaders and namespaces</h4>
+<p>Each class loader defines its own namespace. A class is identified by <i>(name, defining loader)</i>. Malicious code therefore cannot slip in its own <code>java.lang.String</code>: parent-first delegation always finds the genuine one first.</p>
+<h4>The sandbox model</h4>
+<p>Originally, applets downloaded from the web ran under a <b>SecurityManager</b> that consulted a <b>policy file</b> and allowed or denied each sensitive operation (file access, sockets, system properties, <code>System.exit</code>). Locally installed code was trusted, and remote code was sandboxed. The Security Manager has been <b>deprecated for removal</b> since Java 17 and applets are gone, but the sandbox <i>concept</i> still defines the exam answer. Modern Java relies on <b>strong encapsulation of modules</b>, operating-system containers and signed code.</p>
+<h4>Other security features</h4>
+<ul>
+<li><b>Language level:</b> <code>final</code> and immutability, access modifiers, no unchecked pointer access, array bounds checks, exceptions instead of silent failures.</li>
+<li><b>APIs:</b> the Java Cryptography Architecture (<code>MessageDigest</code>, <code>Cipher</code>, <code>Signature</code>), <code>SecureRandom</code>, JSSE for TLS, and authentication (JAAS).</li>
+<li><b>Code signing</b> with <code>jarsigner</code> and certificates identifies the publisher.</li>
+</ul>
+
+<h2>7. Creating an object without <code>new</code></h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q4b</span></span>
+<p><b>Yes.</b> <code>new</code> is only one way. The five ways are:</p>
+<table>
+<tr><th>#</th><th>Technique</th><th>Constructor called?</th></tr>
+<tr><td>1</td><td><code>new</code> keyword</td><td>Yes</td></tr>
+<tr><td>2</td><td>Reflection: <code>Class.forName("Foo").getDeclaredConstructor().newInstance()</code></td><td>Yes</td></tr>
+<tr><td>3</td><td><code>clone()</code>: <code>Foo b = (Foo) a.clone();</code></td><td><b>No</b></td></tr>
+<tr><td>4</td><td>Deserialization: <code>ObjectInputStream.readObject()</code></td><td><b>No</b> (for the Serializable class)</td></tr>
+<tr><td>5</td><td>Factory methods and literals: <code>String s = "hi"</code>, <code>Integer.valueOf(5)</code>, <code>Calendar.getInstance()</code>, <code>List.of(1,2)</code></td><td>Done internally</td></tr>
+</table>
+<pre class="java">
+class Student implements Cloneable {
+    String name = "Asha";
+    public Object clone() throws CloneNotSupportedException { return super.clone(); }
+    public static void main(String[] a) throws Exception {
+        Student s1 = new Student();                         // 1. new
+        Student s2 = (Student) s1.clone();                  // 3. clone, no constructor
+        Student s3 = (Student) Class.forName("Student")
+                           .getDeclaredConstructor().newInstance();   // 2. reflection
+        System.out.println(s2.name + " " + s3.name);
+    }
+}
+</pre>
+<pre class="output">Asha Asha</pre>
+
+
+<h3>Object creation without <code>new</code>: how each technique works</h3>
+<ul>
+<li><b>Reflection.</b> <code>Class.forName(name)</code> loads the class from a string at run time, and <code>getDeclaredConstructor().newInstance()</code> calls the constructor. Frameworks (Spring, Hibernate, JUnit) use this to create objects whose class names appear only in configuration. The older <code>Class.newInstance()</code> is deprecated.</li>
+<li><b><code>clone()</code>.</b> <code>Object.clone()</code> makes a field-by-field <b>copy of the existing object's memory</b> directly, without running any constructor. The class must implement <code>Cloneable</code>, otherwise <code>CloneNotSupportedException</code> is thrown. It produces a <b>shallow</b> copy (Unit 3).</li>
+<li><b>Deserialization.</b> <code>ObjectInputStream.readObject()</code> reconstructs an object from a byte stream. The constructor of the serialisable class is <b>skipped</b>. Only the no-argument constructor of the first non-serialisable superclass runs.</li>
+<li><b>Factory methods.</b> A static method that returns an object hides the <code>new</code>: <code>Integer.valueOf()</code> may return a cached instance, <code>LocalDate.now()</code>, <code>Collections.emptyList()</code>. This is the Factory design pattern (Unit 5).</li>
+<li><b>Literals and implicit creation.</b> <code>"hello"</code> (String pool), <code>int[] a = {1, 2, 3};</code> (array initialiser), autoboxing (<code>Integer i = 5;</code>), lambdas, string concatenation and varargs calls all create objects with no visible <code>new</code>.</li>
+</ul>
+<div class="box note"><span class="lbl">Exam tip</span>Mention which techniques <b>skip the constructor</b>: <code>clone()</code> and deserialization. That is what examiners usually look for beyond the bare list.</div>
+
+<h2>8. The <code>this</code> keyword</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q5a</span></span>
+<p><code>this</code> is a reference to the <b>current object</b>, the object on which the method or constructor is running. It exists only in instance code (never in <code>static</code> methods).</p>
+<table>
+<tr><th>Use</th><th>Example</th></tr>
+<tr><td>1. Separate a field from a same-named parameter</td><td><code>this.name = name;</code></td></tr>
+<tr><td>2. Call another constructor of the same class (constructor chaining; must be the <b>first</b> statement)</td><td><code>this(0, "unknown");</code></td></tr>
+<tr><td>3. Call another instance method of the current object</td><td><code>this.show();</code></td></tr>
+<tr><td>4. Pass the current object as an argument</td><td><code>register(this);</code></td></tr>
+<tr><td>5. Return the current object (method chaining, builders)</td><td><code>return this;</code></td></tr>
+</table>
+<pre class="java">
+class Student {
+    int id; String name;
+    Student()                       { this(0, "unknown"); }    // chaining
+    Student(int id, String name)    { this.id = id; this.name = name; }
+    Student rename(String name)     { this.name = name; return this; }  // chaining
+    public static void main(String[] a) {
+        Student s = new Student().rename("Ravi");
+        System.out.println(s.id + " " + s.name);
+    }
+}
+</pre>
+<pre class="output">0 Ravi</pre>
+<div class="box warn"><span class="lbl">Without this</span>If you write <code>name = name;</code> in the constructor, the parameter is assigned to itself and the field keeps its default (<code>null</code>). This is the most common beginner bug.</div>
+
+
+<h3>How <code>this</code> works internally and its limits</h3>
+<ul>
+<li>Every instance method receives a <b>hidden first parameter</b>: the object it was called on. <code>this</code> is that parameter. When you write <code>a.show()</code>, the compiler passes <code>a</code> as <code>this</code>.</li>
+<li><code>this</code> is <b>final</b>: you cannot assign to it (<code>this = other;</code> is illegal).</li>
+<li>It is <b>not available in static code</b>, because a static method belongs to the class and runs with no object. Using it there is a compile error.</li>
+<li>Unqualified field names inside an instance method already mean <code>this.field</code>. You only <i>need</i> <code>this.</code> when a local variable or parameter shadows the field.</li>
+<li><code>this(...)</code> and <code>super(...)</code> each must be the <b>first statement</b> of a constructor, so a constructor cannot use both.</li>
+<li>In an inner class, <code>Outer.this</code> refers to the enclosing object. In a lambda, <code>this</code> means the enclosing class's instance (unlike an anonymous class, where it is the anonymous object).</li>
+<li><b>Leaking <code>this</code>:</b> passing <code>this</code> to other code from inside a constructor lets that code see a half-built object. Avoid it.</li>
+</ul>
+
+<h2>9. Access modifiers (levels of access protection)</h2>
+<span class="tags"><span class="tag">Endsem 2025 · Q2c</span></span>
+<p>Access modifiers decide <b>who can see</b> a class, field, method or constructor. They enforce encapsulation.</p>
+<table>
+<tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (other package)</th><th>Everywhere</th></tr>
+<tr><td><code>private</code></td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+<tr><td><i>default</i> (no keyword)</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+<tr><td><code>protected</code></td><td>✔</td><td>✔</td><td>✔ (through inheritance)</td><td>✘</td></tr>
+<tr><td><code>public</code></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+</table>
+<ul>
+<li>A <b>top-level class</b> can only be <code>public</code> or default. <code>private</code> and <code>protected</code> apply to members and nested classes.</li>
+<li>A <code>public</code> class must live in a file with the same name.</li>
+<li>When overriding, you cannot reduce visibility (<code>public</code> → <code>protected</code> is an error).</li>
+</ul>
+<pre class="java">
+package bank;
+public class Account {
+    private double balance;        // only Account
+    int branchCode;                // package bank
+    protected String owner;        // package bank + subclasses anywhere
+    public void deposit(double d)  { balance += d; }   // everyone
+}
+</pre>
+
+
+<h3>Access control in practice, with two packages</h3>
+<pre class="java">
+// file bank/Account.java
+package bank;
+public class Account {
+    private   int a = 1;
+    int           b = 2;       // default
+    protected int c = 3;
+    public    int d = 4;
+    protected void audit() { }
+}
+
+// file app/Main.java
+package app;
+import bank.Account;
+public class Main extends Account {
+    void test() {
+        // a, b are not accessible here (private, default)
+        System.out.println(c + " " + d);      // protected via inheritance + public: OK
+        audit();                               // protected method inherited: OK
+    }
+    public static void main(String[] args) {
+        Account acc = new Account();
+        System.out.println(acc.d);             // public: OK
+        // System.out.println(acc.c);          // ERROR: protected, accessed via an Account reference from another package
+    }
+}
+</pre>
+<ul>
+<li><b>Protected subtlety:</b> from a subclass in a <i>different</i> package, a protected member can be used only through <b><code>this</code> (or a reference of the subclass type)</b>, not through a plain superclass reference.</li>
+<li><b>Which modifier to choose:</b> start with the most restrictive that works: fields <code>private</code>, helpers package-private, API <code>public</code>. Widen only when needed.</li>
+<li><b>Other rules:</b> local variables have no access modifier. Interface members are implicitly <code>public</code>. A private constructor blocks <code>new</code> from outside (Singleton). An overriding method may <b>widen</b> access (<code>protected</code> → <code>public</code>) but never narrow it. Java 9 modules add another level: a package is visible outside its module only if it is <code>exports</code>-ed.</li>
+</ul>
+
+<h2>10. Packages</h2>
+<span class="tags"><span class="tag">Endsem 2025 · Q1a(ii)</span></span>
+<p>A <b>package</b> is a namespace that groups related classes and interfaces, like a folder. It gives (1) organisation, (2) <b>name-clash avoidance</b> (<code>java.util.Date</code> vs <code>java.sql.Date</code>), (3) access control (default and protected rely on packages), and (4) reusability.</p>
+<ul>
+<li><b>Built-in:</b> <code>java.lang</code> (auto-imported), <code>java.util</code>, <code>java.io</code>, <code>java.net</code>.</li>
+<li><b>User-defined:</b> <code>package com.college.library;</code> must be the first statement, and the folder structure must match.</li>
+<li>Use classes with <code>import java.util.ArrayList;</code> or <code>import java.util.*;</code>.</li>
+</ul>
+<pre class="java">
+package com.college.util;                 // file: com/college/util/Calc.java
+public class Calc { public static int add(int a, int b) { return a + b; } }
+
+// another file
+import com.college.util.Calc;
+class Test { public static void main(String[] a) { System.out.println(Calc.add(2, 3)); } }
+</pre>
+
+
+<h3>Packages in practice</h3>
+<ul>
+<li><b>Naming:</b> lowercase and the reverse of the organisation's domain, such as <code>com.google.maps</code>, to make names globally unique.</li>
+<li><b>Directory mapping:</b> package <code>com.college.util</code> must be in folder <code>com/college/util/</code>.</li>
+<li><b>Compile and run:</b> <code>javac -d out com/college/util/Calc.java</code> places the class file in <code>out/com/college/util/</code>. Run with <code>java -cp out com.college.Main</code>. <code>-cp</code> (the <b>classpath</b>) tells the JVM where to look for packages.</li>
+<li><b>Imports:</b> <code>import java.util.*;</code> brings in the classes of that package but <b>not its sub-packages</b> (<code>java.util.concurrent</code> needs its own import). <code>java.lang</code> is always imported automatically. <code>import static java.lang.Math.*;</code> lets you write <code>sqrt(4)</code>.</li>
+<li><b>Name clash:</b> if two imported classes share a simple name, write the fully-qualified name: <code>java.sql.Date d = new java.sql.Date(0);</code></li>
+<li>A class with no <code>package</code> statement belongs to the <b>default (unnamed) package</b>. Fine for small exercises but not usable from named packages.</li>
+<li>Packages can be bundled into a <b>JAR</b> (<code>jar cf app.jar com</code>) for distribution.</li>
+</ul>
+
+<h2>11. Other fundamentals that get asked</h2>
+<h3>Primitive data types</h3>
+<table>
+<tr><th>Type</th><th>Size</th><th>Default</th><th>Type</th><th>Size</th><th>Default</th></tr>
+<tr><td>byte</td><td>8 bit</td><td>0</td><td>float</td><td>32 bit</td><td>0.0f</td></tr>
+<tr><td>short</td><td>16 bit</td><td>0</td><td>double</td><td>64 bit</td><td>0.0</td></tr>
+<tr><td>int</td><td>32 bit</td><td>0</td><td>char</td><td>16 bit</td><td>'\u0000'</td></tr>
+<tr><td>long</td><td>64 bit</td><td>0L</td><td>boolean</td><td>JVM-defined</td><td>false</td></tr>
+</table>
+
+<h3><code>static</code> and <code>final</code></h3>
+<ul>
+<li><code>static</code>: belongs to the <b>class</b>, not to any object. One copy is shared by all objects. Static methods cannot use <code>this</code> or instance members directly.</li>
+<li><code>final</code> variable: assigned once (constant). <code>final</code> method: cannot be overridden. <code>final</code> class: cannot be extended (<code>String</code>).</li>
+</ul>
+
+<h3><code>==</code> vs <code>.equals()</code> and the String pool</h3>
+<pre class="java">
+String a = "java", b = "java";
+String c = new String("java");
+System.out.println(a == b);          // true  (same pooled object)
+System.out.println(a == c);          // false (different object on heap)
+System.out.println(a.equals(c));     // true  (same characters)
+</pre>
+<p><code>==</code> compares <b>references</b> (addresses). <code>equals()</code> compares <b>content</b> (when overridden, as in <code>String</code>). Literals are shared from the <b>String constant pool</b>. <code>new String(...)</code> always builds a new object. <code>String</code> is immutable. For repeated modification use <code>StringBuilder</code> (not thread-safe, fast) or <code>StringBuffer</code> (thread-safe).</p>
+
+<h3>Garbage collection and "destructors"</h3>
+<p>Java has <b>no destructors</b>. The garbage collector frees memory of objects that are no longer reachable. <code>finalize()</code> exists but is deprecated and unreliable. Use <code>try-with-resources</code> / <code>AutoCloseable</code> for files, sockets and similar resources.</p>
+
+<h3>Overloading vs overriding (quick view)</h3>
+<table>
+<tr><th></th><th>Overloading</th><th>Overriding</th></tr>
+<tr><td>Where</td><td>Same class</td><td>Subclass redefines superclass method</td></tr>
+<tr><td>Signature</td><td>Different parameter list</td><td>Same name, same parameters</td></tr>
+<tr><td>Resolved</td><td>Compile time (static binding)</td><td>Run time (dynamic binding)</td></tr>
+</table>
+<p>The full treatment is in Unit 1 and Unit 2.</p>
+
+
+<h2>12. Inheritance types and polymorphism (asked in Sep 2025 mid-sem)</h2>
+<span class="tags"><span class="tag">Midsem Sep 2025 · Q3b</span><span class="tag">Midsem Sep 2025 · Q5b</span></span>
+<p>These two questions belong to OOP, so their theory is in <a href="unit1.html#10-inheritance">Unit 1 · Inheritance</a> and <a href="unit1.html#9-polymorphism-using-interfaces">Unit 1 · Polymorphism</a>. In brief: Java supports <b>single, multilevel and hierarchical</b> inheritance with classes and gets <b>multiple and hybrid</b> only through interfaces. Polymorphism is <b>compile-time</b> (overloading, resolved by the compiler) or <b>run-time</b> (overriding, resolved by the JVM from the actual object). Full exam-ready answers are below.</p>
+
+<div class="revision">
+<h2>Quick revision: Java Basics</h2>
+<ul>
+<li><b>Platform independence:</b> <code>javac</code> → bytecode → JVM (per OS) → JIT native code. Fixed primitive sizes and standard libraries.</li>
+<li><b>JDK ⊃ JRE ⊃ JVM.</b> JDK builds, JRE runs, and the JVM executes bytecode.</li>
+<li><b><code>public static void main(String[] args)</code>:</b> public = JVM can reach it. static = no object needed. void = nothing returned. Changing public, static, the return type or the parameter type gives a <i>run-time</i> error.</li>
+<li><b>Java is always pass-by-value.</b> For objects the reference is copied. Mutating works, reassigning does not.</li>
+<li><b>Casting:</b> widening is implicit and safe. Narrowing is explicit and may lose data. Downcasts are checked (<code>ClassCastException</code>).</li>
+<li><b>Security:</b> language safety → class loader → bytecode verifier → sandbox / security manager → signatures.</li>
+<li><b>Object without <code>new</code>:</b> reflection, <code>clone()</code>, deserialization, factory methods or literals.</li>
+<li><b><code>this</code>:</b> the current object. Use it to resolve names, chain constructors, pass or return itself.</li>
+<li><b>Access:</b> private &lt; default &lt; protected &lt; public.</li>
+<li><b><code>==</code></b> compares references. <b><code>equals()</code></b> compares content.</li>
+</ul>
+</div>

@@ -1,0 +1,393 @@
+<div class="qa" id="q-clone"><h3>Object cloning: shallow vs deep, advantages and limitations</h3>
+<div class="q"><span class="src">Midsem Jun 2026 · Q5a · 2 marks · CO3</span>Explain Object Cloning in Java. Differentiate between shallow copy and deep copy with suitable examples.</div>
+<div class="q"><span class="src">Endsem 2025 · Q3b · 5 marks · CO3</span>What is object cloning in Java? Explain the advantages and limitations of object cloning.</div>
+<div class="ans">
+<p><b>Object cloning</b> creates an exact, independent copy of an object using <code>clone()</code> of <code>Object</code>. The class must implement the marker interface <code>Cloneable</code> and override <code>clone()</code> (calling <code>super.clone()</code>); otherwise <code>CloneNotSupportedException</code> is thrown. No constructor is called. Plain assignment <code>b = a</code> copies only the reference, so both names refer to one object.</p>
+<table>
+<tr><th></th><th>Shallow copy</th><th>Deep copy</th></tr>
+<tr><td>Primitive fields</td><td>Copied</td><td>Copied</td></tr>
+<tr><td>Object fields</td><td>Only the <b>reference</b> is copied; original and clone share the object</td><td>Referenced objects are <b>cloned recursively</b></td></tr>
+<tr><td>Independence</td><td>Partial</td><td>Complete</td></tr>
+<tr><td>Code</td><td><code>return super.clone();</code></td><td><code>super.clone()</code> then clone each mutable field</td></tr>
+</table>
+<pre class="java">
+class Address implements Cloneable {
+    String city;
+    Address(String city) { this.city = city; }
+    public Address clone() throws CloneNotSupportedException { return (Address) super.clone(); }
+}
+class Person implements Cloneable {
+    String name; Address address;
+    Person(String name, Address address) { this.name = name; this.address = address; }
+    Person shallow() throws CloneNotSupportedException { return (Person) super.clone(); }
+    Person deep() throws CloneNotSupportedException {
+        Person p = (Person) super.clone();
+        p.address = address.clone();
+        return p;
+    }
+}
+public class CloneAns {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Person a = new Person("Asha", new Address("Delhi"));
+        Person s = a.shallow();  s.address.city = "Pune";
+        System.out.println("After shallow change, original city = " + a.address.city);
+        Person b = new Person("Asha", new Address("Delhi"));
+        Person d = b.deep();     d.address.city = "Pune";
+        System.out.println("After deep change, original city    = " + b.address.city);
+    }
+}
+</pre>
+<pre class="output">After shallow change, original city = Pune
+After deep change, original city    = Delhi</pre>
+<p><b>Advantages:</b> quicker than copying many fields by hand; avoids repeating costly construction; useful for prototyping; arrays clone easily.</p>
+<p><b>Limitations:</b> <code>Cloneable</code> is a flawed marker interface (no <code>clone()</code> in it, and <code>Object.clone()</code> is protected); shallow by default; deep cloning must be coded by hand for every mutable field; bypasses constructors so invariants may break; <code>final</code> fields cannot be reassigned; checked exception and casts add clutter. <b>Alternatives:</b> copy constructor, factory method, serialization.</p>
+</div></div>
+
+<div class="qa" id="q-exc-file"><h3>Exception handling for a file-processing application</h3>
+<div class="q"><span class="src">Midsem Jun 2026 · Q5b · 2 marks · CO3</span>A file-processing application reads user data from a file. Explain how exception handling and assertions can be used to ensure reliable execution. Write a suitable code fragment.</div>
+<div class="ans">
+<p class="note"><b>Scope note:</b> assertions are not in your syllabus now, so only the exception-handling part is answered. If you want, add one line: "<code>assert</code> checks internal assumptions during development and is disabled by default (<code>java -ea</code> enables it)."</p>
+<p>File reading can fail for reasons outside the program (missing file, permissions, bad data). Exception handling keeps the program running and the resources released:</p>
+<ul>
+<li><b>try-with-resources</b> closes the file automatically, even on failure.</li>
+<li><b>Specific catches</b>: <code>FileNotFoundException</code> (missing file), <code>IOException</code> (read failure), <code>NumberFormatException</code> (bad data in a line).</li>
+<li>Show a friendly message, and let the rest of the program continue.</li>
+</ul>
+<pre class="java">
+import java.io.*;
+public class FileProcess {
+    static int sumFile(String path) {
+        int sum = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {   // auto-closed
+            String line;
+            while ((line = br.readLine()) != null) {
+                try { sum += Integer.parseInt(line.trim()); }
+                catch (NumberFormatException e) { System.out.println("Skipping bad line: " + line); }
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found: " + path);
+        } catch (IOException e) {
+            System.out.println("Read error: " + e.getMessage());
+        } finally {
+            System.out.println("Finished processing " + path);
+        }
+        return sum;
+    }
+    public static void main(String[] args) throws IOException {
+        try (FileWriter w = new FileWriter("nums.txt")) { w.write("10\nabc\n20\n"); }
+        System.out.println("Sum = " + sumFile("nums.txt"));
+        System.out.println("Sum = " + sumFile("missing.txt"));
+    }
+}
+</pre>
+<pre class="output">Skipping bad line: abc
+Finished processing nums.txt
+Sum = 30
+File not found: missing.txt
+Finished processing missing.txt
+Sum = 0</pre>
+</div></div>
+
+<div class="qa" id="q-exc-aioobe"><h3>ArrayIndexOutOfBounds program; checked vs unchecked exceptions</h3>
+<div class="q"><span class="src">Endsem 2024 · Q2b · 5 marks · CO2</span>Write a program in Java to handle ArrayIndexOutOfBound exception. Differentiate between checked and unchecked exceptions.</div>
+<div class="ans">
+<pre class="java">
+public class AioobeDemo {
+    public static void main(String[] args) {
+        int[] marks = {70, 80, 90};
+        try {
+            for (int i = 0; i &lt;= marks.length; i++)        // bug: &lt;= goes one past the end
+                System.out.println("marks[" + i + "] = " + marks[i]);
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.println("Caught: " + e.getMessage());
+        } finally {
+            System.out.println("Done");
+        }
+    }
+}
+</pre>
+<pre class="output">marks[0] = 70
+marks[1] = 80
+marks[2] = 90
+Caught: Index 3 out of bounds for length 3
+Done</pre>
+<table>
+<tr><th></th><th>Checked</th><th>Unchecked</th></tr>
+<tr><td>Superclass</td><td><code>Exception</code> (not <code>RuntimeException</code>)</td><td><code>RuntimeException</code> (and <code>Error</code>)</td></tr>
+<tr><td>Compiler</td><td>Verifies they are caught or declared with <code>throws</code></td><td>No check</td></tr>
+<tr><td>Cause</td><td>External conditions (file, network, database)</td><td>Programming errors (null, bad index, division by zero)</td></tr>
+<tr><td>Handling</td><td>Mandatory</td><td>Optional</td></tr>
+<tr><td>Examples</td><td><code>IOException</code>, <code>SQLException</code></td><td><code>NullPointerException</code>, <code>ArrayIndexOutOfBoundsException</code>, <code>ArithmeticException</code></td></tr>
+</table>
+</div></div>
+
+<div class="qa" id="q-exc-basic"><h3>Exception handling: try, catch, throw, throws, finally</h3>
+<div class="q"><span class="src">Endsem 2025 · Q3a · 5 marks · CO3</span>What is exception handling? Explain try, catch, throw, throws, and finally with an example.</div>
+<div class="ans">
+<p><b>Exception handling</b> is the mechanism for dealing with runtime errors so the program does not crash and the normal flow can continue. An <b>exception</b> is an object describing an abnormal event; it is created and <i>thrown</i>, then <i>caught</i> by a matching handler, otherwise it propagates up the call stack and terminates the thread.</p>
+<table>
+<tr><th>Keyword</th><th>Role</th></tr>
+<tr><td><code>try</code></td><td>Block containing code that may throw</td></tr>
+<tr><td><code>catch</code></td><td>Handles a given exception type; first matching catch runs (specific before general)</td></tr>
+<tr><td><code>throw</code></td><td>Statement that raises an exception object: <code>throw new X("msg")</code></td></tr>
+<tr><td><code>throws</code></td><td>Clause in the method signature declaring checked exceptions the method may pass to its caller</td></tr>
+<tr><td><code>finally</code></td><td>Cleanup block that always runs (except on <code>System.exit</code>)</td></tr>
+</table>
+<pre class="java">
+public class KeywordsDemo {
+    static void withdraw(int balance, int amount) throws Exception {      // throws: declares
+        if (amount &gt; balance) throw new Exception("Insufficient funds");   // throw: raises
+        System.out.println("Withdrawn " + amount);
+    }
+    public static void main(String[] args) {
+        try {                                                             // try
+            withdraw(500, 200);
+            withdraw(500, 800);
+        } catch (Exception e) {                                           // catch
+            System.out.println("Error: " + e.getMessage());
+        } finally {                                                       // finally
+            System.out.println("Transaction closed");
+        }
+    }
+}
+</pre>
+<pre class="output">Withdrawn 200
+Error: Insufficient funds
+Transaction closed</pre>
+</div></div>
+
+<div class="qa" id="q-exc-multi"><h3>Multiple catch, finally and a user-defined exception</h3>
+<div class="q"><span class="src">Endsem 2026 · Q2b · 5 marks · CO2</span>Write a Java program to demonstrate exception handling using multiple catch blocks, finally block, and a user-defined exception. Explain the program flow.</div>
+<div class="ans">
+<pre class="java">
+class InsufficientBalanceException extends Exception {          // user-defined (checked)
+    InsufficientBalanceException(String msg) { super(msg); }
+}
+public class MultiCatch {
+    static void process(int[] data, int index, int divisor, int balance, int amount)
+            throws InsufficientBalanceException {
+        try {
+            System.out.println("Value: " + data[index] / divisor);
+            if (amount &gt; balance) throw new InsufficientBalanceException("Need " + (amount - balance) + " more");
+            System.out.println("Payment OK");
+        } catch (ArrayIndexOutOfBoundsException e) {            // specific
+            System.out.println("Bad index: " + e.getMessage());
+        } catch (ArithmeticException e) {                       // specific
+            System.out.println("Math error: " + e.getMessage());
+        } finally {
+            System.out.println("-- finally runs --");
+        }
+    }
+    public static void main(String[] args) {
+        int[] d = {10, 20};
+        int[][] cases = {{0, 2, 100, 50}, {5, 1, 100, 50}, {1, 0, 100, 50}, {1, 2, 10, 50}};
+        for (int[] c : cases) {
+            try { process(d, c[0], c[1], c[2], c[3]); }
+            catch (InsufficientBalanceException e) { System.out.println("Custom: " + e.getMessage()); }
+        }
+    }
+}
+</pre>
+<pre class="output">Value: 5
+Payment OK
+-- finally runs --
+Bad index: Index 5 out of bounds for length 2
+-- finally runs --
+Math error: / by zero
+-- finally runs --
+Value: 10
+-- finally runs --
+Custom: Need 40 more</pre>
+<p><b>Flow:</b> in each call the <code>try</code> runs first. Case 1 completes normally, so no catch runs, but <code>finally</code> still runs. Case 2 throws <code>ArrayIndexOutOfBoundsException</code>, the first matching catch runs, then <code>finally</code>. Case 3 throws <code>ArithmeticException</code>, handled the same way. Case 4 prints the value, then throws the custom checked exception; no catch inside <code>process</code> matches it, so <code>finally</code> runs and the exception propagates (declared with <code>throws</code>) to <code>main</code>, which catches it.</p>
+</div></div>
+
+<div class="qa" id="q-streams"><h3>Character stream and byte stream</h3>
+<div class="q"><span class="src">Endsem 2025 · Q1a (iii), (iv) · 5 marks for four parts · CO1</span>Explain the following: i) Abstract Class ii) Package iii) Character Stream iv) Entity Byte <i>(printed exactly like this on the paper; most likely a typo for <b>Byte Stream</b>, which is what is answered here)</i></div>
+<div class="ans">
+<p><b>Byte stream:</b> handles raw binary data one <b>8-bit byte</b> at a time. Base classes are the abstract <code>InputStream</code> and <code>OutputStream</code>; examples <code>FileInputStream</code>, <code>FileOutputStream</code>, <code>BufferedInputStream</code>, <code>DataInputStream</code>, <code>ObjectOutputStream</code>. Use for images, audio, any binary file. <code>read()</code> returns -1 at end of stream.</p>
+<p><b>Character stream:</b> handles text as <b>16-bit Unicode characters</b>, converting between bytes and characters using the character encoding. Base classes are the abstract <code>Reader</code> and <code>Writer</code>; examples <code>FileReader</code>, <code>FileWriter</code>, <code>BufferedReader</code> (adds <code>readLine()</code>), <code>InputStreamReader</code>. Use for text files.</p>
+<pre class="java">
+import java.io.*;
+public class StreamAns {
+    public static void main(String[] args) throws IOException {
+        try (FileOutputStream o = new FileOutputStream("b.bin")) { o.write(new byte[]{72, 105}); }   // byte stream
+        try (FileInputStream i = new FileInputStream("b.bin")) {
+            int b; while ((b = i.read()) != -1) System.out.print(b + " ");
+        }
+        System.out.println();
+        try (FileWriter w = new FileWriter("c.txt")) { w.write("Hi"); }                              // character stream
+        try (FileReader r = new FileReader("c.txt")) {
+            int c; while ((c = r.read()) != -1) System.out.print((char) c);
+        }
+        System.out.println();
+    }
+}
+</pre>
+<pre class="output">72 105 
+Hi</pre>
+<p>The parts on abstract class and package are in <a href="basics.html">Java Basics</a> and <a href="unit2.html">Unit 2</a>.</p>
+</div></div>
+
+<div class="qa" id="q-defensive"><h3>Defensive programming and secure software design</h3>
+<div class="q"><span class="src">Endsem 2025 · Q3c · 5 marks · CO3</span>What is defensive programming? Explain its importance in secure software design.</div>
+<div class="ans">
+<p><b>Defensive programming</b> is writing code on the assumption that things will go wrong (bad input, unavailable resources, failures) so that the software keeps working correctly, or fails safely, under unforeseen circumstances.</p>
+<p><b>Techniques:</b> validate every external input (whitelist, sanitise, limit size); catch specific exceptions and fail safe; fail fast with argument checks (<code>Objects.requireNonNull</code>); use immutable objects and defensive copies; minimise global state; <code>private</code>/<code>final</code> by default; never swallow exceptions.</p>
+<pre class="java">
+public class DefensiveAns {
+    private final String name; private final int age;
+    DefensiveAns(String name, int age) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("name required");
+        if (age &lt; 0 || age &gt; 120) throw new IllegalArgumentException("age out of range");
+        this.name = name; this.age = age;
+    }
+    public static void main(String[] args) {
+        try { new DefensiveAns("Asha", 200); }
+        catch (IllegalArgumentException e) { System.out.println("Rejected: " + e.getMessage()); }
+    }
+}
+</pre>
+<pre class="output">Rejected: age out of range</pre>
+<p><b>Importance in secure design:</b></p>
+<ul>
+<li><b>Blocks attacks:</b> validation and escaping stop SQL injection, XSS and buffer overflows; prepared statements keep input as data.</li>
+<li><b>Reliability:</b> failures are contained instead of corrupting state or crashing.</li>
+<li><b>No information leakage:</b> users see friendly errors, details go to private logs; no hard-coded credentials.</li>
+<li><b>Maintainability:</b> clear contracts and early failures make bugs easy to find.</li>
+<li>Supports secure-design principles: least privilege, defence in depth, fail securely.</li>
+</ul>
+</div></div>
+
+<div class="qa" id="q-generics"><h3>Java generics (collections part not in syllabus)</h3>
+<div class="q"><span class="src">Endsem 2026 · Q3a · 5 marks · CO3</span>Explain Java Generics and Collection Framework. Develop a Java program that stores employee details using an appropriate collection and performs searching and sorting operations.</div>
+<div class="ans">
+<p class="note"><b>Scope note:</b> the Collection Framework was deleted from your syllabus, so only generics are explained. The program below uses <code>ArrayList&lt;Employee&gt;</code> only as the typed container that shows generics at work; delete the sort/search part if you prefer.</p>
+<p><b>Generics</b> let classes, interfaces and methods work on many types with <b>compile-time type safety</b>: no casts, no <code>ClassCastException</code>, reusable code. Type parameters (<code>T</code>, <code>E</code>, <code>K</code>, <code>V</code>) are written in angle brackets; bounds (<code>T extends Number</code>) and wildcards (<code>? extends</code>, <code>? super</code>) restrict types; type erasure removes them at run time; primitives and <code>new T()</code> are not allowed.</p>
+<pre class="java">
+import java.util.*;
+class Employee {
+    int id; String name; double salary;
+    Employee(int id, String name, double salary) { this.id = id; this.name = name; this.salary = salary; }
+    public String toString() { return id + ":" + name + ":" + salary; }
+}
+public class EmpGenerics {
+    static &lt;T&gt; T find(List&lt;T&gt; list, java.util.function.Predicate&lt;T&gt; p) {   // generic search method
+        for (T x : list) if (p.test(x)) return x;
+        return null;
+    }
+    public static void main(String[] args) {
+        List&lt;Employee&gt; emps = new ArrayList&lt;&gt;();                 // type-safe: only Employee allowed
+        emps.add(new Employee(3, "Ravi", 40000));
+        emps.add(new Employee(1, "Asha", 55000));
+        emps.add(new Employee(2, "Meera", 48000));
+        emps.sort(Comparator.comparingDouble(e -&gt; e.salary));       // sort by salary
+        System.out.println("Sorted: " + emps);
+        System.out.println("Found : " + find(emps, e -&gt; e.name.equals("Meera")));
+    }
+}
+</pre>
+<pre class="output">Sorted: [3:Ravi:40000.0, 2:Meera:48000.0, 1:Asha:55000.0]
+Found : 2:Meera:48000.0</pre>
+</div></div>
+
+<div class="qa" id="q-serial"><h3>Serialization and deserialization</h3>
+<div class="q"><span class="src">Endsem 2024 · Q3a · 5 marks · CO3</span>What functions are used for Object Serialization and Deserialization in Java? Write a program to create Assertions. (assertions part is outside your syllabus and not answered)</div>
+<div class="q"><span class="src">Endsem 2026 · Q3b · 5 marks · CO3</span>Explain object serialization and deserialization in Java. Write a Java program to serialize and deserialize an Employee object and discuss its practical applications.</div>
+<div class="ans">
+<p><b>Serialization</b> converts an object's state into a byte stream (to store in a file, send over a network, cache). <b>Deserialization</b> rebuilds the object from that stream.</p>
+<p><b>Functions/classes used:</b> <code>Serializable</code> (marker interface the class implements); <code>ObjectOutputStream.writeObject(obj)</code> to serialize; <code>ObjectInputStream.readObject()</code> to deserialize (returns <code>Object</code>, so cast; throws <code>ClassNotFoundException</code>). Also <code>defaultWriteObject()</code>/<code>defaultReadObject()</code> for custom serialization. Keyword <code>transient</code> excludes a field; <code>static</code> fields are not saved; <code>serialVersionUID</code> versions the class.</p>
+<pre class="java">
+import java.io.*;
+class Employee implements Serializable {
+    private static final long serialVersionUID = 1L;
+    int id; String name; double salary;
+    transient String password;                         // not serialized
+    Employee(int id, String name, double salary, String password) {
+        this.id = id; this.name = name; this.salary = salary; this.password = password;
+    }
+    public String toString() { return id + " " + name + " " + salary + " pwd=" + password; }
+}
+public class EmpSerial {
+    public static void main(String[] args) throws Exception {
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("emp.ser"))) {
+            out.writeObject(new Employee(101, "Asha", 55000, "secret"));          // serialize
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("emp.ser"))) {
+            Employee e = (Employee) in.readObject();                              // deserialize
+            System.out.println(e);
+        }
+    }
+}
+</pre>
+<pre class="output">101 Asha 55000.0 pwd=null</pre>
+<p><b>Practical applications:</b> saving application or game state and user sessions; persisting objects to disk; sending objects between client and server or JVMs (RMI); caching; session replication in distributed systems; deep copying. <b>Cautions:</b> versioning (<code>serialVersionUID</code>), performance cost, and security (never deserialize untrusted data).</p>
+</div></div>
+
+<div class="qa" id="q-uml-diff"><h3>Structural vs behavioural UML; use case diagram for online shopping</h3>
+<div class="q"><span class="src">Endsem 2024 · Q3b · 5 marks · CO3</span>Differentiate between Structural and Behavioural UML diagrams with example. Draw a use case diagram for Online shopping website.</div>
+<div class="ans">
+<table>
+<tr><th></th><th>Structural</th><th>Behavioural</th></tr>
+<tr><td>Shows</td><td>Static structure: classes, objects, components and their relationships</td><td>Dynamic behaviour: interactions, flow and state changes over time</td></tr>
+<tr><td>Question</td><td>What is the system made of?</td><td>What does it do and how do parts interact?</td></tr>
+<tr><td>Examples</td><td>Class, object, component, deployment, package</td><td>Use case, sequence, activity, state machine</td></tr>
+<tr><td>Example</td><td>Class diagram with <code>Customer</code>, <code>Order</code>, <code>Product</code></td><td>Sequence diagram of the checkout messages</td></tr>
+</table>
+<p><b>Use case diagram, online shopping:</b> actors <b>Customer</b> and <b>Payment Gateway</b> (external); <b>Admin</b> manages the catalogue. Checkout includes Login and Make Payment; Apply Coupon extends Checkout.</p>
+<figure>
+<svg viewBox="0 0 720 340" width="720" role="img" aria-label="Online shopping use case diagram">
+ <defs><marker id="ua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect x="150" y="10" width="420" height="320" rx="6" style="fill:var(--svg-fill);stroke:var(--svg-line);stroke-width:1.5"/><text class="h" x="165" y="30">Online Shopping Website</text>
+ <circle cx="50" cy="120" r="12" class="b"/><path class="l" d="M50 132V175M25 148H75M50 175L32 212M50 175L68 212"/><text class="h" x="50" y="232" text-anchor="middle">Customer</text>
+ <circle cx="665" cy="120" r="12" class="b"/><path class="l" d="M665 132V175M640 148H690M665 175L647 212M665 175L683 212"/><text class="h" x="665" y="232" text-anchor="middle" style="font-size:12px">Payment Gateway</text>
+ <ellipse class="s" cx="260" cy="65" rx="70" ry="22"/><text x="260" y="69" text-anchor="middle">Login</text>
+ <ellipse class="s" cx="260" cy="125" rx="70" ry="22"/><text x="260" y="129" text-anchor="middle">Browse Products</text>
+ <ellipse class="s" cx="260" cy="185" rx="70" ry="22"/><text x="260" y="189" text-anchor="middle">Add to Cart</text>
+ <ellipse class="s" cx="260" cy="245" rx="70" ry="22"/><text x="260" y="249" text-anchor="middle">Checkout</text>
+ <ellipse class="s" cx="460" cy="245" rx="70" ry="22"/><text x="460" y="249" text-anchor="middle">Make Payment</text>
+ <ellipse class="s" cx="460" cy="185" rx="70" ry="22"/><text x="460" y="189" text-anchor="middle">Apply Coupon</text>
+ <ellipse class="s" cx="460" cy="75" rx="70" ry="22"/><text x="460" y="79" text-anchor="middle">Manage Catalogue</text>
+ <path class="l" d="M62 128L192 70"/><path class="l" d="M62 134L192 125"/><path class="l" d="M64 148L194 182"/><path class="l" d="M60 160L196 240"/>
+ <path class="l" d="M653 130L520 240"/>
+ <path class="l d" d="M330 245H388" marker-end="url(#ua)"/><text class="sm" x="333" y="238">«include»</text>
+ <path class="l d" d="M390 185L318 232" marker-end="url(#ua)"/><text class="sm" x="365" y="205">«extend»</text>
+ <text class="sm" x="460" y="108" text-anchor="middle">(Admin actor, not drawn)</text>
+ <text class="sm" x="260" y="296" text-anchor="middle">Checkout «include» Login (via Customer)</text>
+</svg><figcaption>Customer browses, adds to cart, checks out; Checkout includes Make Payment (Payment Gateway is the external actor); Apply Coupon optionally extends Checkout. Admin manages the catalogue.</figcaption></figure>
+</div></div>
+
+<div class="qa" id="q-hospital"><h3>Hospital Management System: use case and class diagrams</h3>
+<div class="q"><span class="src">Endsem 2026 · Q3c · 5 marks · CO3</span>A Hospital Management System allows doctors to book appointments with patients. Draw the Use Case Diagram and Class Diagram for this system, clearly identifying the actors, relationships, and major classes.</div>
+<div class="ans">
+<p><b>Actors:</b> Doctor, Patient, Receptionist/Admin. <b>Use cases:</b> Register Patient, Book Appointment, Cancel Appointment, View Schedule, Record Diagnosis. <b>Relationships:</b> Book Appointment «include» Check Doctor Availability; Cancel Appointment «extend» Book Appointment (optional).</p>
+<figure>
+<svg viewBox="0 0 720 320" width="720" role="img" aria-label="Hospital use case diagram">
+ <defs><marker id="uh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect x="150" y="10" width="420" height="300" rx="6" style="fill:var(--svg-fill);stroke:var(--svg-line);stroke-width:1.5"/><text class="h" x="165" y="30">Hospital Management System</text>
+ <circle cx="50" cy="90" r="12" class="b"/><path class="l" d="M50 102V145M25 118H75M50 145L32 182M50 145L68 182"/><text class="h" x="50" y="202" text-anchor="middle">Patient</text>
+ <circle cx="665" cy="90" r="12" class="b"/><path class="l" d="M665 102V145M640 118H690M665 145L647 182M665 145L683 182"/><text class="h" x="665" y="202" text-anchor="middle">Doctor</text>
+ <circle cx="50" cy="250" r="12" class="b"/><path class="l" d="M50 262V290M25 270H75"/><text class="h" x="50" y="308" text-anchor="middle" style="font-size:12px">Receptionist</text>
+ <ellipse class="s" cx="260" cy="60" rx="75" ry="20"/><text x="260" y="64" text-anchor="middle">Register Patient</text>
+ <ellipse class="s" cx="260" cy="120" rx="75" ry="20"/><text x="260" y="124" text-anchor="middle">Book Appointment</text>
+ <ellipse class="s" cx="260" cy="180" rx="75" ry="20"/><text x="260" y="184" text-anchor="middle">Cancel Appointment</text>
+ <ellipse class="s" cx="470" cy="120" rx="80" ry="20"/><text x="470" y="124" text-anchor="middle">Check Availability</text>
+ <ellipse class="s" cx="470" cy="190" rx="75" ry="20"/><text x="470" y="194" text-anchor="middle">View Schedule</text>
+ <ellipse class="s" cx="470" cy="255" rx="75" ry="20"/><text x="470" y="259" text-anchor="middle">Record Diagnosis</text>
+ <path class="l" d="M62 98L190 65"/><path class="l" d="M62 104L188 118"/><path class="l" d="M64 125L192 172"/>
+ <path class="l" d="M60 245L190 66"/>
+ <path class="l" d="M653 100L530 185"/><path class="l" d="M653 110L525 250"/><path class="l" d="M653 98L545 120"/>
+ <path class="l d" d="M335 120H388" marker-end="url(#uh)"/><text class="sm" x="338" y="112">«include»</text>
+ <path class="l d" d="M260 160V142" marker-end="url(#uh)"/><text class="sm" x="268" y="156">«extend»</text>
+</svg></figure>
+<p><b>Class diagram:</b> <code>Person</code> (superclass: id, name, phone) is specialised by <code>Doctor</code> (specialization) and <code>Patient</code> (dob, history). An <code>Appointment</code> links one Doctor and one Patient (association, 1 doctor to 0..* appointments, 1 patient to 0..* appointments). <code>Hospital</code> has <code>Department</code>s (composition); a <code>Doctor</code> belongs to a Department (aggregation).</p>
+<figure>
+<svg viewBox="0 0 720 330" width="720" role="img" aria-label="Hospital class diagram">
+ <rect class="b" x="260" y="8" width="200" height="82" rx="3"/><text class="h" x="360" y="27" text-anchor="middle">Person</text><path class="l" d="M260 34H460"/><text class="sm" x="268" y="50">- id: int</text><text class="sm" x="268" y="63">- name: String</text><path class="l" d="M260 68H460"/><text class="sm" x="268" y="82">+ getName(): String</text>
+ <rect class="b" x="20" y="150" width="210" height="86" rx="3"/><text class="h" x="125" y="169" text-anchor="middle">Patient</text><path class="l" d="M20 176H230"/><text class="sm" x="28" y="192">- history: String</text><path class="l" d="M20 200H230"/><text class="sm" x="28" y="216">+ register(): void</text>
+ <rect class="b" x="490" y="150" width="210" height="86" rx="3"/><text class="h" x="595" y="169" text-anchor="middle">Doctor</text><path class="l" d="M490 176H700"/><text class="sm" x="498" y="192">- specialization: String</text><path class="l" d="M490 200H700"/><text class="sm" x="498" y="216">+ isAvailable(t): boolean</text>
+ <rect class="b" x="255" y="245" width="210" height="76" rx="3"/><text class="h" x="360" y="264" text-anchor="middle">Appointment</text><path class="l" d="M255 270H465"/><text class="sm" x="263" y="286">- dateTime: Date</text><path class="l" d="M255 294H465"/><text class="sm" x="263" y="310">+ book() / cancel()</text>
+ <path class="l" d="M125 150V118H360V92"/><path class="l" d="M595 150V118H360"/><polygon class="b" points="360,90 352,108 368,108"/>
+ <path class="l" d="M125 236V283H255"/><text class="sm" x="150" y="276">1</text><text class="sm" x="228" y="276">0..*</text>
+ <path class="l" d="M595 236V283H465"/><text class="sm" x="570" y="276">1</text><text class="sm" x="470" y="276">0..*</text>
+</svg><figcaption>Patient and Doctor inherit from Person; Appointment associates one Patient with one Doctor.</figcaption></figure>
+</div></div>

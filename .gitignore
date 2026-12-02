@@ -1,0 +1,10 @@
+*.ser
+*.bin
+*.dat
+input.txt
+output.txt
+copy.txt
+c.txt
+lines.txt
+notes.txt
+nums.txt

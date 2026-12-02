@@ -1,0 +1,275 @@
+<div class="qa" id="q-pillars"><h3>The four pillars of OOP, with a program</h3><div class="q"><span class="src">Endsem 2025 · Q1c · 5 marks · CO1</span>Discuss four pillars of OOP with examples.</div><div class="q"><span class="src">Endsem 2026 · Q1a · 5 marks · CO1</span>Explain the principles of Object-Oriented Programming. Using a suitable Java program, illustrate how encapsulation, inheritance, and polymorphism together improve software reusability.</div><div class="q"><span class="src">Midsem Sep 2026 · Q4b · 2 marks · CO1</span>Explain Encapsulation, Inheritance, and Polymorphism in Java. Write a Java program that demonstrates these three OOP concepts using a suitable real-world example. Explain how these concepts improve code reusability, security, and maintainability.</div><div class="ans">
+<p><b>Four pillars:</b></p>
+<ol>
+<li><b>Abstraction</b> exposes <i>what</i> an object does and hides <i>how</i> (abstract classes, interfaces).</li>
+<li><b>Encapsulation</b> keeps data <code>private</code> and exposes it only through validated methods.</li>
+<li><b>Inheritance</b> lets <code>Savings</code> and <code>Current</code> reuse everything in <code>Account</code> (an "is-a" relationship).</li>
+<li><b>Polymorphism</b> lets one call, <code>a.monthlyInterest()</code>, behave differently depending on the real object.</li>
+</ol>
+<pre class="java">
+abstract class Account {                       // ABSTRACTION
+    private String id;                         // ENCAPSULATION: private data
+    private double balance;
+    Account(String id, double balance) { this.id = id; this.balance = balance; }
+    public void deposit(double amt) {          // controlled access with validation
+        if (amt &lt;= 0) throw new IllegalArgumentException("Amount must be positive");
+        balance += amt;
+    }
+    public double getBalance() { return balance; }
+    public String getId()      { return id; }
+    abstract double monthlyInterest();         // each subclass decides
+}
+class Savings extends Account {                // INHERITANCE
+    Savings(String id, double b) { super(id, b); }
+    double monthlyInterest() { return getBalance() * 0.04 / 12; }
+}
+class Current extends Account {
+    Current(String id, double b) { super(id, b); }
+    double monthlyInterest() { return 0; }
+}
+public class Bank {
+    public static void main(String[] args) {
+        Account[] list = { new Savings("S1", 12000), new Current("C1", 5000) };
+        for (Account a : list) {               // POLYMORPHISM
+            a.deposit(1000);
+            System.out.printf("%s balance=%.2f interest=%.2f%n",
+                              a.getId(), a.getBalance(), a.monthlyInterest());
+        }
+    }
+}
+</pre>
+<pre class="output">S1 balance=13000.00 interest=43.33
+C1 balance=6000.00 interest=0.00</pre>
+<p><b>How this improves quality:</b> <b>Reusability:</b> <code>deposit</code> and <code>getBalance</code> are written once and inherited. <b>Security:</b> <code>balance</code> cannot be set to a wrong value from outside. <b>Maintainability:</b> a new account type needs one new class and no change to the loop. <b>Extensibility:</b> <code>Account[]</code> works for future subclasses.</p>
+</div></div>
+<div class="qa" id="q-modular"><h3>Significance of modularization</h3><div class="q"><span class="src">Midsem 2024 · Q1a · 2 marks · CO1</span>Explain the significance of modularization. How it can be achieved in Object Oriented Programming?</div><div class="ans">
+<p>Modularization splits a large system into small, independent, reusable units. Each handles one concern. It makes code <b>easier to understand, debug, test, reuse and maintain</b>, and it lets teams work in parallel.</p>
+<p>In OOP it is achieved with <b>classes</b> (data and behaviour together, with private internals), <b>methods</b> (one task each), <b>interfaces</b> (modules interact through contracts), <b>packages</b> (grouping related classes), and from Java 9 <b>modules</b> (<code>module-info.java</code> with <code>exports/requires</code>).</p>
+</div></div>
+<div class="qa" id="q-reuse"><h3>Inheritance and code reuse</h3><div class="q"><span class="src">Endsem 2024 · Q1c · 5 marks · CO1</span>How does inheritance promote code reuse in OOP? Provide an example to explain how a base class can be inherited and extended by a subclass.</div><div class="q"><span class="src">Endsem 2025 · Q2b · 5 marks · CO2</span>What is inheritance and how does it help to create new classes quickly?</div><div class="ans">
+<p><b>Inheritance</b> lets a <b>subclass</b> acquire all non-private fields and methods of a <b>superclass</b> through <code>extends</code>. Common code is written once in the base class. Each new class adds only what is different, so <b>new classes are created quickly</b> with less code and fewer bugs. A fix in the base class reaches every subclass.</p>
+<pre class="java">
+class Vehicle {                         // base class: common code written once
+    String brand; int speed;
+    void start() { System.out.println(brand + " started"); }
+    void accelerate(int d) { speed += d; }
+}
+class Car extends Vehicle {             // reuses brand, speed, start(), accelerate()
+    int doors = 4;
+    void openBoot() { System.out.println(brand + " boot opened"); }   // only new behaviour
+}
+class Truck extends Vehicle {
+    int load;
+    void loadGoods(int kg) { load += kg; }
+}
+public class Demo {
+    public static void main(String[] a) {
+        Car c = new Car(); c.brand = "Honda";
+        c.start();            // inherited
+        c.accelerate(30);     // inherited
+        c.openBoot();         // own
+        System.out.println(c.speed);
+    }
+}
+</pre>
+<pre class="output">Honda started
+Honda boot opened
+30</pre>
+<p><code>Car</code> and <code>Truck</code> both reuse <code>start()</code> and <code>accelerate()</code> without rewriting them. A subclass can also <b>override</b> an inherited method to specialise it, and <code>super</code> reaches the parent version.</p>
+</div></div>
+<div class="qa" id="q-ctor"><h3>Constructors and constructor overloading</h3><div class="q"><span class="src">Midsem Sep 2026 · Q1a · 2 marks · CO1</span>What is constructor overloading in Java? Explain how multiple constructors can be defined with different parameter lists. Write a Java program to demonstrate constructor overloading and explain the output.</div><div class="q"><span class="src">Midsem 2024 · Q3a · 2 marks · CO1</span>Write a program in Java to show the use of default and parameterised constructor. Do we have destructors in Java?</div><div class="q"><span class="src">Endsem 2025 · Q2a · 5 marks · CO2</span>What is a constructor? Write a program in Java to illustrate the concept of classes, method and constructors.</div><div class="ans">
+<pre class="java">
+class Rectangle {
+    double length, width;
+
+    Rectangle() {                       // 1. no arguments: unit square
+        this(1, 1);                     // chaining to constructor 3
+    }
+    Rectangle(double side) {            // 2. one argument: square
+        this(side, side);
+    }
+    Rectangle(double length, double width) {   // 3. full constructor
+        this.length = length;
+        this.width  = width;
+    }
+    double area() { return length * width; }
+
+    public static void main(String[] args) {
+        Rectangle r1 = new Rectangle();
+        Rectangle r2 = new Rectangle(5);
+        Rectangle r3 = new Rectangle(4, 6);
+        System.out.println(r1.area());
+        System.out.println(r2.area());
+        System.out.println(r3.area());
+    }
+}
+</pre>
+<pre class="output">1.0
+25.0
+24.0</pre>
+<p><b>Explanation:</b> <code>new Rectangle()</code> matches constructor 1, <code>new Rectangle(5)</code> matches 2, and <code>new Rectangle(4,6)</code> matches 3. All three funnel into constructor 3, so initialisation logic exists in one place.</p>
+<p><b>Do we have destructors in Java?</b> <b>No.</b> Memory is reclaimed automatically by the <b>garbage collector</b> when an object becomes unreachable. <code>finalize()</code> is deprecated. Release files and sockets with <code>try-with-resources</code>.</p>
+</div></div>
+<div class="qa" id="q-instance"><h3>Instance variables, reassignment and constructors</h3><div class="q"><span class="src">Midsem Jun 2026 · Q2a · 2 marks · CO1</span>A class contains instance variables and constructors. Explain the role of instance variables, variable reassignment, and constructors with the help of a Java program.</div><div class="ans">
+<ul>
+<li><b>Instance variables</b> store the state of each object separately.</li>
+<li><b>Constructors</b> give those variables their initial values when the object is created.</li>
+<li><b>Reassignment</b> changes a variable's value later. For references it re-points to another object.</li>
+</ul>
+<pre class="java">
+class Employee {
+    String name; double salary;                 // instance variables
+    Employee(String name, double salary) {      // constructor initialises them
+        this.name = name; this.salary = salary;
+    }
+    void raise(double pct) { salary = salary + salary * pct / 100; }   // reassignment
+    public static void main(String[] args) {
+        Employee e = new Employee("Ravi", 40000);
+        System.out.println(e.name + " " + e.salary);
+        e.raise(10);                            // salary variable reassigned
+        System.out.println(e.salary);
+        e = new Employee("Sita", 50000);        // reference reassigned to a new object
+        System.out.println(e.name);             // the "Ravi" object is now garbage
+    }
+}
+</pre>
+<pre class="output">Ravi 40000.0
+44000.0
+Sita</pre>
+</div></div>
+<div class="qa" id="q-relations"><h3>Association, aggregation, composition and dependency</h3><div class="q"><span class="src">Midsem 2024 · Q1b · 2 marks · CO1</span>How the terms Composition, Dependency and Association are interrelated to each other? Explain with the help of an example.</div><div class="q"><span class="src">Midsem Jun 2026 · Q1b · 2 marks · CO1</span>Differentiate between Association, Composition, and Dependency relationships with suitable real-world examples and UML representation?</div><div class="q"><span class="src">Midsem Sep 2026 · Q2a · 2 marks · CO1</span>Explain the different types of relationships between classes in Java: Association, Aggregation, and Composition. Compare them based on dependency, ownership, object lifecycle, and strength, with suitable real-world examples.</div><div class="ans">
+<p>They are all relationships between classes, ordered by how tightly the classes are bound.</p>
+<ul>
+<li><b>Dependency</b> is the loosest. One class merely <i>uses</i> another for a moment, for example a <code>Customer</code> passed a <code>PaymentGateway</code> in <code>pay(gateway)</code>.</li>
+<li><b>Association</b> is a lasting link between independent classes, for example <code>Teacher</code>–<code>Student</code>.</li>
+<li><b>Aggregation</b> is an association with a whole/part meaning where parts survive the whole, for example <code>Library</code>–<code>Book</code>.</li>
+<li><b>Composition</b> is aggregation with exclusive ownership. Parts die with the whole, for example <code>House</code>–<code>Room</code>.</li>
+</ul>
+<p>So <b>composition ⊂ aggregation ⊂ association</b>, with dependency as the weakest. The table above gives the comparison by dependency, ownership, lifecycle and strength, and the figure shows the UML symbols.</p>
+</div></div>
+<div class="qa" id="q-multi"><h3>Multiple inheritance through interfaces</h3><div class="q"><span class="src">Midsem Sep 2026 · Q2b · 2 marks · CO1</span>Explain how Java supports multiple inheritance using interfaces. Write a Java program in which a class implements two interfaces. Also explain the use of default and static methods in interfaces with suitable examples.</div><div class="ans">
+<p>Java forbids multiple inheritance of <i>classes</i> to avoid the diamond problem, but a class can <b><code>implements</code></b> any number of interfaces, so it can inherit <i>multiple types and behaviours</i>. This is safe because interface methods are abstract. The implementing class supplies one body and there is no ambiguity. Since Java 8, <b>default methods</b> give interfaces a body and <b>static methods</b> give them utilities. If two defaults conflict, the class must override and may use <code>A.super.hello()</code>.</p>
+<p>Program: the <code>Document implements Printable, Showable</code> example above, and the <code>C implements A, B</code> example for default/static methods.</p>
+</div></div>
+<div class="qa" id="q-ifaceabs"><h3>Interfaces vs abstract classes; a design that needs both</h3><div class="q"><span class="src">Endsem 2026 · Q1c · 5 marks · CO1</span>Differentiate between interfaces and abstract classes. Design a Java application where both are required and explain why a single mechanism is insufficient.</div><div class="ans">
+<p>The differences are in the table above. <b>Design:</b> an <b>Employee payroll</b> application.</p>
+<ul>
+<li>Every employee has a name and a salary and shares a pay slip method. This is <b>shared state and code</b>, so it needs an <b>abstract class</b> <code>Employee</code> (is-a).</li>
+<li>Some employees are <b>taxable</b>, and some are <b>trainable</b>, for example Manager (both), Intern (trainable only). These are <b>capabilities that cut across the hierarchy</b>, so they must be <b>interfaces</b> (can-do).</li>
+</ul>
+<pre class="java">
+abstract class Employee {                       // shared state + shared code
+    protected String name;
+    Employee(String name) { this.name = name; }
+    abstract double salary();                   // each type decides
+    void slip() { System.out.println(name + " earns " + salary()); }
+}
+interface Taxable   { double RATE = 0.1; double tax(); }
+interface Trainable { void train(); }
+
+class Manager extends Employee implements Taxable, Trainable {
+    Manager(String n) { super(n); }
+    double salary() { return 80000; }
+    public double tax()   { return salary() * RATE; }
+    public void train()   { System.out.println(name + " attends leadership training"); }
+}
+class Intern extends Employee implements Trainable {
+    Intern(String n) { super(n); }
+    double salary() { return 5000; }
+    public void train()   { System.out.println(name + " attends onboarding"); }
+}
+public class Payroll {
+    public static void main(String[] args) {
+        Manager m = new Manager("Asha"); Intern i = new Intern("Ravi");
+        m.slip(); System.out.println("Tax: " + m.tax()); m.train();
+        i.slip(); i.train();
+    }
+}
+</pre>
+<pre class="output">Asha earns 80000.0
+Tax: 8000.0
+Asha attends leadership training
+Ravi earns 5000.0
+Ravi attends onboarding</pre>
+<p><b>Why one mechanism is not enough:</b> an <b>interface alone</b> cannot hold the shared <code>name</code> field, a constructor, or the common <code>slip()</code> logic, so the code would be duplicated in every class. An <b>abstract class alone</b> cannot give Manager both Taxable and Trainable behaviour, because Java allows only <b>one</b> superclass and Intern would be forced to inherit tax logic it should not have.</p>
+</div></div>
+<div class="qa" id="q-iface-sig"><h3>Significance of interfaces</h3><div class="q"><span class="src">Midsem 2024 · Q3b · 2 marks · CO1</span>What is the significance of Interfaces in Java? Give an example.</div><div class="ans">
+<p>Interfaces define a <b>contract</b>, give <b>abstraction</b>, allow <b>multiple inheritance</b>, produce <b>loose coupling</b> (callers depend on the interface, not on a particular class) and enable <b>polymorphism</b>.</p>
+<pre class="java">
+interface Payment { void pay(double amt); }
+class Upi  implements Payment { public void pay(double a) { System.out.println("UPI " + a); } }
+class Card implements Payment { public void pay(double a) { System.out.println("Card " + a); } }
+// checkout(Payment p) works with any current or future payment type
+</pre>
+</div></div>
+<div class="qa" id="q-vehicle"><h3>Runtime polymorphism with interfaces (Car, Bike, Bus)</h3><div class="q"><span class="src">Midsem Jun 2026 · Q3b · 2 marks · CO2</span>Write a Java program demonstrating runtime polymorphism using interfaces where different vehicles (Car, Bike, Bus) implement a common interface and respond differently to the same method call.</div><div class="ans">
+<pre class="java">
+interface Vehicle { void move(); }
+
+class Car  implements Vehicle { public void move() { System.out.println("Car drives on 4 wheels"); } }
+class Bike implements Vehicle { public void move() { System.out.println("Bike balances on 2 wheels"); } }
+class Bus  implements Vehicle { public void move() { System.out.println("Bus carries passengers on a route"); } }
+
+public class Transport {
+    public static void main(String[] args) {
+        Vehicle[] fleet = { new Car(), new Bike(), new Bus() };   // reference = interface
+        for (Vehicle v : fleet) {
+            v.move();            // same call, different behaviour
+        }
+    }
+}
+</pre>
+<pre class="output">Car drives on 4 wheels
+Bike balances on 2 wheels
+Bus carries passengers on a route</pre>
+<p><b>Why it is runtime polymorphism:</b> the declared type of <code>v</code> is <code>Vehicle</code>, so the compiler cannot know the actual object. The JVM looks at the <b>real object</b> at run time and calls that class's <code>move()</code> (<b>dynamic method dispatch</b>). Adding <code>Truck implements Vehicle</code> needs no change to the loop.</p>
+</div></div>
+<div class="qa" id="q-overload"><h3>Compile-time polymorphism; overloading vs overriding</h3><div class="q"><span class="src">Midsem Sep 2026 · Q4a · 2 marks · CO1</span>What is polymorphism in Java? Explain compile-time polymorphism with the concept of method overloading. Write a Java program to demonstrate method overloading using different numbers or types of parameters.</div><div class="q"><span class="src">Midsem 2024 · Q4b · 2 marks · CO1</span>Write the difference between method overloading and overriding.</div><div class="ans">
+<pre class="java">
+class Calculator {
+    int    add(int a, int b)           { return a + b; }
+    int    add(int a, int b, int c)    { return a + b + c; }      // different number
+    double add(double a, double b)     { return a + b; }          // different type
+    public static void main(String[] args) {
+        Calculator c = new Calculator();
+        System.out.println(c.add(2, 3));
+        System.out.println(c.add(2, 3, 4));
+        System.out.println(c.add(2.5, 3.5));
+    }
+}
+</pre>
+<pre class="output">5
+9
+6.0</pre>
+</div></div>
+<div class="qa" id="q-hier"><h3>Hierarchical vs multilevel inheritance</h3><div class="q"><span class="src">Midsem 2024 · Q2b · 2 marks · CO1</span>Differentiate between hierarchical and multilevel inheritance using program.</div><div class="ans">
+<table>
+<tr><th>Multilevel</th><th>Hierarchical</th></tr>
+<tr><td>A → B → C (a chain)</td><td>A → B, A → C (a tree with one parent)</td></tr>
+<tr><td>C gets members of both B and A</td><td>B and C get members of A only, and are unrelated to each other</td></tr>
+</table>
+<pre class="java">
+class Animal { void eat() { System.out.println("eating"); } }
+
+// MULTILEVEL: Animal -&gt; Dog -&gt; Puppy
+class Dog extends Animal { void bark() { System.out.println("barking"); } }
+class Puppy extends Dog  { void weep() { System.out.println("weeping"); } }
+
+// HIERARCHICAL: Animal -&gt; Dog, Animal -&gt; Cat
+class Cat extends Animal { void meow() { System.out.println("meowing"); } }
+
+public class Test {
+    public static void main(String[] args) {
+        Puppy p = new Puppy();
+        p.eat(); p.bark(); p.weep();      // multilevel: gets everything up the chain
+        Cat c = new Cat();
+        c.eat(); c.meow();                // hierarchical: sibling of Dog, shares Animal
+    }
+}
+</pre>
+<pre class="output">eating
+barking
+weeping
+eating
+meowing</pre>
+</div></div>

@@ -1,0 +1,278 @@
+<div class="qa" id="q-platform"><h3>Platform independence of Java</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q1a · CO1</span>How do Java achieve platform independence? Explain in detail.</div>
+<div class="ans">
+<p><b>Platform independence</b> means a program written once runs unchanged on any operating system and hardware: <b>"Write Once, Run Anywhere" (WORA)</b>.</p>
+<ol>
+<li><b>Compilation to bytecode.</b> <code>javac</code> does not generate machine code. It translates <code>.java</code> source into <b>bytecode</b> in a <code>.class</code> file, a compact instruction set for an imaginary machine (the JVM). The bytecode is identical on every platform.</li>
+<li><b>The JVM executes the bytecode.</b> There is a separate JVM implementation for each platform (Windows, Linux, macOS). Each converts the same bytecode into that machine's native instructions. Only the JVM is platform-dependent.</li>
+<li><b>Interpreter + JIT compiler.</b> The JVM interprets bytecode and compiles frequently used ("hot") code to native code at run time (Just-In-Time), so portability costs little speed.</li>
+<li><b>Platform-neutral language specification.</b> Primitive types have fixed sizes (<code>int</code> is always 32 bits, <code>char</code> is 16-bit Unicode), unlike C, where <code>int</code> depends on the machine.</li>
+<li><b>Standard class libraries.</b> APIs such as <code>java.io</code>, <code>java.net</code> and <code>java.util.concurrent</code> hide OS differences (file systems, sockets, threads).</li>
+</ol>
+<svg viewBox="0 0 700 150" width="700" role="img" aria-label="Compile once run anywhere">
+ <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="b" x="10" y="50" width="100" height="40" rx="6"/><text x="60" y="75" text-anchor="middle">Hello.java</text>
+ <path class="l" d="M110 70H150" marker-end="url(#pa)"/>
+ <rect class="s" x="152" y="50" width="70" height="40" rx="6"/><text x="187" y="75" text-anchor="middle">javac</text>
+ <path class="l" d="M222 70H262" marker-end="url(#pa)"/>
+ <rect class="b" x="264" y="50" width="110" height="40" rx="6"/><text x="319" y="75" text-anchor="middle">Hello.class</text>
+ <path class="l" d="M374 70H420" /><path class="l" d="M420 20V120"/><path class="l" d="M420 20H460" marker-end="url(#pa)"/><path class="l" d="M420 70H460" marker-end="url(#pa)"/><path class="l" d="M420 120H460" marker-end="url(#pa)"/>
+ <rect class="s" x="462" y="6" width="150" height="28" rx="6"/><text x="537" y="25" text-anchor="middle">JVM · Windows</text>
+ <rect class="s" x="462" y="56" width="150" height="28" rx="6"/><text x="537" y="75" text-anchor="middle">JVM · Linux</text>
+ <rect class="s" x="462" y="106" width="150" height="28" rx="6"/><text x="537" y="125" text-anchor="middle">JVM · macOS</text>
+</svg>
+<p><b>Conclusion:</b> Java <i>programs</i> are platform independent because they compile to bytecode. The <i>JVM</i> is platform dependent, and it is this layer that makes the portability possible.</p>
+</div></div>
+
+<div class="qa" id="q-jdk"><h3>JDK vs JRE vs JVM</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q1b · CO1</span>Differentiate between JDK, JRE, and JVM.</div>
+<div class="ans">
+<table>
+<tr><th>Basis</th><th>JVM</th><th>JRE</th><th>JDK</th></tr>
+<tr><td>Full form</td><td>Java Virtual Machine</td><td>Java Runtime Environment</td><td>Java Development Kit</td></tr>
+<tr><td>Purpose</td><td>Executes bytecode</td><td>Provides the environment to <b>run</b> Java programs</td><td>Provides tools to <b>develop, compile, debug and run</b></td></tr>
+<tr><td>Contains</td><td>Class loader, bytecode verifier, interpreter, JIT, garbage collector</td><td>JVM + core class libraries</td><td>JRE + <code>javac</code>, <code>jdb</code>, <code>jar</code>, <code>javadoc</code>, other tools</td></tr>
+<tr><td>Used by</td><td>Part of JRE/JDK</td><td>End users</td><td>Developers</td></tr>
+<tr><td>Platform</td><td>Platform dependent</td><td>Platform dependent</td><td>Platform dependent</td></tr>
+</table>
+<p><b>Relationship:</b> <b>JDK ⊃ JRE ⊃ JVM</b> (JDK contains JRE, which contains JVM). To only run a program you need the JRE. To write and compile one you need the JDK.</p>
+</div></div>
+
+<div class="qa" id="q-main"><h3>Why <code>public static void main(String[] args)</code>; can the signature change?</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q2a · CO1</span>Why is main() method declared as public static void main(String[] args)? Can we change its signature?</div>
+<div class="ans">
+<table>
+<tr><th>Keyword</th><th>Reason</th></tr>
+<tr><td><code>public</code></td><td>The JVM is outside the class and the package, so it needs public access to call it.</td></tr>
+<tr><td><code>static</code></td><td>The JVM calls <code>main</code> before any object exists. A static method belongs to the class, so no object is required.</td></tr>
+<tr><td><code>void</code></td><td>The JVM does not use any return value. The exit status is set with <code>System.exit()</code>.</td></tr>
+<tr><td><code>main</code></td><td>The fixed entry-point name the JVM looks for.</td></tr>
+<tr><td><code>String[] args</code></td><td>Receives command-line arguments (<code>java Demo a b</code> → <code>args = {"a","b"}</code>).</td></tr>
+</table>
+<p><b>Can the signature change?</b></p>
+<ul>
+<li><b>Allowed:</b> the name of the parameter (<code>String[] x</code>), <code>String... args</code>, adding <code>final</code>, and the order <code>static public</code>.</li>
+<li><b>Not allowed:</b> removing <code>public</code> or <code>static</code>, changing <code>void</code>, the name <code>main</code>, or the parameter type. The code still compiles but at run time gives <code>Error: Main method not found in class Demo</code> (or "must be static").</li>
+<li><code>main</code> can be <b>overloaded</b>, but the JVM only starts execution from the <code>String[]</code> version.</li>
+</ul>
+</div></div>
+
+<div class="qa" id="q-pass"><h3>Pass by value vs pass by reference in Java</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q2b · CO1</span>Differentiate between pass by value and pass by reference. Discuss them with reference to Java.</div>
+<div class="ans">
+<table>
+<tr><th>Pass by value</th><th>Pass by reference</th></tr>
+<tr><td>A <b>copy</b> of the argument is passed</td><td>The <b>address / alias</b> of the original variable is passed</td></tr>
+<tr><td>Changes to the parameter do not affect the caller's variable</td><td>Changes to the parameter change the caller's variable</td></tr>
+<tr><td>Reassigning the parameter has no effect outside</td><td>Reassigning re-points the caller's variable</td></tr>
+<tr><td>Used by C, Java</td><td>Used by C++ (<code>&amp;</code>), C# (<code>ref</code>)</td></tr>
+</table>
+<p><b>In Java:</b> <b>everything is pass by value.</b> For primitives the value is copied. For objects, the <b>reference (address) is copied</b>, so the method gets its own reference variable pointing to the <i>same object</i>. It can modify that object's state, but it cannot make the caller's variable point somewhere else.</p>
+<pre class="java">
+class Box { int v = 10; }
+public class Demo {
+    static void change(int x)   { x = 99; }
+    static void mutate(Box b)   { b.v = 99; }                 // same object: visible to caller
+    static void reassign(Box b) { b = new Box(); b.v = 500; } // only the local copy re-points
+    public static void main(String[] args) {
+        int n = 1; change(n);                 System.out.println(n);
+        Box box = new Box(); mutate(box);     System.out.println(box.v);
+        reassign(box);                        System.out.println(box.v);
+    }
+}
+</pre>
+<pre class="output">1
+99
+99</pre>
+<p>The last line (99, not 500) proves Java is not pass by reference.</p>
+</div></div>
+
+<div class="qa" id="q-cast"><h3>Type casting: widening vs narrowing</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q3a · CO1</span>What is type casting in Java? Differentiate between widening and narrowing.</div>
+<div class="ans">
+<p><b>Type casting</b> is converting a value of one data type into another type.</p>
+<table>
+<tr><th>Basis</th><th>Widening (implicit)</th><th>Narrowing (explicit)</th></tr>
+<tr><td>Direction</td><td>Smaller → larger type</td><td>Larger → smaller type</td></tr>
+<tr><td>Performed by</td><td>Compiler automatically</td><td>Programmer, using <code>(type)</code></td></tr>
+<tr><td>Data loss</td><td>No</td><td>Possible (fraction dropped, overflow)</td></tr>
+<tr><td>Order</td><td colspan="2"><code>byte → short → int → long → float → double</code></td></tr>
+<tr><td>Example</td><td><code>double d = 10;</code> (10.0)</td><td><code>int i = (int) 9.78;</code> (9)</td></tr>
+</table>
+<pre class="java">
+int i = 100;  double d = i;          // widening: 100.0
+double pi = 9.78; int k = (int) pi;  // narrowing: 9
+byte b = (byte) 130;                 // overflow: -126
+Animal a = new Dog();                // reference widening (upcast)
+Dog dg = (Dog) a;                    // reference narrowing (downcast), may throw ClassCastException
+</pre>
+</div></div>
+
+<div class="qa" id="q-inh-types"><h3>Types of inheritance with examples</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q3b · CO1</span>Discuss the types of inheritance with example.</div>
+<div class="ans">
+<p><b>Inheritance</b> lets a subclass acquire the members of a superclass (<code>extends</code>), modelling an is-a relationship.</p>
+<table>
+<tr><th>Type</th><th>Structure</th><th>Java support</th></tr>
+<tr><td><b>Single</b></td><td>B → A</td><td>Yes</td></tr>
+<tr><td><b>Multilevel</b></td><td>C → B → A</td><td>Yes</td></tr>
+<tr><td><b>Hierarchical</b></td><td>B → A, C → A</td><td>Yes</td></tr>
+<tr><td><b>Multiple</b></td><td>C → A and B</td><td><b>Not with classes</b> (diamond problem). Yes with interfaces.</td></tr>
+<tr><td><b>Hybrid</b></td><td>Combination</td><td>Only through interfaces</td></tr>
+</table>
+<pre class="java">
+class Animal { void eat() { System.out.println("eating"); } }
+class Dog extends Animal { void bark() { System.out.println("barking"); } }      // single
+class Puppy extends Dog  { void weep() { System.out.println("weeping"); } }      // multilevel: Animal→Dog→Puppy
+class Cat extends Animal { void meow() { System.out.println("meowing"); } }      // hierarchical: Dog, Cat from Animal
+interface Swimmer { void swim(); }  interface Flyer { void fly(); }
+class Duck extends Animal implements Swimmer, Flyer {                              // multiple (via interfaces) / hybrid
+    public void swim() { System.out.println("swims"); }
+    public void fly()  { System.out.println("flies"); }
+}
+</pre>
+<p>Java forbids multiple inheritance of classes because if two parents define the same method, the child cannot know which to inherit (the <b>diamond problem</b>). The full discussion is in Unit 1.</p>
+</div></div>
+
+<div class="qa" id="q-security"><h3>Java security: bytecode verifier and sandboxing</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q4a · CO1</span>How does Java ensure security (bytecode verifier, sandboxing)?</div>
+<div class="ans">
+<p>Java was designed to run code that is downloaded over a network, so security is built in at several layers:</p>
+<ol>
+<li><b>Safe language design:</b> no pointers or pointer arithmetic, array bounds checks, strong typing, automatic garbage collection. Memory cannot be corrupted or read arbitrarily.</li>
+<li><b>Class loader:</b> loads classes into separate <b>namespaces</b> and delegates to the parent first, so untrusted code cannot replace trusted core classes (<code>java.lang.String</code>).</li>
+<li><b>Bytecode verifier:</b> before any class runs, it checks that the bytecode is well-formed. It looks for stack overflow/underflow, illegal type conversions, forged object references, access to private members, uninitialised variables and invalid jumps. Code that fails is rejected.</li>
+<li><b>Sandbox (Security Manager and policy):</b> untrusted code runs in a restricted environment. By policy it cannot read or write local files, open arbitrary network connections, run external programs or shut down the JVM unless granted permission.</li>
+<li><b>Code signing:</b> signed JAR files identify the origin of the code, so trusted publishers can be given more privileges.</li>
+</ol>
+<p><b>Flow:</b> .class file → class loader → bytecode verifier → execution inside the sandbox.</p>
+</div></div>
+
+<div class="qa" id="q-nonew"><h3>Creating an object without the <code>new</code> keyword</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q4b · CO1</span>Is it possible to create an object without using new keyword? If yes, how?</div>
+<div class="ans">
+<p><b>Yes.</b> The ways are:</p>
+<ol>
+<li><b>Reflection:</b> <code>Class.forName("Student").getDeclaredConstructor().newInstance()</code> (constructor runs).</li>
+<li><b><code>clone()</code>:</b> <code>Student s2 = (Student) s1.clone();</code> (constructor does <b>not</b> run).</li>
+<li><b>Deserialization:</b> <code>ObjectInputStream.readObject()</code> rebuilds an object from bytes (constructor of the Serializable class does not run).</li>
+<li><b>Factory methods and literals:</b> <code>String s = "hi";</code>, <code>Integer.valueOf(5)</code>, <code>Calendar.getInstance()</code>, <code>List.of(1, 2)</code>. A <code>new</code> is used internally.</li>
+</ol>
+<pre class="java">
+class Student implements Cloneable {
+    String name = "Asha";
+    public Object clone() throws CloneNotSupportedException { return super.clone(); }
+    public static void main(String[] a) throws Exception {
+        Student s1 = new Student();
+        Student s2 = (Student) s1.clone();                                                   // clone
+        Student s3 = (Student) Class.forName("Student").getDeclaredConstructor().newInstance(); // reflection
+        System.out.println(s2.name + " " + s3.name);
+    }
+}
+</pre>
+<pre class="output">Asha Asha</pre>
+</div></div>
+
+<div class="qa" id="q-this"><h3>The <code>this</code> keyword</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q5a · CO1</span>Explain the concept of this keyword in classes.</div>
+<div class="ans">
+<p><code>this</code> is a <b>reference to the current object</b>, the object on which a method or constructor is executing. It is available only in non-static code.</p>
+<ol>
+<li><b>Differentiate fields from parameters:</b> <code>this.name = name;</code></li>
+<li><b>Invoke the current object's method:</b> <code>this.show();</code></li>
+<li><b>Call another constructor</b> of the same class (constructor chaining): <code>this(0, "unknown");</code> It must be the first statement.</li>
+<li><b>Pass the current object</b> as an argument: <code>register(this);</code></li>
+<li><b>Return the current object</b> to allow method chaining: <code>return this;</code></li>
+</ol>
+<pre class="java">
+class Student {
+    int id; String name;
+    Student()                    { this(0, "unknown"); }              // chaining
+    Student(int id, String name) { this.id = id; this.name = name; }   // disambiguate
+    Student rename(String name)  { this.name = name; return this; }    // return this
+    public static void main(String[] a) {
+        Student s = new Student().rename("Ravi");
+        System.out.println(s.id + " " + s.name);
+    }
+}
+</pre>
+<pre class="output">0 Ravi</pre>
+</div></div>
+
+<div class="qa" id="q-poly-types"><h3>Polymorphism: compile-time vs run-time</h3>
+<div class="q"><span class="src">Midsem Sep 2025 · Q5b · CO1</span>Discuss polymorphism with respect to classes (compile-time vs runtime) with an example.</div>
+<div class="ans">
+<p><b>Polymorphism</b> means "many forms": one name, different behaviours.</p>
+<table>
+<tr><th>Basis</th><th>Compile-time (static)</th><th>Run-time (dynamic)</th></tr>
+<tr><td>Achieved by</td><td>Method <b>overloading</b></td><td>Method <b>overriding</b></td></tr>
+<tr><td>Binding</td><td>Early, by the compiler from the argument types</td><td>Late, by the JVM from the <b>actual object</b></td></tr>
+<tr><td>Classes involved</td><td>Same class</td><td>Superclass and subclass</td></tr>
+<tr><td>Speed</td><td>Slightly faster</td><td>Slightly slower (dispatch lookup)</td></tr>
+</table>
+<pre class="java">
+class Printer {
+    void print(int n)    { System.out.println("int " + n); }       // overloading
+    void print(String s) { System.out.println("String " + s); }
+}
+class Animal { void sound() { System.out.println("..."); } }
+class Dog extends Animal { @Override void sound() { System.out.println("Woof"); } }   // overriding
+public class Demo {
+    public static void main(String[] a) {
+        Printer p = new Printer(); p.print(5); p.print("hi");   // compile-time: chosen by argument type
+        Animal x = new Dog(); x.sound();                         // run-time: chosen by object type
+    }
+}
+</pre>
+<pre class="output">int 5
+String hi
+Woof</pre>
+</div></div>
+
+<div class="qa" id="q-access"><h3>Levels of access protection</h3>
+<div class="q"><span class="src">Endsem 2025 · Q2c · 5 marks · CO2</span>Describe different levels of access protection available in Java.</div>
+<div class="ans">
+<p>Java has four access levels, controlled by <b>access modifiers</b>. They enforce encapsulation by deciding who may use a class, field, method or constructor.</p>
+<table>
+<tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass in another package</th><th>Any other class</th></tr>
+<tr><td><code>private</code></td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+<tr><td>default (no keyword)</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+<tr><td><code>protected</code></td><td>✔</td><td>✔</td><td>✔</td><td>✘</td></tr>
+<tr><td><code>public</code></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+</table>
+<ul>
+<li><b>private:</b> most restrictive, visible only inside the declaring class. Used for fields.</li>
+<li><b>default (package-private):</b> visible inside the same package.</li>
+<li><b>protected:</b> package plus subclasses (through inheritance), even in other packages.</li>
+<li><b>public:</b> visible everywhere. Used for the public API.</li>
+<li>A top-level class can only be <code>public</code> or default. When overriding, access cannot be reduced.</li>
+</ul>
+<pre class="java">
+package bank;
+public class Account {
+    private double balance;                          // only Account
+    int branchCode;                                  // package bank
+    protected String owner;                          // package bank + subclasses
+    public void deposit(double d) { balance += d; }  // everyone
+}
+</pre>
+</div></div>
+
+<div class="qa" id="q-package"><h3>Packages</h3>
+<div class="q"><span class="src">Endsem 2025 · Q1a (ii) · 5 marks · CO1</span>Explain the following: i) Abstract Class ii) Package iii) Character Stream iv) Entity Byte <i>(any two parts are attempted; this answers part ii. Abstract class is in Unit 2; character and byte streams are in Unit 3.)</i></div>
+<div class="ans">
+<p>A <b>package</b> is a namespace that groups related classes, interfaces and sub-packages, like a folder. Uses: <b>(1)</b> organisation of large programs, <b>(2)</b> avoiding <b>name conflicts</b> (<code>java.util.Date</code> vs <code>java.sql.Date</code>), <b>(3)</b> <b>access control</b> (default and protected access are package-based), <b>(4)</b> reusability.</p>
+<ul>
+<li><b>Built-in packages:</b> <code>java.lang</code> (auto-imported), <code>java.util</code>, <code>java.io</code>, <code>java.net</code>.</li>
+<li><b>User-defined packages:</b> declared as the first statement, <code>package com.college.util;</code>. The folder structure must match.</li>
+<li>Use classes with <code>import com.college.util.Calc;</code> or <code>import com.college.util.*;</code>.</li>
+</ul>
+<pre class="java">
+package com.college.util;                 // file: com/college/util/Calc.java
+public class Calc { public static int add(int a, int b) { return a + b; } }
+
+import com.college.util.Calc;             // another file
+class Test { public static void main(String[] a) { System.out.println(Calc.add(2, 3)); } }
+</pre>
+<pre class="output">5</pre>
+</div></div>

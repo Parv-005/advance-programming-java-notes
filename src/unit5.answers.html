@@ -1,0 +1,78 @@
+<div class="qa" id="q-pattern-role"><h3>Role of design patterns in Java</h3>
+<div class="q"><span class="src">Endsem 2024 · Q5b · 5 marks · CO5</span>Explain producer consumer application. What is the role of design patterns in java?</div>
+<div class="ans">
+<p class="note"><b>Scope note:</b> the producer-consumer application was deleted from your syllabus, so only the design-patterns part is answered.</p>
+<p>A <b>design pattern</b> is a reusable, proven solution to a commonly occurring problem in software design. It is a template for solving the problem (not ready-made code), popularised by the "Gang of Four" book describing 23 patterns.</p>
+<p><b>Role of design patterns in Java:</b></p>
+<ol>
+<li><b>Reusable proven solutions:</b> developers reuse the experience of others instead of redesigning common solutions (object creation, interface conversion, notification).</li>
+<li><b>Better code structure and maintainability:</b> code follows familiar structures, so it is easier to read, extend and change.</li>
+<li><b>Promote OOP best practices:</b> they apply abstraction, encapsulation, polymorphism, loose coupling, "program to an interface" and "favour composition over inheritance", and the Open/Closed principle.</li>
+<li><b>Common vocabulary</b> for the team ("use a Singleton", "make it an Observer").</li>
+<li><b>Flexibility, scalability and fewer bugs:</b> new features are added without rewriting tested code.</li>
+<li><b>Used inside Java itself:</b> <code>Calendar.getInstance()</code> (Factory), <code>InputStreamReader</code> (Adapter), event listeners in GUI code (Observer).</li>
+</ol>
+<table>
+<tr><th>Category</th><th>Purpose</th><th>Examples</th></tr>
+<tr><td>Creational</td><td>Control how objects are created</td><td>Singleton, Factory Method</td></tr>
+<tr><td>Structural</td><td>Compose classes and objects</td><td>Adapter, Façade</td></tr>
+<tr><td>Behavioural</td><td>Manage communication between objects</td><td>Observer, State</td></tr>
+</table>
+<p>See the <a href="#1-introduction-to-design-patterns">introduction</a> for the full discussion; a pattern should be used only where its problem really exists, otherwise it over-complicates the design.</p>
+</div></div>
+
+<div class="qa" id="q-four-patterns"><h3>Two creational and two structural patterns, with a program</h3>
+<div class="q"><span class="src">Endsem 2026 · Q5c · 5 marks · CO5</span>Explain any two Creational and any two Structural design patterns with suitable real-world applications. Illustrate one of them using a Java program.</div>
+<div class="ans">
+<p><b>Creational patterns</b> deal with object creation; <b>structural patterns</b> deal with how classes and objects are composed. Chosen: Singleton and Factory Method (creational), Adapter and Façade (structural).</p>
+<table>
+<tr><th>Pattern</th><th>Intent</th><th>How it works</th><th>Real-world application</th></tr>
+<tr><td><b>Singleton</b> (creational)</td><td>Only one instance of a class, with a global access point</td><td>Private constructor + private static field + public static <code>getInstance()</code> that creates the object on first use</td><td>A single database connection pool, application configuration, logger</td></tr>
+<tr><td><b>Factory Method</b> (creational)</td><td>Interface for creating an object; subclasses decide which class to instantiate</td><td>Creator declares <code>createProduct()</code>; each concrete creator returns its own concrete product; the client uses only interfaces</td><td>A document editor creating PDF or Word documents; <code>Calendar.getInstance()</code>; payment-method objects</td></tr>
+<tr><td><b>Adapter</b> (structural)</td><td>Convert a class's interface into the one the client expects</td><td>Adapter implements the Target interface and holds an Adaptee, translating each call</td><td>A travel plug adapter; wrapping a legacy Fahrenheit sensor for Celsius code; <code>InputStreamReader</code></td></tr>
+<tr><td><b>Façade</b> (structural)</td><td>Simple interface to a complex subsystem</td><td>Facade class offers a few methods and delegates to several subsystem classes</td><td>A JDBC <code>DatabaseFacade</code> with <code>connect()</code>/<code>executeQuery()</code>; a "place order" service over inventory, payment and shipping</td></tr>
+</table>
+<p><b>Class diagrams:</b> in the <a href="unit5.html">Unit 5 notes</a> each of these four has its UML class diagram (Section 2 Singleton, Section 3 Factory Method, Section 4 Adapter, Section 5 Façade). Draw it in the exam as: <i>Singleton</i> = one class box with <code>- instance</code>, <code>- Singleton()</code>, <code>+ getInstance()</code>; <i>Adapter</i> = Client → Target ← Adapter → Adaptee.</p>
+<p><b>Program illustrating the Adapter pattern</b> (a legacy sensor reports Fahrenheit but the application expects Celsius):</p>
+<pre class="java">
+interface CelsiusSensor { double getCelsius(); }                    // Target (what the client expects)
+
+class FahrenheitThermometer {                                       // Adaptee (legacy, cannot be changed)
+    double readFahrenheit() { return 98.6; }
+}
+class ThermometerAdapter implements CelsiusSensor {                 // Adapter
+    private final FahrenheitThermometer thermometer;
+    ThermometerAdapter(FahrenheitThermometer t) { this.thermometer = t; }
+    @Override public double getCelsius() {
+        return (thermometer.readFahrenheit() - 32) * 5 / 9;         // translate the call and the units
+    }
+}
+public class AdapterAnswer {
+    public static void main(String[] args) {                         // Client
+        CelsiusSensor sensor = new ThermometerAdapter(new FahrenheitThermometer());
+        System.out.printf("Temperature: %.1f C%n", sensor.getCelsius());
+    }
+}
+</pre>
+<pre class="output">Temperature: 37.0 C</pre>
+<p><b>Explanation:</b> the client code works only with <code>CelsiusSensor</code>. The adapter implements that interface, holds the legacy object and converts both the method name and the unit. Neither the client nor the legacy class was modified.</p>
+<p><b>Program illustrating Singleton</b> (alternative to present):</p>
+<pre class="java">
+class AppConfig {
+    private static AppConfig instance;
+    private AppConfig() { System.out.println("Config loaded once"); }
+    public static synchronized AppConfig getInstance() {
+        if (instance == null) instance = new AppConfig();
+        return instance;
+    }
+}
+public class SingletonAnswer {
+    public static void main(String[] args) {
+        AppConfig a = AppConfig.getInstance(), b = AppConfig.getInstance();
+        System.out.println("Same instance: " + (a == b));
+    }
+}
+</pre>
+<pre class="output">Config loaded once
+Same instance: true</pre>
+</div></div>

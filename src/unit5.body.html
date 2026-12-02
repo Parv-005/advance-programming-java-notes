@@ -1,0 +1,554 @@
+<div class="box note"><span class="lbl">Scope of Unit 5 (after your syllabus cuts)</span>Introduction to design patterns and six patterns: <b>Singleton, Factory Method, Adapter, Façade, Observer, State</b>. Each has its definition, structure, a <b>UML class diagram</b>, a verified Java program, pros and cons and uses. <b>Not included</b> because they were deleted: mutual exclusion, monitor locks, deadlocks, Java memory model, producer-consumer, and the patterns Iterator, Flyweight, Strategy, Template Method, Prototype, Decorator, Composite, Proxy and Chain of Responsibility.</div>
+
+<h2>1. Introduction to design patterns</h2>
+<span class="tags"><span class="tag">Endsem 2024 · Q5b (role of patterns)</span><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Definition (slides)</span>A <b>design pattern</b> is a <b>reusable, proven solution to a commonly occurring problem in software design</b>. It is not finished code or a library: it is a <b>template for how to solve the problem</b> that you adapt to your situation. The idea was popularised by the book <i>Design Patterns: Elements of Reusable Object-Oriented Software</i> (1994) by the <b>"Gang of Four" (GoF)</b>, which catalogued <b>23 patterns</b>.</div>
+<h3>1.1 Benefits (role of design patterns)</h3>
+<ul>
+<li><b>Proven solutions:</b> they capture the experience of many developers, so you do not reinvent and re-debug the same design.</li>
+<li><b>Improve code structure</b> and <b>maintainability:</b> code is organised along well-known lines, so it is easier to extend and change.</li>
+<li><b>Promote best practices of OOP:</b> they apply abstraction, encapsulation, polymorphism, loose coupling and "program to an interface, not an implementation".</li>
+<li><b>Common vocabulary:</b> saying "use a Singleton" or "make it an Observer" communicates a whole design in one word, which helps teams and documentation.</li>
+<li><b>Flexibility and scalability:</b> new behaviour is added without rewriting existing code (the Open/Closed principle).</li>
+<li><b>Faster development</b> and fewer design mistakes, because the trade-offs are already known.</li>
+</ul>
+<h3>1.2 Elements of a pattern</h3>
+<table>
+<tr><th>Element</th><th>Meaning</th></tr>
+<tr><td><b>Name</b></td><td>A handle that identifies the pattern (e.g. Observer)</td></tr>
+<tr><td><b>Problem</b></td><td>The situation and forces where the pattern applies</td></tr>
+<tr><td><b>Solution</b></td><td>The classes/objects, their responsibilities and how they collaborate (usually shown as a UML class diagram)</td></tr>
+<tr><td><b>Consequences</b></td><td>Benefits and trade-offs of using it</td></tr>
+</table>
+<h3>1.3 Types (categories) of design patterns</h3>
+<table>
+<tr><th>Category</th><th>Deals with</th><th>Patterns in your syllabus</th></tr>
+<tr><td><b>Creational</b></td><td><b>Object creation</b> mechanisms: hide how objects are created, so the system is independent of how objects are made</td><td><b>Singleton</b>, <b>Factory Method</b></td></tr>
+<tr><td><b>Structural</b></td><td><b>Composition</b> of classes and objects into larger structures</td><td><b>Adapter</b>, <b>Façade</b></td></tr>
+<tr><td><b>Behavioural</b></td><td><b>Interaction and communication</b> between objects and responsibility assignment</td><td><b>Observer</b>, <b>State</b></td></tr>
+</table>
+<h3>1.4 Patterns are not the same as...</h3>
+<ul>
+<li><b>An algorithm:</b> an algorithm gives clear steps to a goal; a pattern is a higher-level description of structure and collaboration.</li>
+<li><b>A library or framework:</b> you cannot just import a pattern; you implement it for your classes.</li>
+<li><b>Always right:</b> using a pattern where the problem does not exist adds needless complexity (over-engineering).</li>
+</ul>
+<h3>1.5 Design principles behind the patterns</h3>
+<p>Patterns put these into practice: <b>encapsulate what varies</b>; <b>program to an interface, not an implementation</b>; <b>favour composition over inheritance</b>; <b>loose coupling</b> between interacting objects; the <b>Open/Closed principle</b> (open for extension, closed for modification); <b>single responsibility</b>.</p>
+
+<h2>2. Singleton pattern (creational)</h2>
+<span class="tags"><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Intent (slides)</span>Ensure that a <b>class has only one instance</b> and provide a <b>global point of access</b> to it.</div>
+<p><b>Use cases:</b> shared resources such as a <b>database connection</b> or connection pool, a <b>configuration</b> object, a <b>logger</b>, a cache, a print spooler. Anywhere two instances would cause conflicts or waste.</p>
+<h3>2.1 Structure</h3>
+<ol>
+<li>A <b>private static</b> field that holds the single instance.</li>
+<li>A <b>private constructor</b>, so no outside code can write <code>new Singleton()</code>.</li>
+<li>A <b>public static method</b> <code>getInstance()</code> that creates the object on first use (or returns the existing one).</li>
+</ol>
+<figure><svg viewBox="0 0 720 190" width="720" role="img" aria-label="Singleton class diagram"><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs><rect class="b" x="20" y="30" width="190" height="54" rx="3"/><text class="h" x="115.0" y="46" text-anchor="middle">Client</text><path class="l" d="M20 54H210"/><path class="l" d="M20 62H210"/><text class="sm" x="28" y="79">+ main()</text><rect class="b" x="330" y="20" width="360" height="96" rx="3"/><text class="h" x="510.0" y="36" text-anchor="middle">Singleton</text><path class="l" d="M330 44H690"/><text class="sm" x="338" y="61">- instance: Singleton  {static}</text><path class="l" d="M330 66H690"/><text class="sm" x="338" y="83">- Singleton()  {private constructor}</text><text class="sm" x="338" y="97">+ getInstance(): Singleton  {static}</text><text class="sm" x="338" y="111">+ doWork(): void</text><path class="l d" d="M210 58L330 100" marker-end="url(#m1)"/><text class="sm" x="215" y="62" text-anchor="start">calls getInstance()</text><text class="sm" x="330" y="138" text-anchor="start">The class holds one reference to itself (instance, multiplicity 1).</text><text class="sm" x="330" y="154" text-anchor="start">The constructor is private, so only getInstance() can create it.</text></svg></figure>
+<h3>2.2 Lazy singleton from the slides</h3>
+<pre class="java">
+class Singleton {
+    private static Singleton instance;                     // the one instance
+
+    private Singleton() { System.out.println("Singleton created"); }   // private constructor
+
+    public static synchronized Singleton getInstance() {  // global access point
+        if (instance == null) {                            // lazy: created only when first needed
+            instance = new Singleton();
+        }
+        return instance;
+    }
+}
+public class SingletonDemo {
+    public static void main(String[] args) {
+        Singleton a = Singleton.getInstance();
+        Singleton b = Singleton.getInstance();
+        System.out.println("Same object? " + (a == b));
+        System.out.println("Same hash? " + (a.hashCode() == b.hashCode()));
+        // Singleton c = new Singleton();    // compile-time error: constructor is private
+    }
+}
+</pre>
+<pre class="output">Singleton created
+Same object? true
+Same hash? true</pre>
+<p><b>Why <code>synchronized</code>?</b> If two threads call <code>getInstance()</code> at the same moment on an empty instance, both could pass the <code>null</code> check and create two objects. <code>synchronized</code> makes the check-and-create <b>atomic</b>, at the cost of locking on every call.</p>
+<h3>2.3 Ways to implement</h3>
+<table>
+<tr><th>Variant</th><th>How</th><th>Thread-safe?</th><th>Remark</th></tr>
+<tr><td><b>Eager initialisation</b></td><td><code>private static final S INSTANCE = new S();</code> created when the class loads</td><td>Yes (class loading is thread-safe)</td><td>Simple; but created even if never used</td></tr>
+<tr><td><b>Lazy, unsynchronised</b></td><td>Plain <code>if (instance == null)</code></td><td><b>No</b></td><td>Only for single-threaded programs</td></tr>
+<tr><td><b>Lazy, synchronized method</b></td><td>The slide version</td><td>Yes</td><td>Lock cost on every call</td></tr>
+<tr><td><b>Double-checked locking</b></td><td>Check, then <code>synchronized</code> block, check again; field must be <code>volatile</code></td><td>Yes</td><td>Locks only on first creation</td></tr>
+<tr><td><b>Holder (Bill Pugh)</b></td><td>Instance lives in a private static inner class, loaded on first use</td><td>Yes</td><td>Lazy and lock-free; popular</td></tr>
+<tr><td><b>Enum singleton</b></td><td><code>enum S { INSTANCE; }</code></td><td>Yes</td><td>Safest: also immune to serialization and reflection attacks</td></tr>
+</table>
+<pre class="java">
+class EagerSingleton {
+    private static final EagerSingleton INSTANCE = new EagerSingleton();   // created at class load
+    private EagerSingleton() { }
+    public static EagerSingleton getInstance() { return INSTANCE; }
+}
+class DclSingleton {
+    private static volatile DclSingleton instance;                         // volatile is required
+    private DclSingleton() { }
+    public static DclSingleton getInstance() {
+        if (instance == null) {                                            // 1st check (no lock)
+            synchronized (DclSingleton.class) {
+                if (instance == null) instance = new DclSingleton();       // 2nd check (with lock)
+            }
+        }
+        return instance;
+    }
+}
+class HolderSingleton {
+    private HolderSingleton() { }
+    private static class Holder { static final HolderSingleton INSTANCE = new HolderSingleton(); }
+    public static HolderSingleton getInstance() { return Holder.INSTANCE; }   // Holder loads on first call
+}
+enum EnumSingleton { INSTANCE; public void hello() { System.out.println("enum singleton"); } }
+public class SingletonVariants {
+    public static void main(String[] args) {
+        System.out.println(EagerSingleton.getInstance() == EagerSingleton.getInstance());
+        System.out.println(DclSingleton.getInstance() == DclSingleton.getInstance());
+        System.out.println(HolderSingleton.getInstance() == HolderSingleton.getInstance());
+        EnumSingleton.INSTANCE.hello();
+    }
+}
+</pre>
+<pre class="output">true
+true
+true
+enum singleton</pre>
+<h3>2.4 Advantages, disadvantages and how it can be broken</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Controlled access to the single instance<br>Saves memory and avoids duplicate expensive resources<br>Lazy initialisation possible<br>Replaces global variables with a controlled global point of access</td><td>Acts like <b>global state</b>, creating hidden dependencies<br>Makes <b>unit testing</b> harder (hard to mock)<br>Needs care for <b>thread safety</b><br>Tight coupling to the singleton class<br>Can violate single responsibility (class manages its own lifecycle)</td></tr>
+</table>
+<p>A singleton can be <b>broken</b> by: <b>reflection</b> (making the private constructor accessible), <b>serialization</b> (deserializing creates a new object unless <code>readResolve()</code> returns the instance), and <b>cloning</b> (override <code>clone()</code> to throw). The enum form avoids all three.</p>
+
+<h2>3. Factory Method pattern (creational)</h2>
+<span class="tags"><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Intent (slides)</span><b>Define an interface for creating an object, but let subclasses decide which class to instantiate.</b> Factory Method lets a class defer instantiation to its subclasses. The client asks a factory for an object and never calls <code>new</code> on a concrete class.</div>
+<p><b>Problem it solves:</b> code that does <code>new PDFDocument()</code> directly is tied to that class. Adding Word documents means editing every place that creates documents. Factory Method moves creation behind an interface, so new product types are added <b>without changing client code</b>.</p>
+<h3>3.1 Participants</h3>
+<table>
+<tr><th>Participant</th><th>Role</th><th>In the slide example</th></tr>
+<tr><td><b>Product</b> (interface)</td><td>Defines the type of object the factory method returns</td><td><code>Document</code></td></tr>
+<tr><td><b>Concrete Product</b></td><td>Implements the product</td><td><code>PDFDocument</code>, <code>WordDocument</code></td></tr>
+<tr><td><b>Creator</b> (interface/abstract class)</td><td>Declares the <b>factory method</b> that returns a Product</td><td><code>DocumentFactory.createDocument()</code></td></tr>
+<tr><td><b>Concrete Creator</b></td><td>Overrides the factory method to return a specific Concrete Product</td><td><code>PDFDocumentFactory</code>, <code>WordDocumentFactory</code></td></tr>
+</table>
+<figure><svg viewBox="0 0 720 330" width="720" role="img" aria-label="Factory Method class diagram"><defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs><rect class="b" x="30" y="10" width="260" height="66" rx="3"/><text class="sm" x="160.0" y="23" text-anchor="middle">«interface»</text><text class="h" x="160.0" y="39" text-anchor="middle">DocumentFactory</text><path class="l" d="M30 46H290"/><path class="l" d="M30 54H290"/><text class="sm" x="38" y="71">+ createDocument(): Document</text><rect class="b" x="420" y="10" width="260" height="66" rx="3"/><text class="sm" x="550.0" y="23" text-anchor="middle">«interface»</text><text class="h" x="550.0" y="39" text-anchor="middle">Document</text><path class="l" d="M420 46H680"/><path class="l" d="M420 54H680"/><text class="sm" x="428" y="71">+ open(): void</text><path class="l d" d="M290 40L420 40" marker-end="url(#m2)"/><text class="sm" x="355" y="33" text-anchor="middle">creates</text><rect class="b" x="70" y="140" width="220" height="54" rx="3"/><text class="h" x="180.0" y="156" text-anchor="middle">PDFDocumentFactory</text><path class="l" d="M70 164H290"/><path class="l" d="M70 172H290"/><text class="sm" x="78" y="189">+ createDocument(): Document</text><rect class="b" x="70" y="230" width="220" height="54" rx="3"/><text class="h" x="180.0" y="246" text-anchor="middle">WordDocumentFactory</text><path class="l" d="M70 254H290"/><path class="l" d="M70 262H290"/><text class="sm" x="78" y="279">+ createDocument(): Document</text><rect class="b" x="420" y="140" width="220" height="54" rx="3"/><text class="h" x="530.0" y="156" text-anchor="middle">PDFDocument</text><path class="l" d="M420 164H640"/><path class="l" d="M420 172H640"/><text class="sm" x="428" y="189">+ open(): void</text><rect class="b" x="420" y="230" width="220" height="54" rx="3"/><text class="h" x="530.0" y="246" text-anchor="middle">WordDocument</text><path class="l" d="M420 254H640"/><path class="l" d="M420 262H640"/><text class="sm" x="428" y="279">+ open(): void</text><polygon class="b" points="48,76 40,92 56,92"/><path class="l d" d="M48 92V257.0"/><path class="l d" d="M48 167.0H70"/><path class="l d" d="M48 257.0H70"/><polygon class="b" points="660,76 652,92 668,92"/><path class="l d" d="M660 92V257.0"/><path class="l d" d="M660 167.0H640"/><path class="l d" d="M660 257.0H640"/><path class="l d" d="M290 167.0L420 167.0" marker-end="url(#m2)"/><text class="sm" x="355" y="161.0" text-anchor="middle">«creates»</text><path class="l d" d="M290 257.0L420 257.0" marker-end="url(#m2)"/><text class="sm" x="355" y="251.0" text-anchor="middle">«creates»</text><text class="sm" x="30" y="318" text-anchor="start">Creator side (left) decides which Product (right) to instantiate; the client only sees the two interfaces.</text></svg></figure>
+<h3>3.2 Example (document types, from the slides)</h3>
+<pre class="java">
+interface Document { void open(); }                                   // Product
+class PDFDocument implements Document {
+    public void open() { System.out.println("Opening PDF document"); }
+}
+class WordDocument implements Document {
+    public void open() { System.out.println("Opening Word document"); }
+}
+interface DocumentFactory { Document createDocument(); }              // Creator with the factory method
+class PDFDocumentFactory implements DocumentFactory {
+    public Document createDocument() { return new PDFDocument(); }
+}
+class WordDocumentFactory implements DocumentFactory {
+    public Document createDocument() { return new WordDocument(); }
+}
+public class FactoryDemo {
+    static void work(DocumentFactory factory) {                       // client depends on interfaces only
+        Document doc = factory.createDocument();
+        doc.open();
+    }
+    public static void main(String[] args) {
+        work(new PDFDocumentFactory());
+        work(new WordDocumentFactory());
+    }
+}
+</pre>
+<pre class="output">Opening PDF document
+Opening Word document</pre>
+<h3>3.3 Parameterised (simple) factory</h3>
+<p>A frequent exam variant: a single static method picks the class from a parameter. It is simpler, but adding a type means <b>editing the factory</b> (violating Open/Closed), which is why the GoF Factory Method uses subclasses instead.</p>
+<pre class="java">
+interface Notification { void send(String msg); }
+class Email implements Notification { public void send(String m) { System.out.println("Email: " + m); } }
+class Sms   implements Notification { public void send(String m) { System.out.println("SMS: " + m); } }
+class NotificationFactory {
+    static Notification create(String type) {
+        switch (type.toLowerCase()) {
+            case "email": return new Email();
+            case "sms":   return new Sms();
+            default: throw new IllegalArgumentException("Unknown type: " + type);
+        }
+    }
+}
+public class SimpleFactoryDemo {
+    public static void main(String[] args) {
+        NotificationFactory.create("email").send("Hello");
+        NotificationFactory.create("sms").send("Hello");
+    }
+}
+</pre>
+<pre class="output">Email: Hello
+SMS: Hello</pre>
+<h3>3.4 Advantages, disadvantages, uses</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Loose coupling: client depends on interfaces, not concrete classes<br>Open/Closed: add products without changing client code<br>Single place for creation logic<br>Easy to switch implementations (testing, configuration)</td><td>More classes and indirection, so code is more complex<br>A new subclass is needed for each product (in the GoF form)</td></tr>
+</table>
+<p><b>Real uses:</b> <code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, <code>List.of()</code>, JDBC <code>DriverManager.getConnection()</code>, document editors (New → PDF/Word), UI toolkits creating platform-specific buttons, payment gateways.</p>
+
+<h2>4. Adapter pattern (structural)</h2>
+<span class="tags"><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Intent (slides)</span><b>Convert the interface of a class into another interface that the client expects.</b> Adapter lets classes work together that could not otherwise because of incompatible interfaces. It acts as a <b>bridge</b>, like a travel plug adapter or a card reader.</div>
+<p><b>Use case:</b> integrating a legacy or third-party class (whose source you cannot change) into your code that expects a different interface.</p>
+<h3>4.1 Participants</h3>
+<table>
+<tr><th>Participant</th><th>Role</th></tr>
+<tr><td><b>Target</b></td><td>The interface the <b>client expects</b></td></tr>
+<tr><td><b>Adaptee</b> (existing service)</td><td>The existing class with an incompatible interface</td></tr>
+<tr><td><b>Adapter</b></td><td>Implements Target and <b>translates</b> calls to the Adaptee</td></tr>
+<tr><td><b>Client</b></td><td>Works only with the Target interface</td></tr>
+</table>
+<figure><svg viewBox="0 0 720 300" width="720" role="img" aria-label="Adapter class diagram"><defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs><rect class="b" x="10" y="25" width="160" height="54" rx="3"/><text class="h" x="90.0" y="41" text-anchor="middle">Client</text><path class="l" d="M10 49H170"/><path class="l" d="M10 57H170"/><text class="sm" x="18" y="74">+ run(Target t)</text><rect class="b" x="260" y="10" width="200" height="66" rx="3"/><text class="sm" x="360.0" y="23" text-anchor="middle">«interface»</text><text class="h" x="360.0" y="39" text-anchor="middle">Target</text><path class="l" d="M260 46H460"/><path class="l" d="M260 54H460"/><text class="sm" x="268" y="71">+ request(): void</text><rect class="b" x="260" y="160" width="200" height="68" rx="3"/><text class="h" x="360.0" y="176" text-anchor="middle">Adapter</text><path class="l" d="M260 184H460"/><text class="sm" x="268" y="201">- service: ExistingService</text><path class="l" d="M260 206H460"/><text class="sm" x="268" y="223">+ request(): void</text><rect class="s" x="540" y="160" width="170" height="54" rx="3"/><text class="h" x="625.0" y="176" text-anchor="middle">ExistingService</text><path class="l" d="M540 184H710"/><path class="l" d="M540 192H710"/><text class="sm" x="548" y="209">+ specificRequest(): void</text><path class="l" d="M170 50L260 50" marker-end="url(#m3)"/><text class="sm" x="170" y="44" text-anchor="start">uses</text><polygon class="b" points="360.0,76 352.0,92 368.0,92"/><path class="l d" d="M360.0 92V126.0"/><path class="l d" d="M360.0 126.0H360.0"/><path class="l d" d="M360.0 126.0V160"/><path class="l" d="M460 195L540 195" marker-end="url(#m3)"/><text class="sm" x="466" y="189" text-anchor="start">delegates to</text><text class="sm" x="10" y="282" text-anchor="start">Client expects Target. Adapter implements Target and translates request() into ExistingService.specificRequest().</text></svg></figure>
+<h3>4.2 Example from the slides</h3>
+<pre class="java">
+class ExistingService {                                       // Adaptee: incompatible method name
+    public void specificRequest() { System.out.println("Specific request."); }
+}
+interface Target { void request(); }                          // what the client expects
+class Adapter implements Target {
+    private ExistingService service;
+    public Adapter(ExistingService service) { this.service = service; }
+    @Override public void request() {
+        service.specificRequest();                            // adapting the method call
+    }
+}
+public class AdapterDemo {
+    public static void main(String[] args) {
+        Target target = new Adapter(new ExistingService());
+        target.request();
+    }
+}
+</pre>
+<pre class="output">Specific request.</pre>
+<h3>4.3 A realistic example: converting units</h3>
+<pre class="java">
+interface CelsiusSensor { double getCelsius(); }              // Target used by our app
+class FahrenheitThermometer {                                 // legacy Adaptee, cannot change
+    double readFahrenheit() { return 98.6; }
+}
+class ThermometerAdapter implements CelsiusSensor {
+    private final FahrenheitThermometer t;
+    ThermometerAdapter(FahrenheitThermometer t) { this.t = t; }
+    public double getCelsius() { return (t.readFahrenheit() - 32) * 5 / 9; }   // translation
+}
+public class UnitAdapter {
+    public static void main(String[] args) {
+        CelsiusSensor s = new ThermometerAdapter(new FahrenheitThermometer());
+        System.out.printf("%.1f C%n", s.getCelsius());
+    }
+}
+</pre>
+<pre class="output">37.0 C</pre>
+<h3>4.4 Object adapter vs class adapter</h3>
+<table>
+<tr><th></th><th>Object adapter (composition)</th><th>Class adapter (inheritance)</th></tr>
+<tr><td>How</td><td>Adapter <b>holds</b> an Adaptee instance (as in the slides)</td><td>Adapter <b>extends</b> Adaptee and implements Target</td></tr>
+<tr><td>Java</td><td>Works fine, the usual choice</td><td>Needs multiple inheritance (a class and an interface); possible in Java only when Target is an interface</td></tr>
+<tr><td>Flexibility</td><td>Can adapt a class and all its subclasses</td><td>Bound to one concrete Adaptee; can override its behaviour</td></tr>
+</table>
+<h3>4.5 Advantages, disadvantages, uses</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Reuse existing classes without modifying them<br>Separates conversion code from business logic (single responsibility)<br>New adapters can be added without breaking the client (Open/Closed)</td><td>One more layer: extra classes and indirection<br>Sometimes simpler to change the original class (if you own it)</td></tr>
+</table>
+<p><b>Real uses:</b> <code>InputStreamReader</code> (adapts a byte <code>InputStream</code> to a character <code>Reader</code>), <code>Arrays.asList()</code> (array → List), legacy-system and third-party SDK integration, payment gateway wrappers.</p>
+
+<h2>5. Façade pattern (structural)</h2>
+<span class="tags"><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Intent (slides)</span>Provide a <b>simplified, unified interface to a complex subsystem</b> of classes or APIs. The facade <b>hides the complexity</b> and gives clients one clean entry point. (The French word façade is the front face of a building.)</div>
+<p><b>Use case:</b> simplifying a large library such as JDBC: loading the driver, opening a connection, creating a statement, running the query and closing resources become <code>connect()</code> and <code>executeQuery()</code>.</p>
+<h3>5.1 Participants</h3>
+<ul>
+<li><b>Facade:</b> knows which subsystem classes handle a request and delegates to them.</li>
+<li><b>Subsystem classes:</b> do the real work; they do not know about the facade. They remain directly accessible for advanced users.</li>
+<li><b>Client:</b> talks only to the facade.</li>
+</ul>
+<figure><svg viewBox="0 0 720 310" width="720" role="img" aria-label="Facade class diagram"><defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs><rect class="b" x="10" y="110" width="140" height="54" rx="3"/><text class="h" x="80.0" y="126" text-anchor="middle">Client</text><path class="l" d="M10 134H150"/><path class="l" d="M10 142H150"/><text class="sm" x="18" y="159">+ main()</text><rect class="b" x="250" y="90" width="190" height="82" rx="3"/><text class="h" x="345.0" y="106" text-anchor="middle">DatabaseFacade</text><path class="l" d="M250 114H440"/><path class="l" d="M250 122H440"/><text class="sm" x="258" y="139">+ connect(): void</text><text class="sm" x="258" y="153">+ executeQuery(q): void</text><text class="sm" x="258" y="167">+ close(): void</text><rect class="s" x="540" y="10" width="170" height="54" rx="3"/><text class="h" x="625.0" y="26" text-anchor="middle">ConnectionManager</text><path class="l" d="M540 34H710"/><path class="l" d="M540 42H710"/><text class="sm" x="548" y="59">+ open(): void</text><rect class="s" x="540" y="110" width="170" height="54" rx="3"/><text class="h" x="625.0" y="126" text-anchor="middle">QueryExecutor</text><path class="l" d="M540 134H710"/><path class="l" d="M540 142H710"/><text class="sm" x="548" y="159">+ run(String q): void</text><rect class="s" x="540" y="210" width="170" height="54" rx="3"/><text class="h" x="625.0" y="226" text-anchor="middle">ResourceCloser</text><path class="l" d="M540 234H710"/><path class="l" d="M540 242H710"/><text class="sm" x="548" y="259">+ release(): void</text><path class="l" d="M150 135L250 135" marker-end="url(#m4)"/><text class="sm" x="155" y="129" text-anchor="start">uses only</text><path class="l d" d="M440 131.0L540 37.0" marker-end="url(#m4)"/><path class="l d" d="M440 131.0L540 137.0" marker-end="url(#m4)"/><path class="l d" d="M440 131.0L540 237.0" marker-end="url(#m4)"/><text class="sm" x="450" y="90" text-anchor="start">delegates</text><text class="sm" x="10" y="298" text-anchor="start">The facade offers a few simple methods and hides the subsystem classes (grey), which stay usable directly if needed.</text></svg></figure>
+<h3>5.2 Example</h3>
+<pre class="java">
+class ConnectionManager { void open()  { System.out.println("Driver loaded, connection opened"); } }
+class QueryExecutor     { void run(String q) { System.out.println("Executed: " + q); } }
+class ResourceCloser    { void release() { System.out.println("Statement and connection closed"); } }
+
+class DatabaseFacade {                                      // simple interface over three subsystems
+    private final ConnectionManager cm = new ConnectionManager();
+    private final QueryExecutor qe = new QueryExecutor();
+    private final ResourceCloser rc = new ResourceCloser();
+    public void connect() { cm.open(); }
+    public void executeQuery(String query) { qe.run(query); }
+    public void close() { rc.release(); }
+}
+public class FacadeDemo {
+    public static void main(String[] args) {
+        DatabaseFacade db = new DatabaseFacade();           // client knows only the facade
+        db.connect();
+        db.executeQuery("SELECT * FROM students");
+        db.close();
+    }
+}
+</pre>
+<pre class="output">Driver loaded, connection opened
+Executed: SELECT * FROM students
+Statement and connection closed</pre>
+<h3>5.3 Another example: starting a computer</h3>
+<pre class="java">
+class Cpu    { void start() { System.out.println("CPU started"); } }
+class Memory { void load()  { System.out.println("Memory loaded"); } }
+class Disk   { void read()  { System.out.println("Disk read"); } }
+class ComputerFacade {
+    private final Cpu cpu = new Cpu(); private final Memory mem = new Memory(); private final Disk disk = new Disk();
+    void startComputer() { cpu.start(); mem.load(); disk.read(); System.out.println("Computer ready"); }
+}
+public class ComputerDemo {
+    public static void main(String[] args) { new ComputerFacade().startComputer(); }
+}
+</pre>
+<pre class="output">CPU started
+Memory loaded
+Disk read
+Computer ready</pre>
+<h3>5.4 Façade vs Adapter</h3>
+<table>
+<tr><th></th><th>Façade</th><th>Adapter</th></tr>
+<tr><td>Purpose</td><td><b>Simplify</b> a complex subsystem</td><td><b>Convert</b> one interface to another</td></tr>
+<tr><td>Wraps</td><td>Many classes</td><td>Usually one class</td></tr>
+<tr><td>Interface</td><td>Defines a <b>new, simpler</b> interface</td><td>Matches an <b>existing</b> interface the client expects</td></tr>
+</table>
+<h3>5.5 Advantages, disadvantages, uses</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Simple interface, easier to learn and use<br>Reduces coupling between client and subsystem classes<br>Changes inside the subsystem do not affect clients<br>Layered design</td><td>Can become a <b>"god object"</b> coupled to many classes<br>May hide features advanced users need<br>Another layer to maintain</td></tr>
+</table>
+<p><b>Real uses:</b> JDBC or ORM wrapper, a "place order" service that calls inventory, payment and shipping, compiler front-ends, home-theatre "watch movie" button, Spring service layers.</p>
+
+<h2>6. Observer pattern (behavioural)</h2>
+<span class="tags"><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Intent (slides)</span>Define a <b>one-to-many dependency</b> between objects so that when one object (the <b>subject</b>) <b>changes state</b>, <b>all its dependents (observers) are notified and updated automatically</b>. Also known as <b>Publish-Subscribe</b> or Dependents.</div>
+<p><b>Use cases:</b> event-driven systems and UI frameworks (button click listeners), data-change notifications (a database or model notifies views), stock tickers, news feeds, weather displays, chat rooms.</p>
+<h3>6.1 Participants</h3>
+<table>
+<tr><th>Participant</th><th>Role</th></tr>
+<tr><td><b>Subject</b> (publisher)</td><td>Keeps a list of observers; provides <code>attach()</code>, <code>detach()</code> and <code>notifyAllObservers()</code></td></tr>
+<tr><td><b>Observer</b> (interface)</td><td>Declares the <code>update()</code> method called on a change</td></tr>
+<tr><td><b>Concrete Subject</b></td><td>Stores the state of interest and notifies observers when it changes</td></tr>
+<tr><td><b>Concrete Observer</b></td><td>Implements <code>update()</code> to react (it may read the new state from the subject)</td></tr>
+</table>
+<figure><svg viewBox="0 0 720 350" width="720" role="img" aria-label="Observer class diagram"><defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs><rect class="b" x="10" y="10" width="270" height="96" rx="3"/><text class="h" x="145.0" y="26" text-anchor="middle">Subject</text><path class="l" d="M10 34H280"/><text class="sm" x="18" y="51">- observers: List&lt;Observer&gt;</text><path class="l" d="M10 56H280"/><text class="sm" x="18" y="73">+ attach(Observer o)</text><text class="sm" x="18" y="87">+ detach(Observer o)</text><text class="sm" x="18" y="101">+ notifyAllObservers()</text><rect class="b" x="440" y="10" width="260" height="66" rx="3"/><text class="sm" x="570.0" y="23" text-anchor="middle">«interface»</text><text class="h" x="570.0" y="39" text-anchor="middle">Observer</text><path class="l" d="M440 46H700"/><path class="l" d="M440 54H700"/><text class="sm" x="448" y="71">+ update(): void</text><path class="l" d="M280 40L440 40" marker-end="url(#m5)"/><text class="sm" x="285" y="34" text-anchor="start">observers 0..*</text><rect class="b" x="10" y="205" width="270" height="82" rx="3"/><text class="h" x="145.0" y="221" text-anchor="middle">ConcreteSubject (WeatherStation)</text><path class="l" d="M10 229H280"/><text class="sm" x="18" y="246">- temperature: int</text><path class="l" d="M10 251H280"/><text class="sm" x="18" y="268">+ getTemperature(): int</text><text class="sm" x="18" y="282">+ setTemperature(int t)</text><polygon class="b" points="145.0,106 137.0,122 153.0,122"/><path class="l" d="M145.0 122V163.5"/><path class="l" d="M145.0 163.5H145.0"/><path class="l" d="M145.0 163.5V205"/><rect class="b" x="380" y="205" width="150" height="54" rx="3"/><text class="h" x="455.0" y="221" text-anchor="middle">PhoneDisplay</text><path class="l" d="M380 229H530"/><path class="l" d="M380 237H530"/><text class="sm" x="388" y="254">+ update(): void</text><rect class="b" x="550" y="205" width="150" height="54" rx="3"/><text class="h" x="625.0" y="221" text-anchor="middle">WebDisplay</text><path class="l" d="M550 229H700"/><path class="l" d="M550 237H700"/><text class="sm" x="558" y="254">+ update(): void</text><polygon class="b" points="570.0,76 562.0,92 578.0,92"/><path class="l d" d="M570.0 92V148.5"/><path class="l d" d="M455.0 148.5H625.0"/><path class="l d" d="M455.0 148.5V205"/><path class="l d" d="M625.0 148.5V205"/><path class="l d" d="M380 232.0L280 232.0" marker-end="url(#m5)"/><text class="sm" x="282" y="226.0" text-anchor="start">getTemperature()</text><text class="sm" x="10" y="340" text-anchor="start">setTemperature() changes the state, then calls notifyAllObservers(), which calls update() on every attached observer.</text></svg></figure>
+<h3>6.2 Example from the slides</h3>
+<pre class="java">
+import java.util.*;
+interface Observer { void update(); }
+class ConcreteObserver implements Observer {
+    @Override public void update() { System.out.println("Observer updated"); }
+}
+class Subject {
+    private List&lt;Observer&gt; observers = new ArrayList&lt;&gt;();
+    public void attach(Observer observer) { observers.add(observer); }
+    public void notifyAllObservers() {
+        for (Observer observer : observers) { observer.update(); }
+    }
+}
+public class ObserverBasic {
+    public static void main(String[] args) {
+        Subject subject = new Subject();
+        subject.attach(new ConcreteObserver());
+        subject.attach(new ConcreteObserver());
+        subject.notifyAllObservers();
+    }
+}
+</pre>
+<pre class="output">Observer updated
+Observer updated</pre>
+<h3>6.3 Complete example: weather station</h3>
+<p>The subject carries the data; each observer <b>pulls</b> the new value when told. Observers can be added and removed at run time.</p>
+<pre class="java">
+import java.util.*;
+interface Observer { void update(); }
+class WeatherStation {                                          // Concrete Subject
+    private final List&lt;Observer&gt; observers = new ArrayList&lt;&gt;();
+    private int temperature;
+    void attach(Observer o) { observers.add(o); }
+    void detach(Observer o) { observers.remove(o); }
+    void notifyAllObservers() { for (Observer o : observers) o.update(); }
+    int getTemperature() { return temperature; }
+    void setTemperature(int t) { temperature = t; notifyAllObservers(); }    // state change triggers notification
+}
+class PhoneDisplay implements Observer {
+    private final WeatherStation station;
+    PhoneDisplay(WeatherStation s) { station = s; }
+    public void update() { System.out.println("Phone: temperature is " + station.getTemperature() + " C"); }
+}
+class WebDisplay implements Observer {
+    private final WeatherStation station;
+    WebDisplay(WeatherStation s) { station = s; }
+    public void update() { System.out.println("Web: now " + station.getTemperature() + " C"); }
+}
+public class WeatherDemo {
+    public static void main(String[] args) {
+        WeatherStation ws = new WeatherStation();
+        Observer phone = new PhoneDisplay(ws), web = new WebDisplay(ws);
+        ws.attach(phone); ws.attach(web);
+        ws.setTemperature(30);
+        ws.detach(web);                                         // unsubscribe
+        ws.setTemperature(34);
+    }
+}
+</pre>
+<pre class="output">Phone: temperature is 30 C
+Web: now 30 C
+Phone: temperature is 34 C</pre>
+<h3>6.4 Push vs pull model; Java support</h3>
+<ul>
+<li><b>Pull:</b> <code>update()</code> has no data; the observer asks the subject (as above). <b>Push:</b> the subject sends the data as an argument, <code>update(int temperature)</code>.</li>
+<li>Java has <code>java.util.Observer</code>/<code>Observable</code>, but they are <b>deprecated since Java 9</b>. Prefer your own interface, <code>java.beans.PropertyChangeListener</code>, or listener interfaces such as <code>ActionListener</code> in GUI frameworks.</li>
+</ul>
+<h3>6.5 Advantages, disadvantages</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td><b>Loose coupling:</b> subject knows observers only through the interface<br>Observers added or removed at run time<br>Supports broadcast communication<br>Open/Closed: new observers need no change to the subject</td><td>Notification order is not guaranteed<br>Many observers means slow updates; unexpected cascades<br>Observers that are never detached cause <b>memory leaks</b> (lapsed listener)<br>Hard to debug the flow</td></tr>
+</table>
+
+<h2>7. State pattern (behavioural)</h2>
+<span class="tags"><span class="tag">Endsem 2026 · Q5c</span></span>
+<div class="box def"><span class="lbl">Intent (slides)</span>Allow an object to <b>alter its behaviour when its internal state changes</b>. The object will <b>appear to change its class</b>.</div>
+<p><b>Use cases:</b> state-driven systems such as <b>vending machines</b>, ATMs, traffic lights, media players (stopped/playing/paused), order status (placed/shipped/delivered), game characters, TCP connections.</p>
+<p><b>Problem:</b> without the pattern, every method contains a big <code>if/else</code> or <code>switch</code> on a state variable, which is hard to read and must change in many places when a state is added. The State pattern puts <b>each state's behaviour in its own class</b> and lets the context <b>delegate</b> to the current state object.</p>
+<h3>7.1 Participants</h3>
+<table>
+<tr><th>Participant</th><th>Role</th></tr>
+<tr><td><b>Context</b></td><td>The object whose behaviour varies; holds a reference to the current <code>State</code>; exposes <code>setState()</code> and forwards requests to the state</td></tr>
+<tr><td><b>State</b> (interface)</td><td>Declares the behaviour that depends on the state (<code>handle()</code>)</td></tr>
+<tr><td><b>Concrete State</b></td><td>Implements the behaviour for one state; may set the context's next state</td></tr>
+</table>
+<figure><svg viewBox="0 0 720 320" width="720" role="img" aria-label="State class diagram"><defs><marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs><rect class="b" x="10" y="20" width="250" height="82" rx="3"/><text class="h" x="135.0" y="36" text-anchor="middle">Context (Player)</text><path class="l" d="M10 44H260"/><text class="sm" x="18" y="61">- state: State</text><path class="l" d="M10 66H260"/><text class="sm" x="18" y="83">+ setState(State s)</text><text class="sm" x="18" y="97">+ request(): void  {state.handle()}</text><rect class="b" x="430" y="10" width="250" height="66" rx="3"/><text class="sm" x="555.0" y="23" text-anchor="middle">«interface»</text><text class="h" x="555.0" y="39" text-anchor="middle">State</text><path class="l" d="M430 46H680"/><path class="l" d="M430 54H680"/><text class="sm" x="438" y="71">+ handle(): void</text><path class="l" d="M260 55L430 40" marker-end="url(#m6)"/><text class="sm" x="262" y="38" text-anchor="start">state  1</text><rect class="b" x="360" y="190" width="150" height="54" rx="3"/><text class="h" x="435.0" y="206" text-anchor="middle">ConcreteStateA</text><path class="l" d="M360 214H510"/><path class="l" d="M360 222H510"/><text class="sm" x="368" y="239">+ handle(): void</text><rect class="b" x="540" y="190" width="150" height="54" rx="3"/><text class="h" x="615.0" y="206" text-anchor="middle">ConcreteStateB</text><path class="l" d="M540 214H690"/><path class="l" d="M540 222H690"/><text class="sm" x="548" y="239">+ handle(): void</text><polygon class="b" points="555.0,76 547.0,92 563.0,92"/><path class="l d" d="M555.0 92V141.0"/><path class="l d" d="M435.0 141.0H615.0"/><path class="l d" d="M435.0 141.0V190"/><path class="l d" d="M615.0 141.0V190"/><path class="l d" d="M360 217.0L165.0 102" marker-end="url(#m6)"/><text class="sm" x="10" y="288" text-anchor="start">Dashed arrow: a concrete state may call setState() to move the context to the next state.</text><text class="sm" x="10" y="308" text-anchor="start">The context delegates request() to its current State object; swapping the object changes the behaviour.</text></svg></figure>
+<h3>7.2 Example from the slides</h3>
+<pre class="java">
+interface State { void handle(); }
+class ConcreteStateA implements State {
+    @Override public void handle() { System.out.println("Handling state A"); }
+}
+class ConcreteStateB implements State {
+    @Override public void handle() { System.out.println("Handling state B"); }
+}
+class Context {
+    private State state;
+    public void setState(State state) { this.state = state; }
+    public void request() { state.handle(); }                    // delegate to the current state
+}
+public class StateBasic {
+    public static void main(String[] args) {
+        Context ctx = new Context();
+        ctx.setState(new ConcreteStateA());
+        ctx.request();
+        ctx.setState(new ConcreteStateB());                      // same call, different behaviour
+        ctx.request();
+    }
+}
+</pre>
+<pre class="output">Handling state A
+Handling state B</pre>
+<h3>7.3 Complete example: media player</h3>
+<p>Here the states themselves decide the next state, so there are no <code>if</code> chains in the context.</p>
+<pre class="java">
+interface PlayerState { void pressPlay(Player p); void pressStop(Player p); }
+class StoppedState implements PlayerState {
+    public void pressPlay(Player p) { System.out.println("Starting playback"); p.setState(new PlayingState()); }
+    public void pressStop(Player p) { System.out.println("Already stopped"); }
+}
+class PlayingState implements PlayerState {
+    public void pressPlay(Player p) { System.out.println("Pausing"); p.setState(new PausedState()); }
+    public void pressStop(Player p) { System.out.println("Stopping"); p.setState(new StoppedState()); }
+}
+class PausedState implements PlayerState {
+    public void pressPlay(Player p) { System.out.println("Resuming"); p.setState(new PlayingState()); }
+    public void pressStop(Player p) { System.out.println("Stopping from pause"); p.setState(new StoppedState()); }
+}
+class Player {                                                   // Context
+    private PlayerState state = new StoppedState();
+    void setState(PlayerState s) { state = s; }
+    void pressPlay() { state.pressPlay(this); }
+    void pressStop() { state.pressStop(this); }
+}
+public class PlayerDemo {
+    public static void main(String[] args) {
+        Player p = new Player();
+        p.pressStop();      // stopped -> stopped
+        p.pressPlay();      // stopped -> playing
+        p.pressPlay();      // playing -> paused
+        p.pressPlay();      // paused  -> playing
+        p.pressStop();      // playing -> stopped
+    }
+}
+</pre>
+<pre class="output">Already stopped
+Starting playback
+Pausing
+Resuming
+Stopping</pre>
+<figure>
+<svg viewBox="0 0 560 120" width="560" role="img" aria-label="Media player state transitions">
+ <defs><marker id="st1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="b" x="10" y="35" width="120" height="44" rx="22"/><text class="h" x="70" y="62" text-anchor="middle">Stopped</text>
+ <rect class="b" x="220" y="35" width="120" height="44" rx="22"/><text class="h" x="280" y="62" text-anchor="middle">Playing</text>
+ <rect class="b" x="430" y="35" width="120" height="44" rx="22"/><text class="h" x="490" y="62" text-anchor="middle">Paused</text>
+ <path class="l" d="M130 50H220" marker-end="url(#st1)"/><text class="sm" x="175" y="44" text-anchor="middle">play</text>
+ <path class="l" d="M340 50H430" marker-end="url(#st1)"/><text class="sm" x="385" y="44" text-anchor="middle">play</text>
+ <path class="l" d="M430 66H340" marker-end="url(#st1)"/><text class="sm" x="385" y="82" text-anchor="middle">play</text>
+ <path class="l" d="M220 66H130" marker-end="url(#st1)"/><text class="sm" x="175" y="82" text-anchor="middle">stop</text>
+ <text class="sm" x="280" y="105" text-anchor="middle">stop from Paused also returns to Stopped</text>
+</svg><figcaption>State diagram of the media player: each arrow is a transition the current state object performs.</figcaption></figure>
+<h3>7.4 Advantages, disadvantages</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Removes large <code>if/else</code> and <code>switch</code> blocks<br>Each state's behaviour is in one class (single responsibility)<br>New states added without changing existing ones (Open/Closed)<br>State transitions are explicit</td><td>Many small classes<br>Overkill when there are few states or rare changes<br>State classes may be tightly coupled through transitions</td></tr>
+</table>
+
+<h2>8. Comparison of the six patterns</h2>
+<table>
+<tr><th>Pattern</th><th>Category</th><th>Intent in one line</th><th>Key classes</th><th>Typical use</th></tr>
+<tr><td><b>Singleton</b></td><td>Creational</td><td>Only one instance, global access</td><td>Private constructor, static <code>getInstance()</code></td><td>Config, logger, DB connection</td></tr>
+<tr><td><b>Factory Method</b></td><td>Creational</td><td>Subclasses decide which class to instantiate</td><td>Creator, Product, Concrete Creator/Product</td><td>Document types, <code>Calendar.getInstance()</code></td></tr>
+<tr><td><b>Adapter</b></td><td>Structural</td><td>Convert one interface to the one the client expects</td><td>Target, Adapter, Adaptee</td><td>Legacy integration, <code>InputStreamReader</code></td></tr>
+<tr><td><b>Façade</b></td><td>Structural</td><td>Simple interface to a complex subsystem</td><td>Facade, subsystem classes</td><td>JDBC wrapper, "place order" service</td></tr>
+<tr><td><b>Observer</b></td><td>Behavioural</td><td>Notify dependents automatically on a change</td><td>Subject, Observer</td><td>Event listeners, notifications</td></tr>
+<tr><td><b>State</b></td><td>Behavioural</td><td>Behaviour changes with internal state</td><td>Context, State, Concrete States</td><td>Vending machine, player, workflow</td></tr>
+</table>
+<div class="box note"><span class="lbl">UML relationships used in the class diagrams</span><b>Solid line with hollow triangle</b>: inheritance (extends). <b>Dashed line with hollow triangle</b>: realisation (implements an interface). <b>Solid arrow</b>: association (has a reference/uses). <b>Dashed arrow</b>: dependency (creates or calls). <code>«interface»</code> marks an interface; an italic name marks an abstract class. <code>-</code> private, <code>+</code> public.</div>
+
+<div class="revision">
+<h2>Quick revision: Unit 5</h2>
+<ul>
+<li><b>Design pattern:</b> reusable, proven solution to a common design problem (GoF, 23 patterns). Benefits: better structure, maintainability, best practices, shared vocabulary. Types: <b>Creational</b> (creation), <b>Structural</b> (composition), <b>Behavioural</b> (interaction).</li>
+<li><b>Singleton</b> (creational): one instance + global access. Private static field, <b>private constructor</b>, static <code>getInstance()</code>. Make thread-safe with <code>synchronized</code>, double-checked locking (<code>volatile</code>), holder class, or enum. Use: config, logger, DB connection. Cons: global state, hard to test.</li>
+<li><b>Factory Method</b> (creational): interface to create an object, <b>subclasses decide the class</b>. Product, Concrete Product, Creator, Concrete Creator. Client avoids <code>new</code>. Loose coupling, Open/Closed. Example: <code>DocumentFactory</code> → PDF/Word.</li>
+<li><b>Adapter</b> (structural): converts one interface to another. Target, Adapter, Adaptee, Client. Object adapter (composition) vs class adapter (inheritance). Use: legacy integration; <code>InputStreamReader</code>.</li>
+<li><b>Façade</b> (structural): one simple interface to a complex subsystem; hides complexity, reduces coupling. Example: <code>DatabaseFacade</code> over JDBC. Differs from Adapter: simplifies many classes vs converts one interface.</li>
+<li><b>Observer</b> (behavioural): one-to-many; subject notifies all observers on state change (publish-subscribe). <code>attach/detach/notifyAllObservers</code>, <code>update()</code>. Loose coupling. Use: event handling, notifications. Beware memory leaks.</li>
+<li><b>State</b> (behavioural): behaviour changes with internal state; each state is a class; context delegates to the current state via <code>setState()</code>. Replaces <code>if/else</code> chains. Use: vending machine, media player.</li>
+<li><b>Class diagrams to draw:</b> Singleton (one class, private constructor, static getInstance). Factory (two interfaces, concrete creators and products, creates arrows). Adapter (Client→Target←Adapter→Adaptee). Façade (Client→Facade→subsystems). Observer (Subject—Observer, concrete ones below). State (Context→State←concrete states).</li>
+</ul>
+</div>
+
+<h2>PYQ tracker for Unit 5</h2>
+<table>
+<tr><th>Paper</th><th>Question</th><th>Answered in</th></tr>
+<tr><td>Endsem 2024</td><td>5b Producer-consumer (removed topic) and "role of design patterns in Java"</td><td><a href="#q-pattern-role">role of design patterns</a></td></tr>
+<tr><td>Endsem 2026</td><td>5c Explain any two creational and any two structural design patterns with real-world applications; illustrate one with a Java program</td><td><a href="#q-four-patterns">creational and structural patterns</a></td></tr>
+<tr><td>Endsem 2025 (5a-5c), Endsem 2024 (5c), Endsem 2026 (5a, 5b)</td><td>Mutual exclusion, race conditions, deadlock, monitor locks, producer-consumer</td><td>Removed from your syllabus, so not covered</td></tr>
+</table>

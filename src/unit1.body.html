@@ -1,0 +1,1220 @@
+<div class="box note"><span class="lbl">How to read this page</span>
+Orange <span class="tag">tags</span> show which past papers asked the topic. Green <b>"Model answer"</b> boxes are exam-ready answers (click to open). The <b>Quick revision</b> sheet at the bottom is for the night before. Java Basics (JVM, <code>this</code>, access modifiers and so on) is on its own page.</div>
+
+<h2>1. Introduction to the Object-Oriented Paradigm</h2>
+<span class="tags"><span class="tag">Midsem Sep 2026 · Q4b</span><span class="tag">Endsem 2025 · Q1c</span><span class="tag">Endsem 2026 · Q1a</span></span>
+
+<div class="box def"><span class="lbl">Definition</span><b>Object-Oriented Programming (OOP)</b> organises software as a collection of <b>objects</b> that bundle <b>data</b> (fields) and the <b>behaviour</b> (methods) that works on that data. Objects interact by sending messages (method calls). The main aim is to <b>bind data and functions together</b> so that no other code can touch the data except through those functions.</div>
+
+
+<h3>Why OOP was invented</h3>
+<p>In large <b>procedural</b> programs, data lives in global variables and any function can change it. When thousands of functions share the same data, a small change in one place can silently break another, and nobody knows <i>which</i> function is responsible for a value. OOP answers this by making the <b>data and the code that is allowed to touch it live together</b>. This gives a unit (the object) that can be understood, tested and reused on its own. The real world is also easier to model this way: a bank has <i>accounts</i>, a school has <i>students</i>, and a program mirrors that structure.</p>
+<p><b>Advantages of OOP:</b> modelling real-world entities directly; data security through hiding; code reuse through inheritance and composition; easier maintenance because changes are localised; extensibility through polymorphism; and team development, since objects can be built independently. <b>Disadvantages:</b> a steeper learning curve, more up-front design, slightly more memory and run-time overhead than simple procedural code, and over-engineering when a small script would do.</p>
+
+<h3>Procedural vs object-oriented</h3>
+<table>
+<tr><th></th><th>Procedural (C)</th><th>Object-oriented (Java)</th></tr>
+<tr><td>Focus</td><td>Functions and the order of steps</td><td>Objects and their interaction</td></tr>
+<tr><td>Data</td><td>Global and shared, so it is easy to corrupt</td><td>Hidden inside objects (encapsulation)</td></tr>
+<tr><td>Approach</td><td>Top-down</td><td>Bottom-up</td></tr>
+<tr><td>Reuse</td><td>Copy functions</td><td>Inheritance, composition, interfaces</td></tr>
+<tr><td>Change</td><td>A change ripples through many functions</td><td>Localised to a class</td></tr>
+</table>
+
+<h3>The eight OOP concepts (from the slides)</h3>
+<table>
+<tr><th>Concept</th><th>Meaning</th><th>Real-world analogy</th></tr>
+<tr><td><b>Class</b></td><td>Blueprint defining fields and methods</td><td>Architect's house plan</td></tr>
+<tr><td><b>Object</b></td><td>A runtime instance of a class with its own state, identity and behaviour</td><td>An actual house built from the plan</td></tr>
+<tr><td><b>Data abstraction</b></td><td>Show only essential features, hide the complexity</td><td>Pressing the accelerator without knowing how fuel injection works</td></tr>
+<tr><td><b>Encapsulation</b></td><td>Wrap data and methods into one unit and restrict direct access</td><td>Medicine capsule, ATM (you cannot touch the cash directly)</td></tr>
+<tr><td><b>Inheritance</b></td><td>A new class acquires the fields and methods of an existing class</td><td>Child inherits traits from parents</td></tr>
+<tr><td><b>Polymorphism</b></td><td>One interface, many forms. The same call behaves differently on different objects</td><td>"Speak": a dog barks, a cat meows</td></tr>
+<tr><td><b>Dynamic binding</b></td><td>The method to run is chosen at <i>run time</i> from the real object type</td><td>The phone model decides what "ring" does</td></tr>
+<tr><td><b>Message passing</b></td><td>Objects communicate by invoking each other's methods</td><td>Customer asks waiter, waiter asks chef</td></tr>
+</table>
+
+
+<h3>The eight concepts in more detail</h3>
+<ul>
+<li><b>Class.</b> A user-defined type: a template describing the <i>fields</i> (what an object knows) and <i>methods</i> (what it can do). A class occupies <b>no object memory</b> by itself. It is loaded once by the JVM, and its metadata and static members live in the method area.</li>
+<li><b>Object.</b> A run-time instance of a class created with <code>new</code>. Every object has three properties: <b>state</b> (the current values of its fields), <b>behaviour</b> (its methods) and <b>identity</b> (it is distinct from every other object, even one with identical field values; <code>==</code> compares identity).</li>
+<li><b>Data abstraction.</b> Exposing only <i>what</i> an object does and hiding <i>how</i>. You call <code>list.sort()</code> without knowing which algorithm runs. Java provides abstraction through <b>abstract classes</b> (partial) and <b>interfaces</b> (full contract).</li>
+<li><b>Encapsulation.</b> Binding state and behaviour into one unit and restricting access with access modifiers (see section 2).</li>
+<li><b>Inheritance.</b> A subclass acquires the members of a superclass. It gives code reuse and sets up a hierarchy for polymorphism.</li>
+<li><b>Polymorphism.</b> One name, many behaviours: overloading (compile time) and overriding (run time).</li>
+<li><b>Dynamic binding</b> (late binding). The decision of <i>which overridden method body runs</i> is made at run time from the <b>actual type of the object</b>, not the declared type of the reference. This is what makes run-time polymorphism possible.</li>
+<li><b>Message passing.</b> Objects do not reach into each other's data. They send <i>messages</i>, which in Java means calling a method: <code>account.deposit(500)</code> is the message "deposit 500" sent to <code>account</code>. The receiving object decides how to respond.</li>
+</ul>
+
+
+<h3>Examples of OOP (slide examples)</h3>
+<table>
+<tr><th>#</th><th>Concept</th><th>Example</th></tr>
+<tr><td>1</td><td><b>Class and object</b></td><td><b>Class</b> = blueprint defining properties (fields) and behaviours (methods). <b>Object</b> = an instance of the class (<code>Car</code> is the class, "my Swift" is an object).</td></tr>
+<tr><td>2</td><td><b>Inheritance</b></td><td>One class inherits the properties and methods of another: <code>Dog extends Animal</code> gets <code>eat()</code>.</td></tr>
+<tr><td>3</td><td><b>Polymorphism</b></td><td>Objects are treated as instances of their parent class while one method has different behaviours: <code>animal.sound()</code>.</td></tr>
+<tr><td>4</td><td><b>Encapsulation</b></td><td>Wrapping data (variables) and code (methods) into one unit and restricting access to some components: private <code>balance</code> + public <code>deposit()</code>.</td></tr>
+<tr><td>5</td><td><b>Abstraction</b></td><td>Hiding complex implementation details and showing only the necessary features: you call <code>drive()</code> without knowing the engine.</td></tr>
+<tr><td>6</td><td><b>Association</b></td><td>A relationship between two independent classes: <code>Teacher</code> teaches <code>Student</code>.</td></tr>
+</table>
+<pre class="java">
+class Animal { void eat() { System.out.println("eating"); } void sound() { System.out.println("..."); } }  // 1. class
+class Dog extends Animal {                                    // 2. inheritance
+    @Override void sound() { System.out.println("Woof"); }    // 3. polymorphism (overriding)
+}
+class Wallet {                                                // 4. encapsulation
+    private int cash = 100;                                   //    hidden data
+    int spend(int n) { if (n &lt;= cash) cash -= n; return cash; }
+}
+abstract class Vehicle { abstract void drive(); }             // 5. abstraction
+class Car extends Vehicle { void drive() { System.out.println("Car drives"); } }
+class Student { String name = "Asha"; }
+class Teacher { Student student = new Student(); }            // 6. association (Teacher has a reference to Student)
+
+public class OopExamples {
+    public static void main(String[] args) {
+        Animal a = new Dog();               // object of class Dog, referred to as Animal
+        a.eat(); a.sound();
+        System.out.println(new Wallet().spend(30));
+        Vehicle v = new Car(); v.drive();
+        System.out.println(new Teacher().student.name);
+    }
+}
+</pre>
+<pre class="output">eating
+Woof
+70
+Car drives
+Asha</pre>
+
+<h3>Characteristics of an object</h3>
+<table>
+<tr><th>Characteristic</th><th>Meaning</th><th>Example: a <code>Car</code> object</th></tr>
+<tr><td><b>State</b></td><td>Values held in fields at a moment in time</td><td><code>model="Swift", speed=40</code></td></tr>
+<tr><td><b>Behaviour</b></td><td>Operations the object can perform; they read or change state</td><td><code>accelerate()</code>, <code>brake()</code></td></tr>
+<tr><td><b>Identity</b></td><td>A unique existence, independent of the values; in Java, effectively its location in memory</td><td>Two Swifts with the same speed are still two cars</td></tr>
+</table>
+
+<h3>Class and object in Java</h3>
+<pre class="java">
+class Car {                       // class = blueprint
+    String model;                 // state (instance variables)
+    int speed;
+    void accelerate(int by) { speed += by; }   // behaviour (method)
+}
+public class Main {
+    public static void main(String[] args) {
+        Car c1 = new Car();       // object 1
+        Car c2 = new Car();       // object 2, a separate copy of the state
+        c1.model = "Swift"; c1.accelerate(40);
+        c2.model = "Creta";
+        System.out.println(c1.model + " " + c1.speed + " | " + c2.model + " " + c2.speed);
+    }
+}
+</pre>
+<pre class="output">Swift 40 | Creta 0</pre>
+
+
+
+
+<h3>What happens in memory</h3>
+<p>Local variables (including reference variables like <code>c1</code>) live on the <b>stack</b>. The objects they refer to live on the <b>heap</b>. A reference variable holds the object's address, not the object itself.</p>
+<figure>
+<svg viewBox="0 0 700 230" width="700" role="img" aria-label="Stack and heap">
+ <rect class="s" x="30" y="30" width="230" height="170" rx="8"/><text class="h" x="145" y="52" text-anchor="middle">STACK (main's frame)</text>
+ <rect class="b" x="50" y="70" width="190" height="34" rx="3"/><text x="62" y="92">c1</text><circle cx="222" cy="87" r="4" class="ac"/>
+ <rect class="b" x="50" y="120" width="190" height="34" rx="3"/><text x="62" y="142">c2</text><circle cx="222" cy="137" r="4" class="ac"/>
+ <rect class="s" x="400" y="30" width="270" height="170" rx="8"/><text class="h" x="535" y="52" text-anchor="middle">HEAP</text>
+ <rect class="b" x="430" y="66" width="210" height="52" rx="6"/><text class="h" x="445" y="86">Car object #1</text><text class="sm" x="445" y="106">model="Swift"   speed=40</text>
+ <rect class="b" x="430" y="132" width="210" height="52" rx="6"/><text class="h" x="445" y="152">Car object #2</text><text class="sm" x="445" y="172">model="Creta"   speed=0</text>
+ <path class="l" d="M226 87C330 87 340 92 430 92"/><path class="l" d="M226 137C330 137 340 158 430 158"/>
+</svg><figcaption>Two reference variables on the stack, each pointing to its own object on the heap.</figcaption></figure>
+<p><b>Creating an object takes three steps:</b> (1) <i>declaration</i>: <code>Car c1;</code> creates only a reference variable (value <code>null</code>). (2) <i>instantiation</i>: <code>new Car()</code> allocates memory on the heap. (3) <i>initialisation</i>: the constructor runs and sets the initial state. <code>Car c1 = new Car();</code> does all three. An <b>anonymous object</b> (<code>new Car().accelerate(10);</code>) is created without a reference variable and can be used only once. Using a <code>null</code> reference throws <code>NullPointerException</code>.</p>
+
+<h3>Anatomy of a class</h3>
+<pre class="java">
+public class Student {                       // class header: access, keyword, name
+    private String name;                     // 1. fields (instance variables)
+    private static int count = 0;            //    static field (shared)
+    { /* instance initializer block */ }     // 2. initialiser blocks
+    public Student(String name) {            // 3. constructors
+        this.name = name; count++;
+    }
+    public String getName() { return name; } // 4. methods
+    public static int getCount() { return count; }
+    static class Helper { }                  // 5. nested classes
+}
+</pre>
+
+<h2>2. Data encapsulation</h2>
+<span class="tags"><span class="tag">Midsem Jun 2026 · Q1a</span><span class="tag">Endsem 2026 · Q1a</span></span>
+<div class="box def"><span class="lbl">Definition</span><b>Encapsulation</b> integrates data (variables) and code (methods) into a single unit (a class). The class's variables are hidden from other classes and can only be reached through the methods of that class. For this reason it is also called <b>data hiding</b>.</div>
+<p><b>Syntax (slide):</b> declare the data members and helper methods <code>private</code> inside a user-defined class.</p>
+<pre class="java">
+&lt;Access_Modifier&gt; class &lt;Class_Name&gt; {
+    private &lt;Data_Members&gt;;
+    private &lt;Data_Methods&gt;;
+}
+</pre>
+<p><b>How to achieve it in Java:</b> (1) declare fields <code>private</code>, (2) provide <code>public</code> getters and setters, (3) put validation inside the setters.</p>
+<pre class="java">
+class Student {
+    private int marks;                       // hidden
+    public int  getMarks()      { return marks; }
+    public void setMarks(int m) {
+        if (m &gt;= 0 &amp;&amp; m &lt;= 100) marks = m;      // validation: the class protects itself
+        else System.out.println("Invalid marks");
+    }
+}
+public class Test {
+    public static void main(String[] a) {
+        Student s = new Student();
+        s.setMarks(250);        // Invalid marks
+        s.setMarks(85);
+        System.out.println(s.getMarks());     // 85
+        // s.marks = 250;       // compile error: marks has private access
+    }
+}
+</pre>
+<pre class="output">Invalid marks
+85</pre>
+<p><b>Advantages:</b> data security, control over what values are allowed, flexibility (you can make a field <b>read-only</b> by omitting its setter), the ability to change internals without breaking callers, and easier testing.</p>
+
+<h3>Abstraction vs encapsulation</h3>
+<table>
+<tr><th></th><th>Abstraction</th><th>Encapsulation</th></tr>
+<tr><td>Definition (slide)</td><td>A general concept formed by <b>extracting common features</b> from specific examples; the act of withdrawing or removing something <b>unnecessary</b></td><td>The mechanism that <b>binds together code and the data it manipulates</b>, keeping both <b>safe from outside interference and misuse</b></td></tr>
+<tr><td>Idea</td><td>Hide <b>complexity</b>, show essentials</td><td>Hide <b>data</b>, bundle it with methods</td></tr>
+<tr><td>Solves</td><td>Design-level problem ("what")</td><td>Implementation-level problem ("how")</td></tr>
+<tr><td>Achieved by</td><td>Abstract classes, interfaces</td><td>Access modifiers + getters/setters</td></tr>
+<tr><td>In simple words</td><td>Hiding <b>implementation</b> using an abstract class or interface</td><td>Hiding <b>data</b> using getters and setters</td></tr>
+<tr><td>Focus</td><td>Outside view</td><td>Inside, protecting state</td></tr>
+</table>
+
+
+<h3>Abstraction in depth (from the slides)</h3>
+<p><b>Abstraction</b> is the process of hiding the internal implementation details and showing only the functionality to the user. A car driver uses the steering wheel and pedals and does not need to know about the engine control unit. It reduces <b>complexity</b>, lets you change the implementation without changing users, and focuses attention on <i>what</i> an object does.</p>
+<table>
+<tr><th>Way to achieve abstraction</th><th>Degree</th><th>How</th></tr>
+<tr><td><b>Abstract class</b></td><td>Partial (0–100%)</td><td>Mix of abstract methods (no body) and concrete methods</td></tr>
+<tr><td><b>Interface</b></td><td>Full contract</td><td>Only method signatures (plus default/static since Java 8)</td></tr>
+</table>
+<p><b>Advantages of Java abstraction (slide):</b> (1) <b>reduces complexity</b>, (2) <b>avoids code duplication</b> (common behaviour lives in the abstract parent), (3) <b>eases the burden of maintenance</b>, (4) <b>increases security and confidentiality</b> (implementation is hidden). It also supports loose coupling and easier extension.</p>
+<p><b>Rules for a Java abstract class:</b></p>
+<ul>
+<li>It <b>cannot be instantiated</b> (<code>new Shape()</code> is an error) and <b>must be declared using the <code>abstract</code> keyword</b>.</li>
+<li>It <b>can have final methods</b> (a concrete <code>final</code> method that subclasses may not override) and <b>constructors and static methods</b> too.</li>
+<li>It <b>may</b> have abstract methods (no body), concrete methods, fields, <b>constructors</b> and static members. A class with at least one abstract method <b>must</b> itself be abstract.</li>
+<li>A subclass must <b>implement all abstract methods</b>, otherwise it must also be declared <code>abstract</code>.</li>
+<li>An abstract method cannot be <code>private</code>, <code>final</code> or <code>static</code>, because it has to be overridable.</li>
+<li>An abstract class cannot be <code>final</code>, because it exists to be extended.</li>
+<li>An abstract class can have a constructor. It runs when a concrete subclass object is created.</li>
+</ul>
+<pre class="java">
+abstract class Shape {
+    String color;
+    Shape(String color) { this.color = color; }   // constructors are allowed
+    abstract double area();                       // no body
+    void describe() { System.out.println(color + " shape, area " + area()); }  // concrete
+}
+class Square extends Shape {
+    double side;
+    Square(String c, double s) { super(c); side = s; }
+    double area() { return side * side; }
+    public static void main(String[] a) { new Square("Red", 3).describe(); }
+}
+</pre>
+<pre class="output">Red shape, area 9.0</pre>
+
+<h3>Encapsulation: going deeper</h3>
+<ul>
+<li><b>Information hiding vs encapsulation.</b> Encapsulation is the <i>bundling</i>. Information hiding is the <i>policy</i> of keeping implementation decisions secret behind a stable public interface. Java enforces it with <code>private</code>.</li>
+<li><b>Tightly vs loosely encapsulated.</b> A class is <b>fully (tightly) encapsulated</b> when <i>all</i> fields are private. If some are public or package-private it is only partly encapsulated.</li>
+<li><b>Read-only and write-only.</b> Supply only a getter for a read-only field (such as an account number). Supply only a setter for write-only (a password).</li>
+<li><b>Implementation can change freely.</b> If <code>setAge</code> later stores a birth year instead, no caller needs to change.</li>
+<li><b>JavaBean convention.</b> Private fields, a public no-argument constructor, and <code>getX()</code>/<code>setX()</code> (<code>isX()</code> for booleans). Frameworks rely on it.</li>
+</ul>
+<div class="box warn"><span class="lbl">Common pitfall: leaking a mutable reference</span>A getter that returns a mutable field (an array or <code>List</code>) hands the caller the real object, which breaks encapsulation. Return a <b>copy</b> (defensive copy) or an unmodifiable view.</div>
+<pre class="java">
+class Team {
+    private final java.util.List&lt;String&gt; players = new java.util.ArrayList&lt;&gt;();
+    void add(String p) { players.add(p); }
+    java.util.List&lt;String&gt; leaky()  { return players; }                          // BAD: caller can clear() it
+    java.util.List&lt;String&gt; safe()   { return java.util.List.copyOf(players); }   // GOOD: read-only copy
+}
+</pre>
+
+<h2>3. Modularity</h2>
+<span class="tags"><span class="tag">Midsem 2024 · Q1a</span><span class="tag">Midsem Jun 2026 · Q1a</span></span>
+<div class="box def"><span class="lbl">Definition</span><b>Modularity</b> is the design principle of dividing a large program into smaller, independent, reusable parts called <b>modules</b>, each with one clear responsibility and a well-defined interface.</div>
+
+<h3>Significance (benefits)</h3>
+<ul>
+<li><b>Organised code:</b> distinct sections are easy to read and manage.</li>
+<li><b>Reusability:</b> a module built once can be used in other places or projects.</li>
+<li><b>Easier debugging and testing:</b> a fault can be isolated to one module and each one can be unit-tested.</li>
+<li><b>Team collaboration:</b> different developers work on different modules in parallel.</li>
+<li><b>Maintainability:</b> a change inside a module does not break the rest (<b>low coupling, high cohesion</b>).</li>
+</ul>
+
+<h3>How modularity is achieved in OOP and Java</h3>
+<table>
+<tr><th>Level</th><th>Mechanism</th></tr>
+<tr><td>Smallest</td><td><b>Methods</b>: each does one task</td></tr>
+<tr><td>Class</td><td><b>Classes and objects</b>: data plus behaviour in one unit (encapsulation)</td></tr>
+<tr><td>Contract</td><td><b>Interfaces and abstract classes</b>: modules depend on contracts, not on implementations</td></tr>
+<tr><td>Group</td><td><b>Packages</b>: related classes in one namespace</td></tr>
+<tr><td>Largest</td><td><b>Java Platform Module System</b> (Java 9+): <code>module-info.java</code> declares which packages a module <code>exports</code> and which modules it <code>requires</code></td></tr>
+</table>
+<pre class="java">
+// module-info.java
+module com.college.billing {
+    requires com.college.core;          // dependency
+    exports  com.college.billing.api;   // only this package is visible outside
+}
+</pre>
+<div class="box note"><span class="lbl">Cohesion and coupling</span><b>High cohesion:</b> everything in a module belongs together. <b>Low coupling:</b> modules know as little about each other as possible. Good modular design maximises the first and minimises the second.</div>
+
+
+
+
+<h3>Cohesion and coupling in detail</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th><th>Goal</th><th>Example</th></tr>
+<tr><td><b>Cohesion</b></td><td>How strongly the things <i>inside</i> a module belong together</td><td><b>High</b></td><td>A <code>Stack</code> class with only push, pop, peek is cohesive. A <code>Utils</code> class holding unrelated methods is not.</td></tr>
+<tr><td><b>Coupling</b></td><td>How much one module depends on the internals of another</td><td><b>Low</b></td><td>Depending on an <code>interface</code> is loose coupling. Depending on a concrete class and its fields is tight coupling.</td></tr>
+</table>
+<ul>
+<li><b>Separation of concerns:</b> each module deals with one concern. A typical layered design has a UI layer, a business-logic layer and a data-access layer, so changing the database touches only the last layer.</li>
+<li><b>Single Responsibility Principle:</b> a class should have <b>one reason to change</b>.</li>
+<li><b>Well-defined interface:</b> other modules interact only through the public API (public methods or an interface). The rest stays <code>private</code>.</li>
+</ul>
+<pre class="java">
+// Tight coupling: Order is welded to one payment class
+class Order { PayPalPayment p = new PayPalPayment(); void pay() { p.send(); } }
+
+// Loose coupling: Order depends only on the abstraction
+interface Payment { void send(); }
+class Order2 {
+    private final Payment p;
+    Order2(Payment p) { this.p = p; }     // any Payment can be plugged in
+    void pay() { p.send(); }
+}
+</pre>
+<p><b>Packages as modules.</b> Directory <code>com/shop/model/Product.java</code> declares <code>package com.shop.model;</code>. Classes with default access are visible only inside the package, so a package hides its helpers and exposes only its <code>public</code> classes.</p>
+
+<h2>4. Code reuse</h2>
+<span class="tags"><span class="tag">Midsem Jun 2026 · Q1a</span><span class="tag">Endsem 2024 · Q1c</span><span class="tag">Endsem 2025 · Q2b</span></span>
+<p>Code reuse means using existing, tested code instead of writing and debugging the same thing again. It saves time, reduces bugs and improves scalability.</p>
+<table>
+<tr><th>Technique</th><th>Relationship</th><th>Example</th></tr>
+<tr><td><b>Inheritance</b></td><td>is-a</td><td><code>Dog extends Animal</code> reuses <code>eat()</code></td></tr>
+<tr><td><b>Composition / aggregation</b></td><td>has-a</td><td><code>Car</code> has an <code>Engine</code> and calls <code>engine.start()</code></td></tr>
+<tr><td><b>Interfaces + polymorphism</b></td><td>can-do</td><td>One <code>sort(Comparable[])</code> works for every type</td></tr>
+<tr><td><b>Generics</b></td><td>type parameters</td><td><code>ArrayList&lt;T&gt;</code> works for any <code>T</code></td></tr>
+<tr><td><b>Libraries and packages</b></td><td>import</td><td><code>java.util</code>, <code>Math</code></td></tr>
+<tr><td><b>Methods</b></td><td>call</td><td>The same function called from many places</td></tr>
+</table>
+<div class="box warn"><span class="lbl">Design tip</span>"<b>Favour composition over inheritance.</b>" Use inheritance only for a genuine is-a relationship. It couples the child tightly to the parent. Composition is more flexible.</div>
+
+
+
+
+<h3>Inheritance vs composition for reuse</h3>
+<p>The same reuse goal can be reached two ways:</p>
+<pre class="java">
+// Inheritance: Stack IS-A ArrayList (wrong: exposes add(), remove(i) and more)
+class BadStack extends java.util.ArrayList&lt;Integer&gt; { }
+
+// Composition: Stack HAS-A list and exposes only what it should
+class GoodStack {
+    private final java.util.ArrayList&lt;Integer&gt; data = new java.util.ArrayList&lt;&gt;();
+    void push(int x) { data.add(x); }                    // delegation
+    int  pop()       { return data.remove(data.size() - 1); }
+}
+</pre>
+<table>
+<tr><th></th><th>Inheritance</th><th>Composition (delegation)</th></tr>
+<tr><td>Relationship</td><td>is-a</td><td>has-a</td></tr>
+<tr><td>Binding</td><td>Fixed at compile time</td><td>Can change at run time (swap the part)</td></tr>
+<tr><td>Coupling</td><td>Tight: child depends on parent's internals</td><td>Loose: depends only on the part's public API</td></tr>
+<tr><td>Encapsulation</td><td>Weakened (child sees protected members)</td><td>Preserved</td></tr>
+<tr><td>Risk</td><td><b>Fragile base class:</b> a change in the parent can break every child</td><td>More forwarding code</td></tr>
+</table>
+<p><b>Other reuse mechanisms:</b> <b>generics</b> let one class (<code>ArrayList&lt;T&gt;</code>) hold any type, and <b>libraries</b> such as <code>java.util</code> and <code>java.time</code> provide tested code.</p>
+<p><b>Tips for maximising reuse</b> (from the slides' theme): keep classes small and single-purpose, program to interfaces, avoid duplicated code (DRY: Don't Repeat Yourself), document public APIs, and write unit tests so reused code stays trustworthy.</p>
+
+<h2>5. Identifying classes and objects</h2>
+<span class="tags"><span class="tag">Midsem Jun 2026 · Q2b</span><span class="tag">Endsem 2026 · Q1b</span></span>
+<p>Turning a problem statement into classes is the first step of object-oriented analysis. The standard technique is <b>noun–verb analysis</b>.</p>
+<ol>
+<li><b>Read</b> the requirement statement carefully.</li>
+<li><b>Underline the nouns.</b> These are <i>candidate classes</i> (Book, Member, Librarian).</li>
+<li><b>Underline the verbs.</b> These are candidate <i>methods</i> (issue, return, register).</li>
+<li><b>Find attributes</b> (nouns that describe another noun, e.g. title, ISBN) → <i>fields</i>.</li>
+<li><b>Prune the list.</b> Drop synonyms, vague words ("system"), attributes that need no behaviour, and things outside scope.</li>
+<li><b>Find relationships</b> (association, aggregation, composition, inheritance) and multiplicities.</li>
+<li><b>Create objects</b>: concrete instances such as <code>new Book("978-1", "Core Java")</code>.</li>
+</ol>
+<div class="box note"><span class="lbl">Class vs object</span>If the thing has a <i>set of instances with the same behaviour</i>, it is a class (Book). A particular one is an object ("Core Java, ISBN 978-1"). If it is just a value describing something (title), it is a field.</div>
+
+
+<h3>Class vs object (slide table)</h3>
+<table>
+<tr><th>Object</th><th>Class</th></tr>
+<tr><td>A real-world entity used for unique representation. It has a certain <b>behaviour, state and identity</b></td><td>A collection of similar types of objects. Composed of <b>names, attributes and methods</b></td></tr>
+<tr><td>Known as an <b>"instance of a class"</b></td><td>Known as a <b>"blueprint of an object"</b></td></tr>
+<tr><td>A <b>physical</b> entity</td><td>A <b>logical</b> entity</td></tr>
+<tr><td>Created with the <code>new</code> keyword</td><td>Created with the <code>class</code> keyword</td></tr>
+<tr><td>Consumes memory space</td><td>Does not occupy memory (as an entity)</td></tr>
+<tr><td>Can be created <b>as many times</b> as required</td><td>Is declared <b>once</b></td></tr>
+</table>
+
+<h3>Worked example: Library Management System</h3>
+<p><i>"A library has many books and members. A librarian issues books to members and takes them back. A member can borrow up to 5 books."</i></p>
+<table>
+<tr><th>Nouns → classes</th><th>Verbs → methods</th><th>Attributes → fields</th></tr>
+<tr><td><b>Library</b>, <b>Book</b>, <b>Member</b>, <b>Librarian</b>, <b>Loan</b> (the record of an issue)</td><td><code>issueBook()</code>, <code>returnBook()</code>, <code>addBook()</code>, <code>register()</code>, <code>borrow()</code></td><td>Book: title, ISBN, available. Member: id, name, borrowed list. Librarian: employeeId</td></tr>
+</table>
+
+<figure>
+<svg viewBox="0 0 760 330" width="760" role="img" aria-label="Library class diagram">
+ <rect class="b" x="300" y="20" width="160" height="60" rx="4"/><text class="h" x="380" y="40" text-anchor="middle">Library</text><path class="l" d="M300 48H460"/><text class="sm" x="308" y="68">name</text>
+ <rect class="b" x="20" y="20" width="130" height="60" rx="4"/><text class="h" x="85" y="40" text-anchor="middle">Librarian</text><path class="l" d="M20 48H150"/><text class="sm" x="28" y="68">employeeId</text>
+ <rect class="b" x="30" y="200" width="130" height="70" rx="4"/><text class="h" x="95" y="220" text-anchor="middle">Book</text><path class="l" d="M30 228H160"/><text class="sm" x="38" y="246">title, isbn</text><text class="sm" x="38" y="260">available</text>
+ <rect class="b" x="305" y="200" width="150" height="70" rx="4"/><text class="h" x="380" y="220" text-anchor="middle">Loan</text><path class="l" d="M305 228H455"/><text class="sm" x="313" y="246">issueDate, dueDate</text><text class="sm" x="313" y="260">fine()</text>
+ <rect class="b" x="560" y="200" width="150" height="70" rx="4"/><text class="h" x="635" y="220" text-anchor="middle">Member</text><path class="l" d="M560 228H710"/><text class="sm" x="568" y="246">id, name</text><text class="sm" x="568" y="260">borrow()</text>
+ <!-- librarian association -->
+ <path class="l" d="M150 50H300"/><text class="sm" x="196" y="44">works in</text>
+ <!-- Library o- Book (aggregation) -->
+ <path class="l" d="M320 104V140H95V200"/><polygon class="b" points="320,80 327,92 320,104 313,92"/><text class="sm" x="102" y="188">*</text><text class="sm" x="326" y="132">1</text>
+ <!-- Library * Loan (composition) -->
+ <path class="l" d="M380 104V200"/><polygon style="fill:var(--svg-line);stroke:var(--svg-line)" points="380,80 387,92 380,104 373,92"/><text class="sm" x="386" y="190">*</text>
+ <!-- Library o- Member (aggregation) -->
+ <path class="l" d="M440 104V140H635V200"/><polygon class="b" points="440,80 447,92 440,104 433,92"/><text class="sm" x="642" y="188">*</text>
+ <!-- Loan associations -->
+ <path class="l" d="M305 235H160"/><text class="sm" x="215" y="229">for</text>
+ <path class="l" d="M560 235H455"/><text class="sm" x="494" y="229">makes</text>
+ <text class="sm" x="20" y="315">◇ aggregation (parts can exist alone)    ◆ composition (parts die with whole)    — association</text>
+</svg>
+<figcaption>Library Management System class diagram.</figcaption></figure>
+<ul>
+<li><b>Library ◇ Book</b> and <b>Library ◇ Member</b> are <b>aggregation</b>: a book or member outlives the library object, and can be moved to another branch.</li>
+<li><b>Library ◆ Loan</b> is <b>composition</b>: a loan record has no meaning without the library that created it.</li>
+<li><b>Librarian — Library</b> and <b>Member — Loan — Book</b> are plain <b>associations</b> (independent objects that merely know about each other).</li>
+</ul>
+<pre class="java">
+import java.util.*;
+
+class Book {
+    private final String title; private boolean available = true;
+    Book(String title) { this.title = title; }
+    String getTitle()  { return title; }
+    boolean isAvailable() { return available; }
+    void setAvailable(boolean a) { available = a; }
+}
+class Member {
+    private final String name; private final List&lt;Book&gt; borrowed = new ArrayList&lt;&gt;();
+    Member(String name) { this.name = name; }
+    String getName() { return name; }
+    List&lt;Book&gt; getBorrowed() { return borrowed; }
+}
+class Library {
+    private final List&lt;Book&gt; books = new ArrayList&lt;&gt;();       // aggregation
+    private final List&lt;Member&gt; members = new ArrayList&lt;&gt;();   // aggregation
+    void addBook(Book b) { books.add(b); }
+    void join(Member m)  { members.add(m); }
+    boolean issue(Member m, Book b) {
+        if (!b.isAvailable() || m.getBorrowed().size() &gt;= 5) return false;
+        b.setAvailable(false); m.getBorrowed().add(b); return true;
+    }
+}
+public class LibraryApp {
+    public static void main(String[] args) {
+        Library lib = new Library();
+        Book b1 = new Book("Core Java"); lib.addBook(b1);
+        Member m1 = new Member("Asha");  lib.join(m1);
+        System.out.println(lib.issue(m1, b1));   // true
+        System.out.println(lib.issue(m1, b1));   // false, already issued
+    }
+}
+</pre>
+<pre class="output">true
+false</pre>
+
+<div class="box warn"><span class="lbl">Hospital system hint (end-sem style)</span>Same method: <b>nouns</b> → Patient, Doctor, Appointment, Receptionist; <b>verbs</b> → book, cancel, diagnose. Appointment links Doctor and Patient (association class).</div>
+
+
+<h3>Heuristics for finding good classes</h3>
+<ul>
+<li><b>Entity classes</b> model real things that hold data (Book, Member). <b>Boundary classes</b> sit at the edge of the system and handle input and output (LoginScreen). <b>Control classes</b> coordinate the work (IssueController).</li>
+<li><b>Keep:</b> things with their own behaviour and several attributes. <b>Reject:</b> synonyms (Customer vs Client), attributes that are just values (a name or a date is a field), operations mistaken for classes, and anything outside the system boundary.</li>
+<li><b>CRC cards</b> (Class–Responsibility–Collaborator) are a quick tool. For each class write its <i>responsibilities</i> (what it knows and does) and its <i>collaborators</i> (the classes it works with). Example: <b>Library</b>: responsibilities: keep catalogue, issue books. Collaborators: Book, Member.</li>
+<li><b>Common mistakes:</b> a class with too many responsibilities (a "god class"), a class with no behaviour (just a bag of fields), and modelling verbs as classes.</li>
+<li>Check each candidate: does it have multiple instances? Does it have behaviour? Is it needed by the requirements?</li>
+</ul>
+
+<h2>6. Working with objects</h2>
+<span class="tags"><span class="tag">Midsem Sep 2026 · Q1a</span><span class="tag">Midsem 2024 · Q3a</span><span class="tag">Endsem 2025 · Q2a</span><span class="tag">Midsem Jun 2026 · Q2a</span></span>
+
+<h3>6.1 Constructors</h3>
+<div class="box def"><span class="lbl">Definition</span>A <b>constructor</b> is a special method that <b>initialises an object</b>. It is called automatically when the object is created with <code>new</code>.</div>
+<p><b>Rules:</b> it has the <b>same name as the class</b>; it has <b>no return type</b> (not even <code>void</code>); it cannot be <code>static</code>, <code>final</code>, <code>abstract</code> or <code>synchronized</code>; it is <b>not inherited</b>; it can be overloaded; and it can be <code>private</code> (used in Singleton).</p>
+
+<table>
+<tr><th>Type</th><th>Meaning</th><th>Notes</th></tr>
+<tr><td><b>Default</b></td><td>No parameters</td><td>If you write <b>no</b> constructor, the compiler supplies an invisible one (sets fields to 0/null/false). Once you write <i>any</i> constructor, the compiler stops supplying it.</td></tr>
+<tr><td><b>Parameterized</b></td><td>Takes arguments to set fields to your values</td><td>Often uses <code>this.x = x</code></td></tr>
+<tr><td><b>Copy</b></td><td>Takes another object of the same class and copies its fields</td><td>Java has no built-in copy constructor. You write it yourself.</td></tr>
+</table>
+<pre class="java">
+class Geek {
+    String name; int id;
+    Geek()                       { name = "unknown"; id = 0; }          // default
+    Geek(String name, int id)    { this.name = name; this.id = id; }     // parameterized
+    Geek(Geek o)                 { this.name = o.name; this.id = o.id; } // copy
+    public static void main(String[] a) {
+        Geek g1 = new Geek();
+        Geek g2 = new Geek("Avinash", 68);
+        Geek g3 = new Geek(g2);
+        System.out.println(g1.name + " " + g2.name + " " + g3.id);
+    }
+}
+</pre>
+<pre class="output">unknown Avinash 68</pre>
+
+
+
+<p><b>Slide notes on constructors:</b> a <b>default constructor is invisible</b> (implicit) unless you write one. It provides default values (0, null, false) to the fields. The moment you write <i>any</i> constructor, the compiler no longer supplies the implicit one, so a parameterised constructor never turns back into a default one. Even though a constructor has no <code>return value</code> statement, it <b>returns the current class instance</b>, and you may write a bare <code>return;</code> inside it.</p>
+<pre class="java">
+public class Main {
+    int x;                          // class attribute
+    public Main() { x = 5; }        // constructor sets the initial value
+    public static void main(String[] args) {
+        Main myObj = new Main();    // calls the constructor
+        System.out.println(myObj.x);
+    }
+}
+</pre>
+<pre class="output">5</pre>
+
+<h4>What really happens on <code>new Student("Asha")</code></h4>
+<ol>
+<li>Memory for the object is allocated on the heap and every field gets its <b>default value</b> (0, false, null).</li>
+<li>If the class extends another, the <b>superclass constructor</b> runs first (<code>super()</code>, explicit or implicit).</li>
+<li>Field initialisers and <b>instance initialiser blocks</b> run, in the order they appear in the source.</li>
+<li>The <b>body of the constructor</b> runs.</li>
+<li>A <b>reference</b> to the new object is returned. That is why "the constructor returns the current instance", even though it has no return statement.</li>
+</ol>
+<table>
+<tr><th></th><th>Constructor</th><th>Method</th></tr>
+<tr><td>Name</td><td>Same as the class</td><td>Any valid identifier</td></tr>
+<tr><td>Return type</td><td>None (not even <code>void</code>)</td><td>Required</td></tr>
+<tr><td>Called</td><td>Automatically by <code>new</code>, once per object</td><td>Explicitly, any number of times</td></tr>
+<tr><td>Purpose</td><td>Initialise the object</td><td>Define behaviour</td></tr>
+<tr><td>Inheritance</td><td>Not inherited</td><td>Inherited</td></tr>
+<tr><td>Default supplied</td><td>Yes, if none written</td><td>No</td></tr>
+</table>
+<ul>
+<li><b>Constructor chaining:</b> <code>this(...)</code> calls another constructor of the same class. <code>super(...)</code> calls the parent's. Either must be the <b>first statement</b>, and you cannot use both in one constructor.</li>
+<li><b>Private constructors</b> stop outside code from calling <code>new</code>. They are used in Singleton and utility classes.</li>
+<li><b>Gotcha:</b> if the parent class has <i>only</i> a parameterised constructor, the child must call it explicitly with <code>super(args)</code>, otherwise a compile error occurs ("no default constructor in parent").</li>
+<li><b>Copy constructor vs <code>clone()</code>:</b> a copy constructor is explicit, type-safe and simple. <code>clone()</code> needs <code>Cloneable</code> and casting (see Unit 3).</li>
+<li>Constructors can throw exceptions, and can use <code>return;</code> (without a value) to leave early.</li>
+</ul>
+<h4>Initialisation order example</h4>
+<pre class="java">
+class Demo {
+    int a = init("field a");
+    { System.out.println("instance block"); }
+    Demo() { System.out.println("constructor"); }
+    static int init(String s) { System.out.println(s); return 1; }
+    public static void main(String[] args) { new Demo(); }
+}
+</pre>
+<pre class="output">field a
+instance block
+constructor</pre>
+
+<h3>6.2 Constructor overloading</h3>
+<p><b>Constructor overloading</b> is having <b>more than one constructor in a class</b> with <b>different parameter lists</b> (different number, type or order of parameters). The compiler picks the one that matches the arguments in <code>new</code>. It lets an object be created in several ways. Constructors can call each other with <code>this(...)</code> (<b>constructor chaining</b>), which avoids repeated code.</p>
+
+
+<h3>6.3 Variable reassignment</h3>
+<p><b>Reassignment</b> means giving an existing variable a new value. What changes depends on the kind of variable:</p>
+<ul>
+<li><b>Primitive variable:</b> the stored value is replaced.</li>
+<li><b>Reference variable:</b> the variable now points to a <b>different object</b>. The old object is unaffected and becomes <b>garbage</b> if nothing else refers to it.</li>
+<li><b><code>final</code> variable:</b> cannot be reassigned. For a final reference you cannot re-point it, but you <i>can</i> still change the object's contents.</li>
+</ul>
+<pre class="java">
+int x = 5;  x = 10;                       // value replaced
+Car a = new Car(); a.model = "Swift";
+Car b = a;                                // b and a point to the SAME object
+b.model = "Creta";                        // changes the shared object
+System.out.println(a.model);              // Creta
+b = new Car();                            // b re-pointed; a is untouched
+b.model = "Nano";
+System.out.println(a.model + " " + b.model);   // Creta Nano
+</pre>
+<figure>
+<svg viewBox="0 0 640 200" width="640" role="img" aria-label="Reassignment of references">
+ <text class="h" x="20" y="22">Before  b = new Car()</text>
+ <rect class="b" x="20" y="35" width="60" height="30" rx="3"/><text x="40" y="55">a</text><rect class="b" x="20" y="75" width="60" height="30" rx="3"/><text x="40" y="95">b</text>
+ <path class="l" d="M80 50H200"/><path class="l" d="M80 90C130 90 150 60 200 55"/>
+ <rect class="s" x="200" y="35" width="110" height="45" rx="6"/><text x="255" y="62" text-anchor="middle">Car "Creta"</text>
+ <text class="h" x="360" y="22">After  b = new Car()</text>
+ <rect class="b" x="360" y="35" width="60" height="30" rx="3"/><text x="380" y="55">a</text><rect class="b" x="360" y="75" width="60" height="30" rx="3"/><text x="380" y="95">b</text>
+ <path class="l" d="M420 50H520"/><path class="l" d="M420 90H520"/>
+ <rect class="s" x="520" y="35" width="105" height="30" rx="6"/><text x="572" y="55" text-anchor="middle">Car "Creta"</text>
+ <rect class="s" x="520" y="75" width="105" height="30" rx="6"/><text x="572" y="95" text-anchor="middle">new Car</text>
+</svg></figure>
+
+
+<p><b>More on reassignment.</b></p>
+<ul>
+<li><b>Aliasing:</b> two references to one object. Changing it through either shows through both (shown above).</li>
+<li><b><code>String</code> is immutable,</b> so "changing" a string actually reassigns the variable to a <i>new</i> object: <code>String s = "a"; s = s + "b";</code> creates a second object. The old one is untouched.</li>
+<li><b>Parameter reassignment:</b> reassigning a method parameter never affects the caller (Java is pass by value).</li>
+<li><b>Shadowing:</b> a local variable or parameter with the same name as a field hides the field. Use <code>this.name</code> to reach the field.</li>
+<li><b><code>final</code> variables</b> can be assigned only once. A <code>final</code> reference cannot be re-pointed, but the object it refers to can still change. <b>Effectively final</b> variables (never reassigned) can be used inside lambdas and anonymous classes.</li>
+<li><b>Unreachable objects:</b> when the last reference to an object is reassigned or goes out of scope, the object becomes eligible for garbage collection.</li>
+</ul>
+
+<h3>6.4 Instance variables</h3>
+<p><b>Instance variables</b> are non-static fields declared inside a class but outside any method. <b>Each object gets its own copy</b>; they hold the <i>state</i> of the object. They live on the <b>heap</b> with the object and get <b>default values</b> automatically (0, <code>false</code>, <code>null</code>).</p>
+<table>
+<tr><th></th><th>Instance variable</th><th>Static (class) variable</th><th>Local variable</th></tr>
+<tr><td>Declared</td><td>In class, outside methods</td><td>In class with <code>static</code></td><td>Inside a method or block</td></tr>
+<tr><td>Copies</td><td>One per object</td><td>One per class (shared)</td><td>One per method call</td></tr>
+<tr><td>Memory</td><td>Heap</td><td>Method area</td><td>Stack</td></tr>
+<tr><td>Default value</td><td>Yes</td><td>Yes</td><td><b>No</b>, must be initialised</td></tr>
+<tr><td>Lifetime</td><td>While the object lives</td><td>While the class is loaded</td><td>Until the method ends</td></tr>
+</table>
+<pre class="java">
+class Counter {
+    int count = 0;               // instance variable: each object has its own
+    static int total = 0;        // static variable: shared
+    Counter() { count++; total++; }
+    public static void main(String[] a) {
+        Counter c1 = new Counter(), c2 = new Counter();
+        c1.count += 5;
+        System.out.println(c1.count + " " + c2.count + " " + Counter.total);
+    }
+}
+</pre>
+<pre class="output">6 1 2</pre>
+
+
+
+<h3>6.5 Methods</h3>
+<span class="tags"><span class="tag">Midsem 2024 · Q2a</span></span>
+<p>A <b>method</b> is a named block of code that performs a task and optionally returns a value. It defines the <i>behaviour</i> of an object.</p>
+<pre class="java">
+accessModifier  returnType  methodName(parameterList) {
+    // body
+    return value;      // omit for void
+}
+</pre>
+<table>
+<tr><th>Kind</th><th>Invoked as</th></tr>
+<tr><td><b>Instance method</b> (needs an object)</td><td><code>obj.method(args)</code></td></tr>
+<tr><td><b>Static method</b> (belongs to the class)</td><td><code>ClassName.method(args)</code></td></tr>
+<tr><td>From inside the same class</td><td>Just <code>method(args)</code> (or <code>this.method()</code>)</td></tr>
+</table>
+<p>To call a method <b>from outside the class</b> it must be visible (<code>public</code>, or <code>protected</code>/default within the allowed scope) and you need an object (or the class name for static methods).</p>
+<pre class="java">
+class Calculator {
+    public int add(int a, int b)         { return a + b; }       // instance
+    public static int square(int n)      { return n * n; }       // static
+    private void secret() { }                                    // not callable outside
+}
+public class Main {
+    public static void main(String[] args) {
+        Calculator c = new Calculator();
+        System.out.println(c.add(2, 3));              // via object
+        System.out.println(Calculator.square(4));     // via class name
+        // c.secret();   // error: private
+    }
+}
+</pre>
+<pre class="output">5
+16</pre>
+
+
+<h4>More on instance variables (see 6.4): initialisation, shadowing and access</h4>
+<ul>
+<li>An instance variable without an initialiser gets the default of its type. Reference types default to <code>null</code>, so calling a method on one before assigning it gives <code>NullPointerException</code>.</li>
+<li>Instance variables are initialised in this order: default value → initialiser expression / instance block (in source order) → constructor body.</li>
+<li>Access them from <b>instance</b> methods directly (or via <code>this.</code>). A <code>static</code> method cannot use them without an object, because there is no <code>this</code>.</li>
+<li>From outside the class, access goes through an object (<code>obj.field</code>), but good design makes the field <code>private</code> and exposes getters and setters (encapsulation).</li>
+<li>Each object's copy is independent: changing <code>c1.count</code> does not affect <code>c2.count</code>.</li>
+</ul>
+<h4>Method anatomy, parameters and call mechanics</h4>
+<ul>
+<li><b>Method signature</b> = name + parameter types (not the return type). Two methods in one class cannot share a signature.</li>
+<li><b>Parameters</b> are the variables in the definition. <b>Arguments</b> are the values passed in the call. Primitives and references are passed by value.</li>
+<li><b>Variable arguments:</b> <code>int sum(int... n)</code> accepts zero or more ints, and <code>n</code> behaves as an array.</li>
+<li><b>Return:</b> a method returns at most one value. Use <code>void</code> when nothing is returned. <code>return</code> ends the method immediately.</li>
+<li><b>Call stack:</b> each call pushes a <i>frame</i> (local variables and parameters) on the thread's stack. When the method returns, the frame is popped.</li>
+<li><b>Static methods</b> cannot access instance members or <code>this</code> directly and cannot be overridden (only hidden). They are used for utilities such as <code>Math.sqrt()</code>.</li>
+</ul>
+
+<h2>7. Class relationships</h2>
+<span class="tags"><span class="tag">Midsem 2024 · Q1b</span><span class="tag">Midsem Jun 2026 · Q1b</span><span class="tag">Midsem Sep 2026 · Q2a</span><span class="tag">Endsem 2026 · Q1b</span></span>
+<p>Relationships describe how objects of one class are connected to objects of another. From weakest to strongest coupling:</p>
+<p><b>Dependency → Association → Aggregation → Composition</b> (plus <b>inheritance</b> and <b>realisation</b> for generalisation).</p>
+
+<figure>
+<svg viewBox="0 0 760 360" width="760" role="img" aria-label="UML relationship notation">
+ <g font-size="13">
+ <text class="h" x="10" y="30">Dependency</text><path class="l d" d="M250 25H500"/><path class="l" d="M488 19L500 25L488 31"/><text class="sm" x="530" y="29">uses temporarily (parameter, local)</text>
+ <text class="h" x="10" y="80">Association</text><path class="l" d="M250 75H500"/><path class="l" d="M488 69L500 75L488 81"/><text class="sm" x="530" y="79">knows / uses long-term</text>
+ <text class="h" x="10" y="130">Aggregation</text><path class="l" d="M274 125H500"/><polygon class="b" points="250,125 262,118 274,125 262,132"/><text class="sm" x="530" y="129">has-a, parts live on</text>
+ <text class="h" x="10" y="180">Composition</text><path class="l" d="M274 175H500"/><polygon style="fill:var(--svg-line);stroke:var(--svg-line)" points="250,175 262,168 274,175 262,182"/><text class="sm" x="530" y="179">part-of, parts die with whole</text>
+ <text class="h" x="10" y="230">Inheritance</text><path class="l" d="M250 225H484"/><polygon class="b" points="500,225 484,217 484,233"/><text class="sm" x="530" y="229">is-a (extends)</text>
+ <text class="h" x="10" y="280">Realisation</text><path class="l d" d="M250 275H484"/><polygon class="b" points="500,275 484,267 484,283"/><text class="sm" x="530" y="279">implements an interface</text>
+ </g>
+ <text class="sm" x="250" y="330">The diamond / arrow sits next to the class it points to: diamond at the whole, triangle at the parent.</text>
+</svg>
+<figcaption>UML class-diagram relationship symbols.</figcaption></figure>
+
+
+<h3>Reading a UML relationship: multiplicity, direction and role</h3>
+<ul>
+<li><b>Multiplicity</b> says how many objects take part: <code>1</code> exactly one, <code>0..1</code> optional, <code>*</code> (or <code>0..*</code>) many, <code>1..*</code> at least one. <i>One Teacher teaches many Students</i> is written <code>1 — *</code>.</li>
+<li><b>Navigability:</b> an arrowhead shows which class holds a reference to the other. <b>Unidirectional</b>: only A knows B. <b>Bidirectional</b>: both know each other (take care to keep both references consistent).</li>
+<li><b>Role names</b> label what each end plays (<code>employer</code> / <code>employee</code>).</li>
+<li>An <b>association class</b> holds data about the link itself, for example <code>Enrollment(grade, date)</code> between Student and Course. A <b>reflexive association</b> links a class to itself (<code>Employee manages Employee</code>).</li>
+</ul>
+
+<h3>7.1 Association</h3>
+<p>A general "uses / knows" link between <b>two independent classes</b>. It can be one-to-one, one-to-many or many-to-many and implies <b>no ownership</b>. Example: <i>Teacher teaches Student</i>, <i>Doctor treats Patient</i>.</p>
+<h3>7.2 Aggregation</h3>
+<p>A special association modelling <b>"has-a"</b>: a <b>whole</b> contains <b>parts</b>, but the parts have an <b>independent lifecycle</b>. They can exist without the whole and can be shared. Example: <i>Library has Books</i> (a book exists even if the library closes), <i>Department has Professors</i>.</p>
+<h3>7.3 Composition</h3>
+<p>A stronger form of aggregation modelling <b>"part-of"</b> with <b>exclusive ownership and a dependent lifecycle</b>: when the whole is destroyed, the parts are destroyed too. Example: <i>House and Rooms</i>, <i>Car and Engine</i>, <i>Human and Heart</i>.</p>
+<h3>7.4 Dependency</h3>
+<p>The weakest link: class A <b>uses</b> class B temporarily, as a method parameter, local variable or return type, without keeping a reference as a field. If B changes, A may break. Example: <i>Customer uses PaymentGateway to pay</i>, <i>Report uses Printer</i>.</p>
+
+<pre class="java">
+class Student { String name; Student(String n) { name = n; } }
+class Teacher {                              // ASSOCIATION: Teacher knows a Student
+    private Student student;
+    void teach(Student s) { this.student = s; }
+}
+class Book { String title; Book(String t) { title = t; } }
+class Library {                              // AGGREGATION: books are created outside
+    private java.util.List&lt;Book&gt; books = new java.util.ArrayList&lt;&gt;();
+    void add(Book b) { books.add(b); }       // book can outlive the library
+}
+class Engine { void start() { System.out.println("Engine on"); } }
+class Car {                                  // COMPOSITION: Car creates and owns its Engine
+    private final Engine engine = new Engine();
+    void drive() { engine.start(); }         // engine dies with the car
+}
+class Printer { void print(String s) { System.out.println(s); } }
+class Report {                               // DEPENDENCY: only a parameter, no field
+    void publish(Printer p) { p.print("Report"); }
+}
+</pre>
+<div class="box note"><span class="lbl">Code clue</span><b>Composition:</b> the whole <b>creates</b> the part (<code>new Engine()</code> inside the class). <b>Aggregation:</b> the part is <b>passed in</b> from outside and stored. <b>Dependency:</b> the part is only a <b>method parameter</b> or local variable.</div>
+
+<h3>Comparison table</h3>
+<table>
+<tr><th>Feature</th><th>Dependency</th><th>Association</th><th>Aggregation</th><th>Composition</th></tr>
+<tr><td>Meaning</td><td>Uses temporarily</td><td>Generic link</td><td>Has-a</td><td>Part-of</td></tr>
+<tr><td>Ownership</td><td>None</td><td>None</td><td>Shared / weak</td><td>Exclusive / strong</td></tr>
+<tr><td>Lifecycle</td><td>Independent</td><td>Independent</td><td>Independent</td><td><b>Dependent</b></td></tr>
+<tr><td>Strength</td><td>Weakest</td><td>Weak</td><td>Moderate</td><td>Strongest</td></tr>
+<tr><td>Stored as</td><td>Parameter / local</td><td>Field reference</td><td>Field (collection of references)</td><td>Field created by owner</td></tr>
+<tr><td>Cardinality</td><td>Any</td><td>One-to-one, one-to-many, many-to-one, many-to-many</td><td>One-to-one, one-to-many, many-to-many</td><td>Usually one-to-one or one-to-many (a part belongs to exactly <b>one</b> whole)</td></tr>
+<tr><td>UML</td><td>Dashed arrow</td><td>Solid line / arrow</td><td>Hollow diamond</td><td>Filled diamond</td></tr>
+<tr><td>Example</td><td>Customer–Payment gateway</td><td>Teacher–Student</td><td>Library–Book</td><td>House–Room, Car–Engine</td></tr>
+</table>
+
+
+
+<h2>8. Interfaces</h2>
+<span class="tags"><span class="tag">Midsem 2024 · Q3b</span><span class="tag">Endsem 2025 · Q1b</span><span class="tag">Midsem Sep 2026 · Q2b</span><span class="tag">Midsem Jun 2026 · Q3a</span><span class="tag">Endsem 2026 · Q1c</span></span>
+<div class="box def"><span class="lbl">Definition</span>An <b>interface</b> is a <b>contract</b>: a collection of method signatures (what a class <i>must do</i>) with no state. A class that <code>implements</code> it must provide the method bodies. It achieves <b>100% abstraction</b> in the classic sense and is Java's way of getting multiple inheritance of type.</div>
+
+<p><b>Why use interfaces?</b> (1) <b>Abstraction</b> by separating "what" from "how". (2) <b>Multiple inheritance</b>, since a class can implement many interfaces. (3) <b>Loose coupling</b>: code depends on the interface, so implementations can be swapped. (4) <b>Polymorphism</b>: one reference type, many implementations.</p>
+
+<h3>Syntax and rules</h3>
+<pre class="java">
+interface Drawable {
+    int MAX_SIZE = 100;                 // implicitly public static final (a constant)
+    void draw();                        // implicitly public abstract
+    default void info() { System.out.println("Drawable shape"); }   // Java 8
+    static Drawable none() { return () -&gt; {}; }                      // Java 8, called via Drawable.none()
+    private void helper() { }                                         // Java 9, internal use
+}
+class Circle implements Drawable {
+    public void draw() { System.out.println("Drawing circle"); }   // must be public
+}
+</pre>
+<ul>
+<li>Interface <b>fields</b> are always <code>public static final</code>, so they <b>must be initialised</b>.</li>
+<li>Methods are <code>public abstract</code> by default. Since Java 8 they can also be <b><code>default</code></b> (with a body) or <b><code>static</code></b>. Java 9 adds <b><code>private</code></b> methods.</li>
+<li>You <b>cannot create an object</b> of an interface (<code>new Drawable()</code> is an error). You <i>can</i> declare a reference: <code>Drawable d = new Circle();</code></li>
+<li>An interface has <b>no constructors</b> and no instance variables.</li>
+<li>A class <code>implements</code> interfaces. An interface <code>extends</code> other interfaces. A class cannot be extended by an interface.</li>
+<li>An implementing class must override all abstract methods, otherwise it must be declared <code>abstract</code>.</li>
+<li>An interface with a single abstract method is a <b>functional interface</b> (<code>Runnable</code>, <code>Comparator</code>) and works with lambdas. An empty interface is a <b>marker interface</b> (<code>Serializable</code>, <code>Cloneable</code>).</li>
+</ul>
+
+
+
+<h3>Interface basics (from the slides)</h3>
+<ul>
+<li>An interface in Java is a <b>blueprint of a class</b>. It has <b>static constants and abstract methods</b>.</li>
+<li>It is a <b>mechanism to achieve abstraction</b>: there can be only abstract methods (no method body), and it is used to achieve abstraction and <b>multiple inheritance</b> in Java.</li>
+<li>A Java interface also represents an <b>IS-A relationship</b> (<code>Circle</code> is a <code>Drawable</code>).</li>
+<li><b>Reasons to use an interface:</b> (1) to achieve <b>abstraction</b>, (2) to support the functionality of <b>multiple inheritance</b>, (3) to achieve <b>loose coupling</b>.</li>
+</ul>
+<h4>Relationship between class and interface</h4>
+<figure>
+<svg viewBox="0 0 700 190" width="700" role="img" aria-label="extends and implements relationships">
+ <defs><marker id="ei" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <ellipse class="s" cx="100" cy="30" rx="70" ry="22"/><text x="100" y="35" text-anchor="middle">Class</text>
+ <ellipse class="s" cx="100" cy="150" rx="70" ry="22"/><text x="100" y="155" text-anchor="middle">Class</text>
+ <path class="l" d="M100 128V54" marker-end="url(#ei)"/><text class="sm" x="108" y="95">extends</text>
+ <ellipse class="s" cx="350" cy="30" rx="70" ry="22"/><text x="350" y="35" text-anchor="middle">Interface</text>
+ <ellipse class="s" cx="350" cy="150" rx="70" ry="22"/><text x="350" y="155" text-anchor="middle">Class</text>
+ <path class="l d" d="M350 128V54" marker-end="url(#ei)"/><text class="sm" x="358" y="95">implements</text>
+ <ellipse class="s" cx="600" cy="30" rx="70" ry="22"/><text x="600" y="35" text-anchor="middle">Interface</text>
+ <ellipse class="s" cx="600" cy="150" rx="70" ry="22"/><text x="600" y="155" text-anchor="middle">Interface</text>
+ <path class="l" d="M600 128V54" marker-end="url(#ei)"/><text class="sm" x="608" y="95">extends</text>
+</svg><figcaption>A class extends a class, a class implements an interface, an interface extends an interface. An interface can never extend or implement a class.</figcaption></figure>
+<p><b>Class vs interface (slide):</b> in an interface variables must be initialised because they are <code>final</code> (and you cannot create an object of it); a class can instantiate variables and create objects. A class can contain concrete methods, whereas the classic interface held only abstract ones. Classes may use private, protected and public, whereas interface members use only <code>public</code>.</p>
+<h4>Slide examples</h4>
+<pre class="java">
+interface printable { void print(); }
+class A6 implements printable {
+    public void print() { System.out.println("Hello"); }
+    public static void main(String[] args) {
+        A6 obj = new A6();
+        obj.print();                 // printable has one method, implemented in class A6
+    }
+}
+</pre>
+<pre class="output">Hello</pre>
+<pre class="java">
+interface Drawable { void draw(); }                       // declared by the first user
+class Rectangle implements Drawable {                     // implemented by a second user
+    public void draw() { System.out.println("drawing rectangle"); }
+}
+class Circle implements Drawable {
+    public void draw() { System.out.println("drawing circle"); }
+}
+class TestInterface1 {                                    // used by a third user
+    public static void main(String[] args) {
+        Drawable d = new Circle();    // in a real scenario the object is provided by a method, e.g. getDrawable()
+        d.draw();
+    }
+}
+</pre>
+<pre class="output">drawing circle</pre>
+<pre class="java">
+interface Bank { float rateOfInterest(); }
+class SBI implements Bank { public float rateOfInterest() { return 9.15f; } }
+class PNB implements Bank { public float rateOfInterest() { return 9.7f; } }
+class TestInterface2 {
+    public static void main(String[] args) {
+        Bank b = new SBI();
+        System.out.println("ROI: " + b.rateOfInterest());
+    }
+}
+</pre>
+<pre class="output">ROI: 9.15</pre>
+<h4>Multiple inheritance with interfaces (slide)</h4>
+<p>A class that implements several interfaces, <b>or an interface that extends several interfaces</b>, is multiple inheritance in Java.</p>
+<figure>
+<svg viewBox="0 0 640 170" width="640" role="img" aria-label="Multiple inheritance in Java">
+ <defs><marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="b" x="30" y="14" width="110" height="34" rx="3"/><text x="85" y="36" text-anchor="middle">interface</text>
+ <rect class="b" x="190" y="14" width="110" height="34" rx="3"/><text x="245" y="36" text-anchor="middle">interface</text>
+ <rect class="b" x="110" y="120" width="110" height="34" rx="3"/><text x="165" y="142" text-anchor="middle">class</text>
+ <path class="l d" d="M140 120L95 50" marker-end="url(#mi)"/><path class="l d" d="M190 120L235 50" marker-end="url(#mi)"/><text class="sm" x="215" y="98">implements</text>
+ <rect class="b" x="350" y="14" width="110" height="34" rx="3"/><text x="405" y="36" text-anchor="middle">interface</text>
+ <rect class="b" x="510" y="14" width="110" height="34" rx="3"/><text x="565" y="36" text-anchor="middle">interface</text>
+ <rect class="b" x="430" y="120" width="110" height="34" rx="3"/><text x="485" y="142" text-anchor="middle">interface</text>
+ <path class="l" d="M460 120L415 50" marker-end="url(#mi)"/><path class="l" d="M510 120L555 50" marker-end="url(#mi)"/><text class="sm" x="535" y="98">extends</text>
+</svg></figure>
+<pre class="java">
+interface Printable { void print(); }
+interface Showable  { void show(); }
+class A7 implements Printable, Showable {
+    public void print() { System.out.println("Hello"); }
+    public void show()  { System.out.println("Welcome"); }
+    public static void main(String[] args) {
+        A7 obj = new A7();
+        obj.print();
+        obj.show();
+    }
+}
+</pre>
+<pre class="output">Hello
+Welcome</pre>
+<h4>Interface inheritance (slide): a class implements an interface, one interface extends another</h4>
+<pre class="java">
+interface Printable2 { void print(); }
+interface Showable2 extends Printable2 { void show(); }
+class TestInterface4 implements Showable2 {                // must implement print() AND show()
+    public void print() { System.out.println("Hello"); }
+    public void show()  { System.out.println("Welcome"); }
+    public static void main(String[] args) {
+        TestInterface4 obj = new TestInterface4();
+        obj.print();
+        obj.show();
+    }
+}
+</pre>
+<pre class="output">Hello
+Welcome</pre>
+
+<h3>Interfaces in more depth</h3>
+<ul>
+<li><b>Why interfaces exist.</b> A class can extend only one class, but real objects play several roles. A <code>Duck</code> is an <code>Animal</code> that can also <code>Fly</code> and <code>Swim</code>. Interfaces express these roles without sharing state.</li>
+<li><b>Interface constants</b> are implicitly <code>public static final</code>. <code>int MAX = 10;</code> inside an interface cannot be changed.</li>
+<li><b>Implementing</b> an interface method means overriding it, and the overriding method must be <b><code>public</code></b>, because interface members are public and you cannot reduce visibility.</li>
+<li><b>Interface inheritance:</b> an interface may <code>extend</code> <i>several</i> interfaces (<code>interface C extends A, B</code>). The implementing class must then provide all inherited abstract methods.</li>
+<li><b>Interface as a type:</b> you can declare variables, parameters and return types of an interface type (<code>Shape s = new Circle();</code>). Only the interface's methods are visible through that reference.</li>
+<li><b>Functional interface:</b> exactly one abstract method (<code>Runnable</code>, <code>Comparator</code>, <code>Callable</code>). It can be implemented with a <b>lambda</b>: <code>Runnable r = () -&gt; System.out.println("run");</code> Annotate with <code>@FunctionalInterface</code> for a compile-time check.</li>
+<li><b>Marker interface:</b> no methods. It only "tags" a class: <code>Serializable</code> (can be saved), <code>Cloneable</code> (may be cloned).</li>
+<li><b>Programming to an interface:</b> declare <code>List&lt;String&gt; l = new ArrayList&lt;&gt;();</code> not <code>ArrayList&lt;String&gt; l</code>. You can swap in <code>LinkedList</code> later by changing one word. This is the basis of loose coupling and dependency injection.</li>
+<li><b>Well-known JDK interfaces:</b> <code>Comparable</code>, <code>Comparator</code>, <code>Runnable</code>, <code>Iterable</code>, <code>Serializable</code>, <code>Cloneable</code>, <code>List</code>/<code>Set</code>/<code>Map</code>.</li>
+</ul>
+<pre class="java">
+interface Swimmer { void swim(); }
+interface Flyer   { void fly(); }
+interface Amphibious extends Swimmer, Flyer { }      // interface extends interfaces
+class Duck implements Amphibious {
+    public void swim() { System.out.println("Duck swims"); }
+    public void fly()  { System.out.println("Duck flies"); }
+    public static void main(String[] a) {
+        Swimmer s = new Duck();     // through this reference only swim() is visible
+        s.swim();
+        Runnable r = () -&gt; System.out.println("lambda is an interface implementation");
+        r.run();
+    }
+}
+</pre>
+<pre class="output">Duck swims
+lambda is an interface implementation</pre>
+
+<h3>Multiple inheritance through interfaces</h3>
+<p>Java does <b>not</b> allow a class to <code>extend</code> two classes (the <b>diamond problem</b>: if both parents define the same method, which one is inherited?). Interfaces avoid this because they carry no state and (traditionally) no implementation.</p>
+<figure>
+<svg viewBox="0 0 640 220" width="640" role="img" aria-label="Class implements two interfaces">
+ <rect class="s" x="60" y="20" width="200" height="60" rx="4"/><text class="h" x="160" y="42" text-anchor="middle">«interface» Printable</text><text class="sm" x="160" y="62" text-anchor="middle">print()</text>
+ <rect class="s" x="380" y="20" width="200" height="60" rx="4"/><text class="h" x="480" y="42" text-anchor="middle">«interface» Showable</text><text class="sm" x="480" y="62" text-anchor="middle">show()</text>
+ <rect class="b" x="220" y="150" width="200" height="56" rx="4"/><text class="h" x="320" y="172" text-anchor="middle">Document</text><text class="sm" x="320" y="192" text-anchor="middle">print(), show()</text>
+ <path class="l d" d="M160 80V120H300V134"/><polygon class="b" points="300,150 292,134 308,134"/>
+ <path class="l d" d="M480 80V120H340V134"/><polygon class="b" points="340,150 332,134 348,134"/>
+</svg><figcaption>Document realises (implements) both interfaces: multiple inheritance of type.</figcaption></figure>
+<pre class="java">
+interface Printable { void print(); }
+interface Showable  { void show(); }
+class Document implements Printable, Showable {
+    public void print() { System.out.println("Printing"); }
+    public void show()  { System.out.println("Showing"); }
+    public static void main(String[] a) {
+        Document d = new Document();
+        d.print(); d.show();
+    }
+}
+</pre>
+<pre class="output">Printing
+Showing</pre>
+
+<h3>Default and static methods; the diamond with defaults</h3>
+<p><b>Default methods</b> allow a library to add a method to an interface without breaking every existing implementation. <b>Static methods</b> are utility methods belonging to the interface and are called as <code>InterfaceName.method()</code> (they are <b>not inherited</b>).</p>
+<p>If two interfaces give the <b>same default method</b>, the class <b>must override</b> it, and may pick one with <code>InterfaceName.super.method()</code>.</p>
+<pre class="java">
+interface A { default void hello() { System.out.println("Hello from A"); } }
+interface B { default void hello() { System.out.println("Hello from B"); }
+              static void util()  { System.out.println("B utility"); } }
+class C implements A, B {
+    public void hello() {            // forced to resolve the conflict
+        A.super.hello();             // choose A's version (or B.super.hello())
+    }
+    public static void main(String[] args) {
+        new C().hello();
+        B.util();                    // static: via interface name only
+    }
+}
+</pre>
+<pre class="output">Hello from A
+B utility</pre>
+
+
+
+
+<h3>Interface evolution and default method conflict rules</h3>
+<table>
+<tr><th>Java version</th><th>What interfaces gained</th></tr>
+<tr><td>Up to 7</td><td>Only abstract methods and constants</td></tr>
+<tr><td>8</td><td><code>default</code> and <code>static</code> methods, lambdas for functional interfaces</td></tr>
+<tr><td>9</td><td><code>private</code> methods (share code between default methods)</td></tr>
+</table>
+<p>When a class inherits the same method signature from several places, Java resolves it with three rules in this order:</p>
+<ol>
+<li><b>Class wins:</b> a method declared in the class or its superclass beats any interface default.</li>
+<li><b>More specific interface wins:</b> if one interface extends the other, its default overrides the parent interface's default.</li>
+<li><b>Otherwise the class must decide:</b> if two unrelated interfaces both supply a default, the class <b>must override</b> the method. It may call <code>A.super.m()</code> or <code>B.super.m()</code>. If it does not, the compiler reports an error.</li>
+</ol>
+
+<h3>Class vs interface; abstract class vs interface</h3>
+<span class="tags"><span class="tag">Endsem 2025 · Q1b</span></span>
+<table>
+<tr><th>Class</th><th>Interface</th></tr>
+<tr><td>Can be instantiated (<code>new</code>)</td><td>Cannot be instantiated</td></tr>
+<tr><td>Can have constructors</td><td>No constructors</td></tr>
+<tr><td>Can have concrete methods and instance variables</td><td>Abstract methods (plus default/static/private); only constants as fields</td></tr>
+<tr><td>Access: private, default, protected, public</td><td>Members are <code>public</code> (only <code>private</code> helpers in Java 9+)</td></tr>
+<tr><td>Extends <b>one</b> class</td><td>A class can implement <b>many</b> interfaces</td></tr>
+<tr><td>Uses <code>extends</code></td><td>Uses <code>implements</code> (or <code>extends</code> for interface → interface)</td></tr>
+</table>
+<p><b>Similarities between interfaces and classes</b> (Endsem 2025 Q1b): both are <b>reference types</b>; both can contain methods; both can be <b>inherited</b> with <code>extends</code>; both support <b>inheritance hierarchies</b> and <b>polymorphism</b> (a reference of the type can hold a subtype's object); both compile to a separate <code>.class</code> file; both can be <code>public</code> or default; both are written in <code>.java</code> files and may belong to <b>packages</b>.</p>
+
+<table>
+<tr><th>Abstract class</th><th>Interface</th></tr>
+<tr><td>Can have state (instance variables) and constructors</td><td>No instance state, no constructors</td></tr>
+<tr><td>Mix of abstract and concrete methods, any access level</td><td>Abstract methods, plus default/static/private</td></tr>
+<tr><td><b>Single</b> inheritance</td><td><b>Multiple</b> implementation</td></tr>
+<tr><td>Models an <b>is-a</b> relationship with shared code</td><td>Models a <b>can-do</b> capability</td></tr>
+<tr><td>Use when related classes share fields and code</td><td>Use when unrelated classes share a capability</td></tr>
+</table>
+
+
+
+
+
+<h2>9. Polymorphism using interfaces</h2>
+<span class="tags"><span class="tag">Midsem Jun 2026 · Q3b</span><span class="tag">Midsem 2024 · Q4a, Q4b</span><span class="tag">Midsem Sep 2026 · Q4a</span></span>
+<div class="box def"><span class="lbl">Definition</span><b>Polymorphism</b> ("many forms") means one interface, many implementations: the same method call performs different actions depending on the object. It is achieved in two ways: <b>compile-time</b> (method overloading) and <b>run-time</b> (method overriding / interface implementation, using dynamic binding).</div>
+<p><b>Why it matters:</b> code is written against a general type (<code>Vehicle</code>) and works for every current and future subtype. This brings <b>flexibility, extensibility</b> (add a new class, change no old code), <b>reduced duplication</b> (no <code>if/else</code> chains on type) and <b>loose coupling</b>.</p>
+<figure>
+<svg viewBox="0 0 640 230" width="640" role="img" aria-label="Vehicle interface and three implementations">
+ <rect class="s" x="215" y="15" width="210" height="60" rx="4"/><text class="h" x="320" y="38" text-anchor="middle">«interface» Vehicle</text><text class="sm" x="320" y="58" text-anchor="middle">+ move()</text>
+ <rect class="b" x="30"  y="160" width="150" height="50" rx="4"/><text class="h" x="105" y="190" text-anchor="middle">Car</text>
+ <rect class="b" x="245" y="160" width="150" height="50" rx="4"/><text class="h" x="320" y="190" text-anchor="middle">Bike</text>
+ <rect class="b" x="460" y="160" width="150" height="50" rx="4"/><text class="h" x="535" y="190" text-anchor="middle">Bus</text>
+ <path class="l d" d="M105 160V120H320V92"/><polygon class="b" points="320,75 312,92 328,92"/>
+ <path class="l d" d="M320 160V92"/>
+ <path class="l d" d="M535 160V120H320"/>
+</svg></figure>
+
+
+
+<h3>Upcasting, downcasting and the reference type</h3>
+<pre class="java">
+class Animal { void speak() { System.out.println("..."); } }
+class Dog extends Animal {
+    @Override void speak() { System.out.println("Woof"); }
+    void fetch() { System.out.println("Fetching"); }
+}
+public class Demo {
+    public static void main(String[] a) {
+        Animal x = new Dog();      // UPCAST: implicit, always safe
+        x.speak();                 // Woof  : decided at RUN time by the object (Dog)
+        // x.fetch();              // compile error: the reference type Animal has no fetch()
+        if (x instanceof Dog d) d.fetch();   // DOWNCAST: explicit, checked at run time
+    }
+}
+</pre>
+<pre class="output">Woof
+Fetching</pre>
+<div class="box note"><span class="lbl">Two types, two decisions</span><b>Compile time</b> checks the <i>reference type</i> (does <code>Animal</code> have <code>speak()</code>?). <b>Run time</b> picks the body from the <i>object type</i> (<code>Dog.speak()</code>). This is dynamic method dispatch, the mechanism behind run-time polymorphism.</div>
+<figure>
+<svg viewBox="0 0 680 160" width="680" role="img" aria-label="Dynamic dispatch">
+ <text class="h" x="20" y="22">Animal x = new Dog();   x.speak();</text>
+ <rect class="s" x="20" y="40" width="290" height="90" rx="8"/><text class="h" x="165" y="62" text-anchor="middle">Compile time (javac)</text><text class="sm" x="165" y="84" text-anchor="middle">Looks at the REFERENCE type: Animal</text><text class="sm" x="165" y="102" text-anchor="middle">Does Animal declare speak()?  yes → OK</text>
+ <rect class="s" x="370" y="40" width="290" height="90" rx="8"/><text class="h" x="515" y="62" text-anchor="middle">Run time (JVM)</text><text class="sm" x="515" y="84" text-anchor="middle">Looks at the OBJECT type: Dog</text><text class="sm" x="515" y="102" text-anchor="middle">Runs Dog.speak()  → prints Woof</text>
+ <path class="l" d="M312 85H368"/><path class="l" d="M358 79L368 85L358 91"/>
+</svg></figure>
+<p><b>Rules to remember:</b> only <b>instance methods</b> are dispatched dynamically. <b>Fields</b>, <b>static</b> methods, <b>private</b> methods and <b>final</b> methods are resolved by the <i>reference type</i> at compile time. Overriding methods may have a <b>covariant return type</b> (a subtype of the original return type). Polymorphism also exists in other forms: operator overloading (<code>+</code> adds numbers and concatenates strings) and parametric polymorphism (generics).</p>
+
+<h3>Compile-time polymorphism (method overloading)</h3>
+<p>Several methods with the <b>same name but different parameter lists</b> (number, type or order) in one class. The compiler chooses which to call at <b>compile time</b>, so it is also called <b>static binding</b>. The return type alone cannot distinguish overloaded methods.</p>
+
+<table>
+<tr><th></th><th>Overloading (compile time)</th><th>Overriding (run time)</th></tr>
+<tr><td>Where</td><td>Same class</td><td>Parent and child class</td></tr>
+<tr><td>Signature</td><td>Must differ in parameters</td><td>Must be identical</td></tr>
+<tr><td>Return type</td><td>Can differ</td><td>Same (or covariant)</td></tr>
+<tr><td>Binding</td><td>Static (compiler)</td><td>Dynamic (JVM, by object type)</td></tr>
+<tr><td>Access / exceptions</td><td>No restriction</td><td>Cannot reduce access or add broader checked exceptions</td></tr>
+<tr><td>Keywords</td><td>–</td><td><code>@Override</code>; <code>static/final/private</code> methods cannot be overridden</td></tr>
+</table>
+<p>The remaining polymorphism topics (method resolution rules and dynamic dispatch details) are covered in Unit 2.</p>
+
+<h2>10. Inheritance</h2>
+<span class="tags"><span class="tag">Midsem 2024 · Q2b</span><span class="tag">Midsem Sep 2025 · Q3b</span><span class="tag">Endsem 2024 · Q1c</span><span class="tag">Endsem 2025 · Q2b</span></span>
+<div class="box def"><span class="lbl">Definition</span><b>Inheritance</b> is the mechanism by which one class (<b>subclass / child / derived</b>) acquires the fields and methods of another class (<b>superclass / parent / base</b>) using <code>extends</code>. It models an <b>IS-A</b> relationship (a Dog <i>is an</i> Animal).</div>
+<ul>
+<li>The subclass inherits non-private members. It can <b>add</b> new ones and <b>override</b> inherited methods.</li>
+<li><b>Constructors are not inherited.</b> A subclass constructor must call a superclass constructor (<code>super(...)</code>, implicitly <code>super()</code> if omitted).</li>
+<li>Every class implicitly extends <code>java.lang.Object</code>. <code>final</code> classes cannot be extended.</li>
+<li><code>super</code> refers to the parent: <code>super.method()</code>, <code>super.field</code>, <code>super(...)</code>.</li>
+</ul>
+<pre class="java">
+class Animal {
+    void eat() { System.out.println("Eating"); }
+}
+class Dog extends Animal {                        // Dog IS-A Animal
+    void bark() { System.out.println("Barking"); }
+    @Override void eat() { super.eat(); System.out.println("Dog eats bones"); }
+}
+public class Test {
+    public static void main(String[] a) {
+        Dog d = new Dog();
+        d.eat(); d.bark();
+    }
+}
+</pre>
+<pre class="output">Eating
+Dog eats bones
+Barking</pre>
+
+
+<h3>What a subclass inherits (and does not)</h3>
+<table>
+<tr><th>Member</th><th>Inherited?</th></tr>
+<tr><td><code>public</code> and <code>protected</code> fields and methods</td><td>Yes</td></tr>
+<tr><td>Package-private (default) members</td><td>Only if the subclass is in the same package</td></tr>
+<tr><td><code>private</code> members</td><td>No (they exist in the object but are not accessible; use getters)</td></tr>
+<tr><td>Constructors</td><td><b>No</b>, but they can be called with <code>super(...)</code></td></tr>
+<tr><td>Static members</td><td>Accessible through the subclass name, but they are <i>hidden</i>, not overridden</td></tr>
+</table>
+<h4>The three uses of <code>super</code></h4>
+<pre class="java">
+class Person { String name = "Person"; Person(String n) { name = n; }
+               void show() { System.out.println("Person " + name); } }
+class Student extends Person {
+    String name = "Student";
+    Student(String n) { super(n); }                       // 1. call the parent constructor
+    void show() {
+        super.show();                                      // 2. call the parent's method
+        System.out.println(super.name + " / " + name);     // 3. access the parent's field
+    }
+    public static void main(String[] a) { new Student("Asha").show(); }
+}
+</pre>
+<pre class="output">Person Asha
+Asha / Student</pre>
+<h4>Rules for method overriding</h4>
+<ul>
+<li>Same name, same parameter list, and the return type must be the same or <b>covariant</b>.</li>
+<li>The access level cannot be <b>reduced</b> (<code>public</code> cannot become <code>protected</code>).</li>
+<li>It cannot throw <b>broader checked exceptions</b> than the parent method.</li>
+<li><code>final</code>, <code>static</code> and <code>private</code> methods cannot be overridden. Use <code>@Override</code> so that the compiler catches mistakes.</li>
+</ul>
+
+<h3>Types of inheritance</h3>
+<figure>
+<svg viewBox="0 0 760 250" width="760" role="img" aria-label="Types of inheritance">
+ <defs><marker id="ti" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="b"/></marker></defs>
+ <!-- single -->
+ <text class="h" x="40" y="20">Single</text>
+ <rect class="b" x="30" y="40" width="60" height="30" rx="3"/><text x="60" y="60" text-anchor="middle">A</text>
+ <rect class="b" x="30" y="130" width="60" height="30" rx="3"/><text x="60" y="150" text-anchor="middle">B</text>
+ <path class="l" d="M60 130V72" marker-end="url(#ti)"/>
+ <!-- multilevel -->
+ <text class="h" x="170" y="20">Multilevel</text>
+ <rect class="b" x="170" y="40" width="60" height="30" rx="3"/><text x="200" y="60" text-anchor="middle">A</text>
+ <rect class="b" x="170" y="100" width="60" height="30" rx="3"/><text x="200" y="120" text-anchor="middle">B</text>
+ <rect class="b" x="170" y="160" width="60" height="30" rx="3"/><text x="200" y="180" text-anchor="middle">C</text>
+ <path class="l" d="M200 100V72" marker-end="url(#ti)"/><path class="l" d="M200 160V132" marker-end="url(#ti)"/>
+ <!-- hierarchical -->
+ <text class="h" x="320" y="20">Hierarchical</text>
+ <rect class="b" x="350" y="40" width="60" height="30" rx="3"/><text x="380" y="60" text-anchor="middle">A</text>
+ <rect class="b" x="310" y="130" width="60" height="30" rx="3"/><text x="340" y="150" text-anchor="middle">B</text>
+ <rect class="b" x="390" y="130" width="60" height="30" rx="3"/><text x="420" y="150" text-anchor="middle">C</text>
+ <path class="l" d="M340 130V100H375V72" marker-end="url(#ti)"/><path class="l" d="M420 130V100H385V72" marker-end="url(#ti)"/>
+ <!-- multiple -->
+ <text class="h" x="500" y="20">Multiple (interfaces)</text>
+ <rect class="s" x="490" y="40" width="60" height="30" rx="3"/><text x="520" y="60" text-anchor="middle">I1</text>
+ <rect class="s" x="570" y="40" width="60" height="30" rx="3"/><text x="600" y="60" text-anchor="middle">I2</text>
+ <rect class="b" x="530" y="130" width="60" height="30" rx="3"/><text x="560" y="150" text-anchor="middle">C</text>
+ <path class="l d" d="M520 130V100H550V72" marker-end="url(#ti)"/><path class="l d" d="M600 130V100H570V72" marker-end="url(#ti)"/>
+ <!-- hybrid -->
+ <text class="h" x="660" y="20">Hybrid</text>
+ <text class="sm" x="660" y="40">combination of</text><text class="sm" x="660" y="54">the above</text><text class="sm" x="660" y="68">(only through</text><text class="sm" x="660" y="82">interfaces)</text>
+ <text class="sm" x="30" y="225">Arrows point from child to parent (solid = extends, dashed = implements).</text>
+</svg></figure>
+<table>
+<tr><th>Type</th><th>Description</th><th>In Java</th></tr>
+<tr><td><b>Single</b></td><td>One child, one parent</td><td>✔ <code>class B extends A</code></td></tr>
+<tr><td><b>Multilevel</b></td><td>A chain: grandparent → parent → child</td><td>✔ <code>class C extends B</code>, <code>class B extends A</code></td></tr>
+<tr><td><b>Hierarchical</b></td><td>Many children share one parent</td><td>✔ <code>B extends A</code>, <code>C extends A</code></td></tr>
+<tr><td><b>Multiple</b></td><td>One child, many parents</td><td>✘ with classes. ✔ with interfaces</td></tr>
+<tr><td><b>Hybrid</b></td><td>Mix of two or more</td><td>✘ with classes. ✔ using interfaces</td></tr>
+</table>
+<div class="box warn"><span class="lbl">Why no multiple inheritance of classes? The diamond problem</span>If <code>B</code> and <code>C</code> both extend <code>A</code> and override <code>show()</code>, and <code>D</code> extends both, which <code>show()</code> does <code>D</code> inherit? Java removes the ambiguity by banning multiple class inheritance.</div>
+
+
+
+
+<h3>Choosing inheritance well</h3>
+<ul>
+<li><b>IS-A test:</b> say "B is an A". <i>Dog is an Animal</i> ✔, so inherit. <i>Car is an Engine</i> ✘, so use composition (Car <i>has</i> an Engine).</li>
+<li><b>Liskov Substitution Principle:</b> a subclass object must be usable <i>anywhere</i> the superclass is expected without surprising the caller. If <code>Penguin extends Bird</code> and <code>Bird.fly()</code> exists, <code>Penguin.fly()</code> breaks that promise, so the hierarchy is wrong.</li>
+<li><b><code>final</code> and inheritance:</b> a <code>final</code> class cannot be extended (<code>String</code>, wrapper classes). A <code>final</code> method cannot be overridden.</li>
+<li><b><code>protected</code></b> gives subclasses access to a member. Use it sparingly because it weakens encapsulation.</li>
+<li><b>Root class:</b> every class extends <code>java.lang.Object</code> (directly or not), so every object has <code>toString()</code>, <code>equals()</code>, <code>hashCode()</code> and so on (Unit 2).</li>
+<li><b>Inheritance among interfaces</b> uses <code>extends</code>, and a class implementing a child interface is also of the parent interface's type.</li>
+</ul>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Code reuse and quick creation of new classes<br>Natural class hierarchies<br>Enables run-time polymorphism<br>One fix in the parent reaches all children</td><td>Tight coupling between parent and child<br>Fragile base class problem<br>Deep hierarchies are hard to understand<br>Child exposed to parent's changes</td></tr>
+</table>
+
+<div class="box note"><span class="lbl">Interfaces vs inheritance and constructor order</span>These are detailed in <b>Unit 2</b> (interfaces vs inheritance comparison, constructor invocation in an inheritance tree, method resolution). Midsem Jun 2026 Q3a (<i>interfaces vs inheritance</i>) is answered fully there.</div>
+
+
+<h3>How to decide which relationship to use</h3>
+<ol>
+<li>Is the other class only used <i>inside one method</i> (parameter, local, return)? → <b>Dependency</b>.</li>
+<li>Does this class keep a reference to the other as a <i>field</i>, with no ownership? → <b>Association</b>.</li>
+<li>Is it a whole/part relationship and can the part <b>exist without the whole</b>? → <b>Aggregation</b>.</li>
+<li>Is the part <b>meaningless or destroyed</b> without the whole, and does the whole create it? → <b>Composition</b>.</li>
+<li>Is it an <i>is-a</i> relationship? → <b>Inheritance</b> (class) or <b>Realisation</b> (interface).</li>
+</ol>
+<p><b>Mapping UML to Java code:</b> association and aggregation are a field holding a reference (or a collection of them); composition is a field whose object is created by the owner (<code>new</code> inside the owner or its constructor); dependency is a method parameter, local variable or static call; inheritance is <code>extends</code>; realisation is <code>implements</code>.</p>
+<div class="box note"><span class="lbl">Aggregation vs composition: the catch</span>In Java, "lifecycle dependence" is a <i>design intent</i>. Garbage collection frees an object only when nothing references it. Composition is therefore enforced by <b>not letting any outside code keep a reference</b> to the part.</div>
+
+<div class="revision">
+<h2>Quick revision: Unit 1</h2>
+<ul>
+<li><b>OOP concepts (8):</b> class, object, abstraction, encapsulation, inheritance, polymorphism, dynamic binding, message passing.</li>
+<li><b>Encapsulation</b> = private data + public getters/setters + validation. <b>Abstraction</b> hides complexity; <b>encapsulation</b> hides data.</li>
+<li><b>Modularity:</b> split into small independent units (methods, classes, interfaces, packages, modules). Benefits: reuse, debug, teamwork, maintenance. High cohesion, low coupling.</li>
+<li><b>Code reuse:</b> inheritance (is-a), composition (has-a), interfaces, generics, libraries. Prefer composition.</li>
+<li><b>Identify classes:</b> nouns → classes, verbs → methods, attributes → fields, prune, relate.</li>
+<li><b>Constructor:</b> same name as class, no return type, runs on <code>new</code>, not inherited. Default (auto only if none written), parameterized, copy (manual). Overloading means different parameter lists; chain with <code>this()</code>. <b>No destructors</b> in Java (GC).</li>
+<li><b>Reassignment:</b> primitive replaces value. Reference re-points. Old object becomes garbage.</li>
+<li><b>Instance variable:</b> one per object, heap, has defaults. Static is shared. Local has no default.</li>
+<li><b>Relationships:</b> Dependency (uses, dashed) &lt; Association (knows, line) &lt; Aggregation (has-a, ◇, parts live on) &lt; Composition (part-of, ◆, parts die).</li>
+<li><b>Interface:</b> contract, constants (<code>public static final</code>), abstract + default + static + private methods, no constructor, no object, multiple implementation, <code>implements</code>.</li>
+<li><b>Interface vs abstract class:</b> state, constructor and single inheritance vs multiple capabilities. Often use both.</li>
+<li><b>Polymorphism:</b> compile-time (overloading, static binding) vs run-time (overriding / interface, dynamic dispatch by real object).</li>
+<li><b>Inheritance types:</b> single, multilevel, hierarchical, (multiple and hybrid only via interfaces). The diamond problem is why classes can't have multiple parents. <code>super</code> calls the parent.</li>
+</ul>
+</div>
+
+<h2>PYQ tracker for Basics and Unit 1</h2>
+<p>Every past question that belongs to Basics or Unit 1, and where it is answered.</p>
+<table>
+<tr><th>Paper</th><th>Question</th><th>Answered in</th></tr>
+<tr><td>Midsem 2024</td><td>1a Modularization · 1b Composition/Dependency/Association · 2a Methods · 2b Hierarchical vs multilevel · 3a Constructors, destructors · 3b Interfaces · 4a Polymorphism importance · 4b Overloading vs overriding</td><td><a href="#q-modular">modularity</a>, <a href="#q-relations">relationships</a>, <a href="#6-5-methods">methods</a>, <a href="#q-hier">inheritance</a>, <a href="#q-ctor">constructors</a>, <a href="#q-iface-sig">interfaces</a>, <a href="#9-polymorphism-using-interfaces">polymorphism</a></td></tr>
+<tr><td>Midsem Sep 2025</td><td>Platform independence · JDK/JRE/JVM · <code>main()</code> · pass by value · casting · inheritance types · security · object without new · <code>this</code> · polymorphism</td><td><a href="basics.html">Java Basics page</a>, <a href="#q-hier">inheritance</a></td></tr>
+<tr><td>Midsem Jun 2026</td><td>1a Encapsulation/modularity/reuse · 1b Relationships + UML · 2a Instance variables · 2b Identify classes · 3b Vehicle polymorphism</td><td><a href="#q-pillars">pillars</a>, <a href="#q-relations">relationships</a>, <a href="#q-instance">instance variables</a>, <a href="#q-vehicle">vehicle</a></td></tr>
+<tr><td>Midsem Sep 2026 (photo)</td><td>1a Constructor overloading · 2a Relationships · 2b Multiple inheritance via interfaces · 4a Compile-time polymorphism · 4b Encapsulation/inheritance/polymorphism</td><td><a href="#q-ctor">constructors</a>, <a href="#q-relations">relationships</a>, <a href="#q-multi">multiple inheritance</a>, <a href="#q-overload">overloading</a>, <a href="#q-pillars">pillars</a></td></tr>
+<tr><td>Endsem 2024</td><td>1c Inheritance and code reuse</td><td><a href="#q-reuse">code reuse</a></td></tr>
+<tr><td>Endsem 2025</td><td>1b Interface · 1c Four pillars · 2a Constructor program · 2b Inheritance · 2c Access levels</td><td><a href="#q-ifaceabs">interfaces</a>, <a href="#q-pillars">pillars</a>, <a href="#q-ctor">constructors</a>, <a href="#q-reuse">inheritance</a>, <a href="basics.html">Basics: access modifiers</a></td></tr>
+<tr><td>Endsem 2026</td><td>1a OOP principles program · 1b Library classes and relationships · 1c Interface vs abstract class</td><td><a href="#q-pillars">pillars</a>, <a href="#worked-example-library-management-system">library</a>, <a href="#q-ifaceabs">interface vs abstract</a></td></tr>
+</table>

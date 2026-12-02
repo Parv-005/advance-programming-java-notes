@@ -1,0 +1,774 @@
+<div class="box note"><span class="lbl">Scope of Unit 2</span>Polymorphism using inheritance · method resolution · interfaces vs inheritance · constructor invocation in an inheritance tree · abstract classes · immutable classes · the <code>Object</code> class · comparing objects (<code>equals</code>, <code>Comparable</code>, <code>Comparator</code>). Exam answers for all past questions on these topics are at the end of the page.</div>
+
+<h2>1. Polymorphism using inheritance</h2>
+<span class="tags"><span class="tag">Endsem 2024 · Q1a</span><span class="tag">Endsem 2026 · Q2a</span><span class="tag">Midsem 2024 · Q4a</span></span>
+
+<div class="box def"><span class="lbl">Definition (from the slides)</span><b>Polymorphism</b> allows one interface to be used for a general class of actions. A call such as <code>animal.sound()</code> behaves differently depending on the object that receives it.</div>
+
+<h3>How polymorphism works with inheritance</h3>
+<ol>
+<li>A <b>base class</b> defines a common interface (the methods every subtype will have).</li>
+<li><b>Derived classes</b> implement or <b>override</b> those methods in their own way.</li>
+<li>A <b>parent-class reference can point to a child-class object</b> (upcasting).</li>
+<li>When a method is called through that reference, the JVM runs the version belonging to the <b>actual object</b> (not the reference type). This is <b>dynamic method dispatch</b>.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 680 250" width="680" role="img" aria-label="Animal reference pointing to Dog and Cat">
+ <rect class="b" x="250" y="14" width="180" height="56" rx="4"/><text class="h" x="340" y="36" text-anchor="middle">Animal</text><path class="l" d="M250 44H430"/><text class="sm" x="340" y="62" text-anchor="middle">sound()</text>
+ <rect class="b" x="60" y="140" width="180" height="56" rx="4"/><text class="h" x="150" y="162" text-anchor="middle">Dog</text><path class="l" d="M60 170H240"/><text class="sm" x="150" y="188" text-anchor="middle">sound() { "Woof" }</text>
+ <rect class="b" x="440" y="140" width="180" height="56" rx="4"/><text class="h" x="530" y="162" text-anchor="middle">Cat</text><path class="l" d="M440 170H620"/><text class="sm" x="530" y="188" text-anchor="middle">sound() { "Meow" }</text>
+ <path class="l" d="M150 140V105H340V86"/><polygon class="b" points="340,70 332,86 348,86"/>
+ <path class="l" d="M530 140V105H340"/>
+ <text class="sm" x="20" y="232">Animal a = new Dog();  a.sound() → Woof      a = new Cat();  a.sound() → Meow</text>
+</svg></figure>
+<pre class="java">
+class Animal { void sound() { System.out.println("Some sound"); } }
+class Dog extends Animal { @Override void sound() { System.out.println("Woof"); } }
+class Cat extends Animal { @Override void sound() { System.out.println("Meow"); } }
+
+public class Test {
+    static void makeItSpeak(Animal a) { a.sound(); }     // works for every Animal, present or future
+    public static void main(String[] args) {
+        Animal a = new Dog();    a.sound();
+        a = new Cat();           a.sound();              // same reference, different object
+        makeItSpeak(new Dog());
+        for (Animal x : new Animal[]{ new Dog(), new Cat(), new Animal() }) x.sound();
+    }
+}
+</pre>
+<pre class="output">Woof
+Meow
+Woof
+Woof
+Meow
+Some sound</pre>
+<h3>Rules and consequences</h3>
+<ul>
+<li><b>Reference type decides what you may call</b> (compile time). <b>Object type decides which body runs</b> (run time).</li>
+<li>Only <b>instance methods</b> are polymorphic. <b>Fields</b>, <b>static</b>, <b>private</b> and <b>final</b> methods are bound at compile time from the reference type.</li>
+<li>Use <code>instanceof</code> (or pattern matching) before <b>downcasting</b> to reach subclass-only members.</li>
+<li><b>Benefits:</b> <b>flexibility</b> (one common interface handles many types), <b>scalability</b> (add a <code>Cow</code> class without editing existing code), less duplication and loose coupling.</li>
+</ul>
+
+<h3>Compile-time vs run-time polymorphism</h3>
+<table>
+<tr><th>Basis</th><th>Compile-time (static)</th><th>Run-time (dynamic)</th></tr>
+<tr><td>Mechanism</td><td>Method <b>overloading</b> (also operator overloading such as <code>+</code>)</td><td>Method <b>overriding</b> + upcasting</td></tr>
+<tr><td>Binding</td><td>Early / static: <b>compiler</b></td><td>Late / dynamic: <b>JVM</b></td></tr>
+<tr><td>Decided by</td><td>Argument types (number, type, order)</td><td>Actual type of the object</td></tr>
+<tr><td>Inheritance needed?</td><td>No</td><td>Yes (or an interface)</td></tr>
+<tr><td>Performance</td><td>Slightly faster</td><td>Small look-up cost</td></tr>
+<tr><td>Also called</td><td>Method overloading, early binding</td><td>Dynamic method dispatch, late binding</td></tr>
+</table>
+
+<h2>2. Method resolution in Java</h2>
+<span class="tags"><span class="tag">Endsem 2024 · Q2c</span><span class="tag">Midsem Sep 2026 · Q3a</span><span class="tag">Endsem 2026 · Q2a</span></span>
+<div class="box def"><span class="lbl">Definition</span><b>Method resolution</b> is the process by which Java decides <i>which method body to execute</i> when a call is made, especially when several methods share the same name (through overloading or overriding).</div>
+
+<h3>Two stages: static binding and dynamic binding</h3>
+<table>
+<tr><th>Stage</th><th>When</th><th>What is decided</th><th>Based on</th></tr>
+<tr><td><b>1. Compile time (static binding)</b></td><td><code>javac</code></td><td>The <b>method signature</b> (name + parameter types) that will be called</td><td>The <b>declared (reference) type</b> of the variable and the <b>argument types</b></td></tr>
+<tr><td><b>2. Run time (dynamic binding)</b></td><td>JVM</td><td>Which <b>implementation</b> of that signature runs</td><td>The <b>actual class</b> of the object</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 700 240" width="700" role="img" aria-label="Method resolution flow">
+ <defs><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <text class="h" x="20" y="22">Animal a = new Dog();   a.sound();</text>
+ <rect class="s" x="20" y="40" width="200" height="86" rx="8"/><text class="h" x="120" y="62" text-anchor="middle">1. Compile time</text><text class="sm" x="120" y="82" text-anchor="middle">Does class Animal have</text><text class="sm" x="120" y="98" text-anchor="middle">a method sound()?</text><text class="sm" x="120" y="114" text-anchor="middle">No → compile error</text>
+ <path class="l" d="M222 83H258" marker-end="url(#mr)"/>
+ <rect class="s" x="260" y="40" width="200" height="86" rx="8"/><text class="h" x="360" y="62" text-anchor="middle">2. Run time</text><text class="sm" x="360" y="82" text-anchor="middle">What is the real class</text><text class="sm" x="360" y="98" text-anchor="middle">of the object? → Dog</text><text class="sm" x="360" y="114" text-anchor="middle">Start search at Dog</text>
+ <path class="l" d="M462 83H498" marker-end="url(#mr)"/>
+ <rect class="b" x="500" y="40" width="180" height="86" rx="8"/><text class="h" x="590" y="62" text-anchor="middle">3. Invoke</text><text class="sm" x="590" y="82" text-anchor="middle">Dog.sound() found? run it</text><text class="sm" x="590" y="98" text-anchor="middle">Else look in Animal,</text><text class="sm" x="590" y="114" text-anchor="middle">then Object</text>
+ <text class="sm" x="20" y="160">The JVM keeps a method table per class (virtual method table). An overridden method's entry points to the subclass body.</text>
+ <text class="sm" x="20" y="180">Static, private, final methods and constructors are resolved at compile time (no table lookup).</text>
+</svg></figure>
+
+<h3>Resolving overloaded methods (compile time)</h3>
+<p>For <code>f(arg)</code> the compiler tries three phases in order and stops at the first that finds a match:</p>
+<ol>
+<li><b>Exact match or widening</b> primitive/reference conversion (no boxing, no varargs).</li>
+<li><b>Boxing / unboxing</b>.</li>
+<li><b>Varargs</b> methods.</li>
+</ol>
+<p>If several methods match in a phase, the <b>most specific</b> one is chosen (<code>String</code> beats <code>Object</code>). If none is more specific the call is <b>ambiguous</b> (compile error). Overload resolution uses the <b>declared type</b> of the argument, <i>not</i> its runtime type.</p>
+<pre class="java">
+class Over {
+    static void f(long x)      { System.out.println("long"); }
+    static void f(Integer x)   { System.out.println("Integer"); }
+    static void f(Object x)    { System.out.println("Object"); }
+    static void g(Object o)    { System.out.println("g(Object)"); }
+    static void g(String s)    { System.out.println("g(String)"); }
+    public static void main(String[] args) {
+        f(5);                    // widening int→long beats boxing
+        f(Integer.valueOf(5));   // exact match
+        Object o = "text";
+        g(o);                    // declared type is Object, so g(Object) even though it holds a String
+        g("text");               // g(String)
+    }
+}
+</pre>
+<pre class="output">long
+Integer
+g(Object)
+g(String)</pre>
+
+<h3>Resolving overridden methods (run time)</h3>
+<p>Once the signature is fixed, the JVM looks at the <b>actual class</b> of the object (<b>dynamic method dispatch</b>) and invokes that class's version. If the class does not override it, the search continues up the superclass chain.</p>
+
+<h3>What is NOT resolved dynamically: the classic tricky program</h3>
+<pre class="java">
+class A {
+    String name = "A";
+    void show()          { System.out.println("A.show"); }
+    static void st()     { System.out.println("A.st"); }
+    void call()          { show(); }                       // dynamic: this is really a B
+}
+class B extends A {
+    String name = "B";
+    @Override void show()     { System.out.println("B.show"); }
+    static void st()          { System.out.println("B.st"); }   // hides, not overrides
+}
+public class Trick {
+    public static void main(String[] args) {
+        A obj = new B();
+        obj.show();             // overridden instance method: runtime type
+        obj.st();               // static: reference type
+        System.out.println(obj.name);          // field: reference type
+        System.out.println(((B) obj).name);    // cast changes the reference type
+        obj.call();             // inherited method calling an overridden one
+    }
+}
+</pre>
+<pre class="output">B.show
+A.st
+A
+B
+B.show</pre>
+<table>
+<tr><th>Member</th><th>Resolved by</th><th>When</th></tr>
+<tr><td>Overridden <b>instance</b> method</td><td>Actual object type</td><td>Run time</td></tr>
+<tr><td><b>Overloaded</b> method</td><td>Declared types of the arguments</td><td>Compile time</td></tr>
+<tr><td><b>Static</b> method (hiding)</td><td>Reference type</td><td>Compile time</td></tr>
+<tr><td><b>Field</b> (field hiding)</td><td>Reference type</td><td>Compile time</td></tr>
+<tr><td><b>private / final</b> method, <b>constructor</b></td><td>Declared class</td><td>Compile time</td></tr>
+</table>
+
+<h3>The role of <code>super</code> in method resolution</h3>
+<p><code>super.method()</code> <b>bypasses dynamic dispatch</b>: it calls the <b>parent's</b> version directly, even though the object is a subclass. It is the usual way to <i>extend</i> an inherited behaviour rather than replace it. <code>super</code> is resolved at compile time (it never goes back down to an override).</p>
+<pre class="java">
+class Vehicle { void start() { System.out.println("Vehicle: check fuel"); } }
+class Car extends Vehicle {
+    @Override void start() {
+        super.start();                          // run the parent's version first
+        System.out.println("Car: turn the key");
+    }
+}
+public class Demo {
+    public static void main(String[] a) { Vehicle v = new Car(); v.start(); }
+}
+</pre>
+<pre class="output">Vehicle: check fuel
+Car: turn the key</pre>
+
+<h2>3. Interfaces vs inheritance</h2>
+<span class="tags"><span class="tag">Midsem Jun 2026 · Q3a</span></span>
+<p><b>Inheritance</b> (class <code>extends</code> class) lets a child inherit fields and method bodies from one parent. An <b>interface</b> defines a <b>contract</b> of methods that any implementing class must provide.</p>
+<table>
+<tr><th>Aspect</th><th>Inheritance (<code>extends</code>)</th><th>Interface (<code>implements</code>)</th></tr>
+<tr><td>Purpose</td><td>Inherit features (fields and methods) and reuse code</td><td>Specify behaviour that must be implemented</td></tr>
+<tr><td>Keyword</td><td><code>extends</code></td><td><code>implements</code> (interface to interface: <code>extends</code>)</td></tr>
+<tr><td>Multiple</td><td>A class can extend <b>only one</b> class</td><td>A class can implement <b>many</b> interfaces</td></tr>
+<tr><td>State (fields)</td><td>Inherits instance fields</td><td>Only constants (<code>public static final</code>)</td></tr>
+<tr><td>Method bodies</td><td>Inherited and can be overridden</td><td>Abstract; implementer provides them (plus default/static)</td></tr>
+<tr><td>Constructors</td><td>Yes, chained with <code>super()</code></td><td>No</td></tr>
+<tr><td>Relationship</td><td><b>is-a</b> (Dog is an Animal)</td><td><b>can-do</b> (Duck can Fly)</td></tr>
+<tr><td>Coupling</td><td>Tighter (child depends on parent's internals)</td><td>Looser (depends on a contract only)</td></tr>
+</table>
+
+<h4>Use-case examples (from the slides)</h4>
+<pre class="java">
+// 1. Inheritance: Dog IS-A Animal and reuses eat()
+class Animal { public void eat() { System.out.println("Eating..."); } }
+class Dog extends Animal { public void bark() { System.out.println("Barking..."); } }
+
+// 2. Interface: Car must provide drive()
+interface Drivable { void drive(); }
+class Car implements Drivable { public void drive() { System.out.println("Car is driving..."); } }
+
+public class UseCases {
+    public static void main(String[] args) {
+        Dog d = new Dog(); d.eat(); d.bark();     // eat() inherited, bark() own
+        Drivable c = new Car(); c.drive();
+    }
+}
+</pre>
+<pre class="output">Eating...
+Barking...
+Car is driving...</pre>
+
+<h3>When to use which</h3>
+<ul>
+<li><b>Inheritance:</b> a clear <b>is-a</b> relationship and you want to <b>share code and state</b> across a hierarchy (<code>Dog</code>, <code>Cat</code> from <code>Animal</code>).</li>
+<li><b>Interface:</b> <b>unrelated classes</b> need to share a behaviour (<code>Bird</code> and <code>Drone</code> both <code>Flyable</code>), when you need <b>multiple inheritance of type</b>, or when you want to <b>swap implementations</b> freely (<code>Payment</code>: UPI/Card).</li>
+<li><b>Both together:</b> <code>class Duck extends Animal implements Flyable, Swimmable</code>.</li>
+</ul>
+
+<h2>4. Constructor invocation in an inheritance tree</h2>
+<span class="tags"><span class="tag">Midsem Jun 2026 · Q4a</span></span>
+<div class="box def"><span class="lbl">Rule</span><b>The parent constructor always runs first.</b> When a child object is created, constructors run from the <b>top of the hierarchy down</b>: <code>Object</code> → grandparent → parent → child. Reason: the child may depend on state that the parent initialises.</div>
+<h3>How it works</h3>
+<ul>
+<li>Every constructor's <b>first statement</b> is a call to a superclass constructor: <code>super(...)</code>. If you do not write it, the compiler <b>inserts <code>super();</code></b> (the no-argument parent constructor).</li>
+<li>If the parent has <b>no no-arg constructor</b> (only parameterised ones), the child <b>must</b> call one explicitly with <code>super(args)</code>, otherwise a compile error occurs.</li>
+<li>A constructor can start with <code>this(...)</code> (another constructor of the same class) <b>or</b> <code>super(...)</code>, never both.</li>
+<li>Constructors are <b>not inherited</b> and not overridden. Each class has its own.</li>
+<li>If a class declares no constructor, the compiler adds an implicit default constructor that calls <code>super()</code>.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 700 250" width="700" role="img" aria-label="Constructor call chain">
+ <defs><marker id="cc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <text class="h" x="20" y="22">new Manager()</text>
+ <rect class="b" x="20" y="36" width="190" height="48" rx="6"/><text x="115" y="58" text-anchor="middle">Manager()</text><text class="sm" x="115" y="74" text-anchor="middle">starts first…</text>
+ <rect class="b" x="260" y="36" width="190" height="48" rx="6"/><text x="355" y="58" text-anchor="middle">Employee()</text><text class="sm" x="355" y="74" text-anchor="middle">…calls super() →</text>
+ <rect class="b" x="500" y="36" width="180" height="48" rx="6"/><text x="590" y="58" text-anchor="middle">Person()</text><text class="sm" x="590" y="74" text-anchor="middle">…calls super() → Object()</text>
+ <path class="l" d="M212 60H258" marker-end="url(#cc)"/><path class="l" d="M452 60H498" marker-end="url(#cc)"/>
+ <text class="h" x="20" y="130">Bodies finish in the reverse direction:</text>
+ <rect class="s" x="20" y="146" width="190" height="42" rx="6"/><text x="115" y="172" text-anchor="middle">3rd: Manager body</text>
+ <rect class="s" x="260" y="146" width="190" height="42" rx="6"/><text x="355" y="172" text-anchor="middle">2nd: Employee body</text>
+ <rect class="s" x="500" y="146" width="180" height="42" rx="6"/><text x="590" y="172" text-anchor="middle">1st: Person body</text>
+ <path class="l" d="M498 167H452" marker-end="url(#cc)"/><path class="l" d="M258 167H212" marker-end="url(#cc)"/>
+ <text class="sm" x="20" y="222">Printed order: Person → Employee → Manager. The call goes up first, but the bodies execute from the top down.</text>
+</svg></figure>
+<pre class="java">
+class Person {
+    Person()              { System.out.println("Person constructor"); }
+}
+class Employee extends Person {
+    Employee()            { System.out.println("Employee constructor"); }       // implicit super()
+}
+class Manager extends Employee {
+    Manager()             { System.out.println("Manager constructor"); }
+    public static void main(String[] args) { new Manager(); }
+}
+</pre>
+<pre class="output">Person constructor
+Employee constructor
+Manager constructor</pre>
+<h3>Parameterised constructors need an explicit <code>super(...)</code></h3>
+<pre class="java">
+class Shape {
+    String color;
+    Shape(String color) { this.color = color; System.out.println("Shape(" + color + ")"); }
+}
+class Circle extends Shape {
+    double r;
+    Circle(String color, double r) {
+        super(color);                     // mandatory: Shape has no no-arg constructor
+        this.r = r;
+        System.out.println("Circle(" + r + ")");
+    }
+    public static void main(String[] a) { new Circle("Red", 2.5); }
+}
+</pre>
+<pre class="output">Shape(Red)
+Circle(2.5)</pre>
+
+<h3>Slide examples: single and multilevel constructor flow</h3>
+<p>The slides show the same idea in C++, where the parent constructor is invoked from the child with an <b>initializer list</b> (<code>Child(int x, int y) : Parent(x)</code>). In Java the same thing is written with <b><code>super(x)</code></b> as the first statement. <b>Default constructor invocation:</b> if the parent defines no constructor, the compiler automatically calls its default constructor. If the parent defines a parameterised one, the child <b>must</b> invoke it explicitly.</p>
+<pre class="java">
+class Parent {                                   // single inheritance
+    Parent()            { System.out.println("Parent Constructor"); }
+}
+class Child extends Parent {
+    Child()             { System.out.println("Child Constructor"); }
+    public static void main(String[] args) { new Child(); }
+}
+</pre>
+<pre class="output">Parent Constructor
+Child Constructor</pre>
+<pre class="java">
+class Parent2 {                                  // parameterised: C++ "Child(int x,int y) : Parent(x)"
+    Parent2(int x)      { System.out.println("Parent Constructor: " + x); }
+}
+class Child2 extends Parent2 {
+    Child2(int x, int y) {
+        super(x);                                // Java's version of the initializer list
+        System.out.println("Child Constructor: " + y);
+    }
+    public static void main(String[] args) { new Child2(5, 10); }
+}
+</pre>
+<pre class="output">Parent Constructor: 5
+Child Constructor: 10</pre>
+<pre class="java">
+class Grandparent { Grandparent() { System.out.println("Grandparent Constructor"); } }
+class Parent3 extends Grandparent { Parent3() { System.out.println("Parent Constructor"); } }
+class Child3 extends Parent3 {                   // multilevel: grandparent → parent → child
+    Child3() { System.out.println("Child Constructor"); }
+    public static void main(String[] args) { new Child3(); }
+}
+</pre>
+<pre class="output">Grandparent Constructor
+Parent Constructor
+Child Constructor</pre>
+<p><b>Key points (slide):</b> parent constructors are called first · default constructors are called automatically if none is defined · use <code>super()</code> in Java (initializer lists in C++) to call parameterised parent constructors · the order follows the inheritance chain from top to bottom.</p>
+
+<h3>Full initialisation order (static blocks, instance blocks, constructors)</h3>
+<pre class="java">
+class Base {
+    static { System.out.println("Base static"); }
+    { System.out.println("Base instance block"); }
+    Base() { System.out.println("Base constructor"); }
+}
+class Derived extends Base {
+    static { System.out.println("Derived static"); }
+    { System.out.println("Derived instance block"); }
+    Derived() { System.out.println("Derived constructor"); }
+    public static void main(String[] a) { new Derived(); }
+}
+</pre>
+<pre class="output">Base static
+Derived static
+Base instance block
+Base constructor
+Derived instance block
+Derived constructor</pre>
+<p><b>Order:</b> static initialisation runs <b>once</b> when the class is first loaded, parent first. Then, for each object: parent instance blocks and constructor, then child instance blocks and constructor.</p>
+<div class="box warn"><span class="lbl">Pitfall: calling an overridable method from a constructor</span>The parent constructor runs <b>before</b> the child's fields are initialised. If it calls a method the child overrides, the child's version runs while the child's fields still hold default values.</div>
+<pre class="java">
+class P { P() { show(); }  void show() { System.out.println("P.show"); } }
+class C extends P {
+    int x = 5;
+    C() { super(); }
+    @Override void show() { System.out.println("C.show x=" + x); }
+    public static void main(String[] a) { new C(); }
+}
+</pre>
+<pre class="output">C.show x=0</pre>
+
+<h2>5. Abstract classes</h2>
+<span class="tags"><span class="tag">Midsem 2024 · Q5b</span><span class="tag">Endsem 2025 · Q1a (i)</span><span class="tag">Endsem 2026 · Q1c</span></span>
+<div class="box def"><span class="lbl">Definition (from the slides)</span>An <b>abstract class</b> is a class that <b>cannot be instantiated</b> directly. It serves as a <b>blueprint</b> for other classes and often contains <b>abstract methods</b> (methods with no body). Derived classes must provide implementations of the abstract methods.</div>
+<pre class="java">
+abstract class Shape {                     // syntax: the keyword abstract
+    protected String color;
+    Shape(String color) { this.color = color; }        // constructors allowed
+    abstract double area();                            // abstract method: ends with ;  no body
+    void display() {                                   // concrete method
+        System.out.println(color + " " + getClass().getSimpleName() + ", area = " + area());
+    }
+}
+class Circle extends Shape {
+    double r;
+    Circle(String c, double r) { super(c); this.r = r; }
+    double area() { return Math.PI * r * r; }          // must implement
+}
+class Rect extends Shape {
+    double l, w;
+    Rect(String c, double l, double w) { super(c); this.l = l; this.w = w; }
+    double area() { return l * w; }
+}
+public class Test {
+    public static void main(String[] args) {
+        // Shape s = new Shape("x");        // compile error: Shape is abstract
+        Shape[] list = { new Circle("Red", 1), new Rect("Blue", 2, 3) };
+        for (Shape s : list) s.display();
+    }
+}
+</pre>
+<pre class="output">Red Circle, area = 3.141592653589793
+Blue Rect, area = 6.0</pre>
+
+<h4>Syntax: C++ vs Java (slide)</h4>
+<pre class="java">
+// C++  : class Shape { public: virtual void draw() = 0; };      // pure virtual function = abstract method
+// Java :
+abstract class Shape {
+    abstract void draw();            // abstract method
+}
+</pre>
+<h4>Slide examples</h4>
+<pre class="java">
+abstract class Shape { abstract void draw(); }
+class Circle extends Shape {
+    void draw() { System.out.println("Drawing Circle"); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Shape shape = new Circle();          // abstract reference, concrete object
+        shape.draw();
+    }
+}
+</pre>
+<pre class="output">Drawing Circle</pre>
+<pre class="java">
+abstract class Animal { abstract void sound(); }      // abstract method implementation
+class Dog extends Animal {
+    void sound() { System.out.println("Woof"); }
+}
+public class Main2 {
+    public static void main(String[] args) {
+        Dog dog = new Dog();
+        dog.sound();
+    }
+}
+</pre>
+<pre class="output">Woof</pre>
+
+<h3>Characteristics</h3>
+<ol>
+<li>You <b>cannot create objects</b> of an abstract class (but you can declare references to it).</li>
+<li>It can have <b>both abstract and concrete</b> methods, including concrete <code>final</code> methods that subclasses may not override (slide: "can have final methods").</li>
+<li>It <b>forces subclasses</b> to implement the abstract methods (or be abstract themselves).</li>
+<li>It <b>can have constructors, fields</b>, static members and initialiser blocks. The constructor runs via <code>super()</code> when a subclass is created.</li>
+<li>A class with <b>at least one abstract method must be declared abstract</b>. An abstract class need not have any abstract method.</li>
+<li>Single inheritance only: a class extends one abstract class (but can implement many interfaces).</li>
+</ol>
+<h3>Why Use abstract classes? When?</h3>
+<ul>
+<li>To give all subclasses a <b>common interface</b> and enforce a contract.</li>
+<li>To <b>share code and state</b> among closely related classes while forcing specific behaviour in each (template-style design).</li>
+<li>When the base class is too general to be instantiated (what would a plain <code>Shape</code> or <code>Vehicle</code> look like?).</li>
+</ul>
+<h3>Illegal modifier combinations for <code>abstract</code> methods</h3>
+<table>
+<tr><th>Combination</th><th>Why illegal</th></tr>
+<tr><td><code>abstract private</code></td><td>An abstract method <b>must be overridden</b> in a subclass, but a <code>private</code> method is <b>invisible to subclasses</b>, so it can never be overridden. Contradiction.</td></tr>
+<tr><td><code>abstract final</code></td><td><code>final</code> forbids overriding, <code>abstract</code> demands it.</td></tr>
+<tr><td><code>abstract static</code></td><td>Static methods belong to the class and are not overridden, but an abstract method has no body to call.</td></tr>
+<tr><td><code>final abstract class</code></td><td>A final class cannot be extended, so its abstract methods could never be implemented.</td></tr>
+</table>
+<p>Allowed access levels for an abstract method: <code>public</code>, <code>protected</code> or package-private.</p>
+
+<h3>Abstract class vs interface</h3>
+<table>
+<tr><th>Abstract class</th><th>Interface</th></tr>
+<tr><td>Abstract and non-abstract methods</td><td>Abstract methods (plus default/static/private)</td></tr>
+<tr><td>Instance variables allowed</td><td>Only constants</td></tr>
+<tr><td>Constructors allowed</td><td>No constructors</td></tr>
+<tr><td>Single inheritance</td><td>Multiple implementation</td></tr>
+<tr><td>Any access modifier on members</td><td>Members are public</td></tr>
+<tr><td>is-a with shared code</td><td>can-do capability</td></tr>
+</table>
+
+<h2>6. Immutable classes</h2>
+<span class="tags"><span class="tag">Midsem 2024 · Q5a</span><span class="tag">Midsem Jun 2026 · Q4b</span><span class="tag">Midsem Sep 2026 · Q5a</span></span>
+<div class="box def"><span class="lbl">Definition</span>An <b>immutable class</b> is one whose objects <b>cannot be modified after they are created</b>. All fields are set once (in the constructor). Any "modification" produces a <b>new object</b> and leaves the original unchanged.</div>
+<h3>Examples in the JDK</h3>
+<ul>
+<li><code>String</code>, all wrapper classes (<code>Integer</code>, <code>Double</code>, <code>Boolean</code>, <code>Character</code>…), <code>BigInteger</code>, <code>BigDecimal</code>.</li>
+<li>The <code>java.time</code> classes (<code>LocalDate</code>, <code>LocalDateTime</code>), <code>List.of(...)</code> collections, and <code>record</code> classes (shallowly).</li>
+</ul>
+<pre class="java">
+String s = "Java";
+String t = s.concat(" 21");      // returns a NEW string
+System.out.println(s);           // Java   (unchanged)
+System.out.println(t);           // Java 21
+</pre>
+
+<p><b>Other languages (slide):</b> Python <b>tuples</b> and C# <b>strings</b> are immutable too. <b>Characteristics:</b> final fields · no setters · state set once through the constructor. A <b>slide-style example</b>:</p>
+<pre class="java">
+public final class Person {
+    private final String name;
+    private final int age;
+    public Person(String name, int age) { this.name = name; this.age = age; }
+    public String getName() { return name; }
+    public int getAge()     { return age; }
+    public static void main(String[] args) {
+        Person p = new Person("Asha", 20);
+        System.out.println(p.getName() + " " + p.getAge());
+        // p.age = 21;   // compile error: no setter, field is private final
+    }
+}
+</pre>
+<pre class="output">Asha 20</pre>
+
+<h3>Rules for creating an immutable class</h3>
+<ol>
+<li><b>Declare the class <code>final</code></b> so no subclass can add mutability.</li>
+<li>Make <b>all fields <code>private</code> and <code>final</code></b>.</li>
+<li><b>No setters</b> or any method that changes state.</li>
+<li>Initialise all fields <b>in the constructor</b> (validate there).</li>
+<li>For <b>mutable fields</b> (arrays, <code>List</code>, <code>Date</code>) make a <b>defensive copy on the way in</b> (constructor) <b>and on the way out</b> (getter), or return an unmodifiable view.</li>
+<li>Do not expose references to internal mutable objects, and do not let <code>this</code> escape from the constructor.</li>
+</ol>
+<div class="box warn"><span class="lbl">Shallow vs deep immutability</span><code>private final List&lt;String&gt; list</code> only makes the <i>reference</i> final. The list's contents can still be changed by anyone holding a reference. <b>Defensive (deep) copying</b> closes this hole.</div>
+<pre class="java">
+import java.util.*;
+
+final class Student {                              // 1. final class
+    private final int id;                                 // 2. private final fields
+    private final String name;
+    private final List&lt;String&gt; courses;
+
+    public Student(int id, String name, List&lt;String&gt; courses) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("name required");
+        this.id = id;                                     // 4. set once in the constructor
+        this.name = name;
+        this.courses = new ArrayList&lt;&gt;(courses);          // 5. defensive copy IN
+    }
+    public int getId()      { return id; }                // 3. getters only
+    public String getName() { return name; }
+    public List&lt;String&gt; getCourses() {
+        return Collections.unmodifiableList(courses);     //    protect OUT
+    }
+    public Student withName(String newName) {             // "modify" = create a new object
+        return new Student(id, newName, courses);
+    }
+}
+public class Demo {
+    public static void main(String[] args) {
+        List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("Java", "DS"));
+        Student s = new Student(1, "Asha", list);
+        list.add("AI");                                   // caller changes its own list
+        System.out.println(s.getCourses());               // still [Java, DS]
+        try { s.getCourses().add("X"); }
+        catch (UnsupportedOperationException e) { System.out.println("Cannot modify"); }
+        Student s2 = s.withName("Ravi");
+        System.out.println(s.getName() + " " + s2.getName());
+    }
+}
+</pre>
+<pre class="output">[Java, DS]
+Cannot modify
+Asha Ravi</pre>
+<h3>Why use immutable classes?</h3>
+<ul>
+<li><b>Thread-safety:</b> they can be shared freely between threads, with no synchronisation needed.</li>
+<li><b>Simplicity and predictability:</b> an object has exactly one state, so there are no hidden side effects.</li>
+<li><b>Caching and sharing:</b> safe to reuse (the String pool, <code>Integer</code> cache).</li>
+<li><b>Safe as keys</b> in <code>HashMap</code> / <code>HashSet</code> (the hash code can never change).</li>
+<li><b>Failure atomicity:</b> a constructor either succeeds or fails and never leaves a half-modified object.</li>
+</ul>
+<p><b>Drawbacks:</b> every "change" allocates a new object, so repeated modification can be costly (the reason <code>StringBuilder</code> exists). <b>Common pitfalls:</b> forgetting <code>final</code> on the class, leaking a mutable field through a getter, or storing a caller's mutable object without copying it.</p>
+<div class="box note"><span class="lbl">Records (Java 16+)</span><code>record Point(int x, int y) {}</code> generates a final class with private final fields, a constructor, getters, <code>equals</code>, <code>hashCode</code> and <code>toString</code>. It is the quickest way to write a (shallowly) immutable class.</div>
+
+<h2>7. The <code>Object</code> class</h2>
+<span class="tags"><span class="tag">Midsem Sep 2026 · Q1b</span></span>
+<div class="box def"><span class="lbl">Definition</span><code>java.lang.Object</code> is the <b>root of the Java class hierarchy</b>. Every class implicitly extends <code>Object</code> if no other superclass is specified, so every object, including arrays, inherits its methods.</div>
+<figure>
+<svg viewBox="0 0 680 190" width="680" role="img" aria-label="Object is the root class">
+ <rect class="s" x="270" y="12" width="140" height="40" rx="6"/><text class="h" x="340" y="38" text-anchor="middle">java.lang.Object</text>
+ <rect class="b" x="30"  y="130" width="110" height="38" rx="6"/><text x="85" y="154" text-anchor="middle">String</text>
+ <rect class="b" x="170" y="130" width="110" height="38" rx="6"/><text x="225" y="154" text-anchor="middle">Number</text>
+ <rect class="b" x="310" y="130" width="110" height="38" rx="6"/><text x="365" y="154" text-anchor="middle">Person (yours)</text>
+ <rect class="b" x="450" y="130" width="100" height="38" rx="6"/><text x="500" y="154" text-anchor="middle">int[]</text>
+ <rect class="b" x="580" y="130" width="80" height="38" rx="6"/><text x="620" y="154" text-anchor="middle">Thread</text>
+ <path class="l" d="M85 130V92H340V54"/><path class="l" d="M225 130V92"/><path class="l" d="M365 130V92"/><path class="l" d="M500 130V92H340"/><path class="l" d="M620 130V92H340"/>
+ <polygon class="b" points="340,52 332,68 348,68"/>
+</svg></figure>
+<h3>Why it matters</h3>
+<ul>
+<li><b>Common ancestor:</b> every object shares a basic set of methods.</li>
+<li><b>Polymorphism:</b> a parameter of type <code>Object</code> accepts an instance of any class. Pre-generics collections stored <code>Object</code>.</li>
+</ul>
+<h3>Methods of Object</h3>
+<table>
+<tr><th>Method</th><th>Purpose</th><th>Default behaviour</th><th>Override?</th></tr>
+<tr><td><code>String toString()</code></td><td>Text representation</td><td><code>ClassName@hexHashCode</code> (e.g. <code>Person@4e25154f</code>)</td><td>Usually yes</td></tr>
+<tr><td><code>boolean equals(Object o)</code></td><td>Logical equality</td><td>Same as <code>==</code> (reference equality)</td><td>Yes, with <code>hashCode</code></td></tr>
+<tr><td><code>int hashCode()</code></td><td>Hash for HashMap / HashSet</td><td>Derived from the object identity</td><td>Yes, whenever <code>equals</code> is overridden</td></tr>
+<tr><td><code>Class&lt;?&gt; getClass()</code></td><td>The runtime class of the object</td><td><code>final</code>: cannot be overridden</td><td>No</td></tr>
+<tr><td><code>protected Object clone()</code></td><td>Create a copy</td><td>Shallow field-by-field copy; needs <code>Cloneable</code></td><td>When copying is needed (Unit 3)</td></tr>
+<tr><td><code>protected void finalize()</code></td><td>Called by GC before reclaiming</td><td>Does nothing. <b>Deprecated</b> (Java 9), avoid</td><td>No</td></tr>
+<tr><td><code>wait()</code>, <code>notify()</code>, <code>notifyAll()</code></td><td>Thread coordination</td><td><code>final</code></td><td>No</td></tr>
+</table>
+<h3><code>toString()</code></h3>
+<p>Called automatically by <code>println(obj)</code>, string concatenation and debuggers. The default is nearly useless, so override it to return the object's state.</p>
+<h3><code>equals()</code> and <code>hashCode()</code></h3>
+<p>Override <code>equals</code> to define when two <i>different</i> objects are <b>logically equal</b>. The <b>contract</b> says <b>equal objects must have equal hash codes</b>. So override both together.</p>
+<h3><code>getClass()</code></h3>
+<p>Returns the exact runtime <code>Class</code> object. <code>getClass().getName()</code> gives the full name, <code>getSimpleName()</code> the short one. Note: <code>getClass()</code> reports the <b>actual</b> class even through a parent reference. Compare <code>a.getClass() == b.getClass()</code> inside <code>equals</code> to ensure the same exact type.</p>
+<h3><code>clone()</code></h3>
+<p><code>protected</code> in <code>Object</code>, so a class must override it (usually making it <code>public</code>) and implement the marker interface <code>Cloneable</code>, otherwise <code>CloneNotSupportedException</code> is thrown. The default copy is <b>shallow</b>: reference fields still point to the same objects. Full treatment in Unit 3 (Object cloning).</p>
+<pre class="java">
+import java.util.Objects;
+
+class Person implements Cloneable {
+    private String name; private int age;
+    Person(String name, int age) { this.name = name; this.age = age; }
+
+    @Override public String toString() { return "Person{name=" + name + ", age=" + age + "}"; }
+
+    @Override public boolean equals(Object o) {
+        if (this == o) return true;                              // same reference
+        if (o == null || getClass() != o.getClass()) return false;
+        Person p = (Person) o;
+        return age == p.age &amp;&amp; Objects.equals(name, p.name);
+    }
+    @Override public int hashCode() { return Objects.hash(name, age); }   // consistent with equals
+
+    @Override public Person clone() {
+        try { return (Person) super.clone(); }
+        catch (CloneNotSupportedException e) { throw new AssertionError(e); }
+    }
+}
+public class ObjectDemo {
+    public static void main(String[] args) {
+        Person p1 = new Person("Asha", 20), p2 = new Person("Asha", 20);
+        System.out.println(p1);                                  // toString()
+        System.out.println(p1 == p2);                            // different objects
+        System.out.println(p1.equals(p2));                       // same content
+        System.out.println(p1.hashCode() == p2.hashCode());      // contract holds
+        System.out.println(p1.getClass().getName());             // runtime class
+        Person p3 = p1.clone();
+        System.out.println(p3 + " " + (p3 != p1));               // copy, but a different object
+    }
+}
+</pre>
+<pre class="output">Person{name=Asha, age=20}
+false
+true
+true
+Person
+Person{name=Asha, age=20} true</pre>
+
+<h2>8. Comparing objects</h2>
+<span class="tags"><span class="tag">Midsem Sep 2026 · Q3b</span><span class="tag">Midsem Sep 2026 · Q5b</span><span class="tag">Endsem 2024 · Q1b</span><span class="tag">Endsem 2026 · Q2c</span></span>
+<p><b>Why compare objects?</b> To decide whether two objects are <b>equal</b> (duplicates in a <code>Set</code>, lookups in a <code>Map</code>, <code>list.contains()</code>) and which is <b>greater</b> (sorting by age, salary, name).</p>
+<h3>8.1 <code>==</code> vs <code>equals()</code></h3>
+<table>
+<tr><th><code>==</code></th><th><code>equals()</code></th></tr>
+<tr><td>An <b>operator</b></td><td>A <b>method</b> of <code>Object</code></td></tr>
+<tr><td>Primitives: compares <b>values</b>. References: compares <b>addresses</b> (same object?)</td><td>Compares <b>content</b> when overridden (<code>String</code>, wrappers, collections)</td></tr>
+<tr><td>Cannot be overridden</td><td>Can be overridden</td></tr>
+<tr><td>Default <code>equals</code> behaves exactly like <code>==</code></td><td>Custom classes must override it to get logical equality</td></tr>
+<tr><td>Throws no exception for <code>null</code></td><td><code>null.equals(x)</code> throws <code>NullPointerException</code>. Prefer <code>"lit".equals(x)</code> or <code>Objects.equals(a,b)</code></td></tr>
+</table>
+<pre class="java">
+String s1 = "hello";
+String s2 = "hello";
+String s3 = new String("hello");
+System.out.println(s1 == s2);            // true : both refer to the one pooled literal
+System.out.println(s1 == s3);            // false: s3 is a separate object on the heap
+System.out.println(s1.equals(s3));       // true : same characters
+System.out.println(s1 == s3.intern());   // true : intern() returns the pooled instance
+</pre>
+<pre class="output">true
+false
+true
+true</pre>
+<h3>8.2 The <code>equals()</code> contract</h3>
+<ul>
+<li><b>Reflexive:</b> <code>x.equals(x)</code> is true.</li>
+<li><b>Symmetric:</b> <code>x.equals(y)</code> ⇔ <code>y.equals(x)</code>.</li>
+<li><b>Transitive:</b> if <code>x.equals(y)</code> and <code>y.equals(z)</code>, then <code>x.equals(z)</code>.</li>
+<li><b>Consistent:</b> repeated calls give the same answer if nothing changed.</li>
+<li><b>Non-null:</b> <code>x.equals(null)</code> is false.</li>
+</ul>
+<p><b>Standard template</b> (from the slides): check <code>this == obj</code>, check for <code>null</code> and same class (<code>getClass()</code>), cast, compare the significant fields.</p>
+<h3>8.3 The <code>hashCode()</code> contract</h3>
+<ul>
+<li>If <code>a.equals(b)</code> is true, then <code>a.hashCode() == b.hashCode()</code> <b>must</b> hold.</li>
+<li>If the hash codes are equal, the objects <i>may or may not</i> be equal (collisions are allowed).</li>
+<li>Use <code>Objects.hash(field1, field2, ...)</code> over exactly the fields used in <code>equals</code>.</li>
+</ul>
+<pre class="java">
+import java.util.*;
+class Key {
+    String id;  Key(String id) { this.id = id; }
+    @Override public boolean equals(Object o) { return o instanceof Key k &amp;&amp; id.equals(k.id); }
+    // hashCode NOT overridden: this breaks the contract
+}
+class GoodKey extends Key {
+    GoodKey(String id) { super(id); }
+    @Override public int hashCode() { return id.hashCode(); }
+}
+public class HashDemo {
+    public static void main(String[] args) {
+        Set&lt;Key&gt; bad = new HashSet&lt;&gt;();
+        bad.add(new Key("A")); bad.add(new Key("A"));
+        System.out.println(bad.size());       // normally 2: equal objects, different hash buckets
+        Set&lt;Key&gt; good = new HashSet&lt;&gt;();
+        good.add(new GoodKey("A")); good.add(new GoodKey("A"));
+        System.out.println(good.size());      // 1
+    }
+}
+</pre>
+<pre class="output">2
+1</pre>
+<h3>8.4 <code>Comparable</code>: natural ordering</h3>
+<p><code>java.lang.Comparable&lt;T&gt;</code> has one method, <code>int compareTo(T other)</code>. The class itself says how its objects are ordered, its <b>natural ordering</b>. The result: <b>negative</b> if <code>this &lt; other</code>, <b>0</b> if equal, <b>positive</b> if <code>this &gt; other</code>.</p>
+<ul>
+<li>Implemented by <code>String</code> (alphabetical), <code>Integer</code> (numeric), <code>LocalDate</code> and others.</li>
+<li>Once a class implements it, <code>Collections.sort(list)</code>, <code>Arrays.sort(arr)</code>, <code>TreeSet</code> and <code>TreeMap</code> work with no extra arguments.</li>
+<li>Use <code>Integer.compare(a, b)</code> instead of <code>a - b</code> (subtraction can overflow).</li>
+<li>Keep it <b>consistent with <code>equals</code></b> (<code>compareTo == 0</code> should mean <code>equals</code> is true).</li>
+</ul>
+<h3>8.5 <code>Comparator</code>: custom ordering</h3>
+<p><code>java.util.Comparator&lt;T&gt;</code> has <code>int compare(T a, T b)</code>. It lives <b>outside</b> the class, so you can have <b>many</b> different orderings, and you can sort classes you cannot modify. It is also a functional interface, so lambdas work.</p>
+<pre class="java">
+list.sort(Comparator.comparing(Student::getName));                                  // by name
+list.sort(Comparator.comparingInt(Student::getMarks).reversed());                   // marks descending
+list.sort(Comparator.comparingInt(Student::getMarks).reversed()
+                    .thenComparing(Student::getName));                              // multiple keys
+</pre>
+<table>
+<tr><th>Basis</th><th>Comparable</th><th>Comparator</th></tr>
+<tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
+<tr><td>Method</td><td><code>compareTo(T o)</code> (one parameter)</td><td><code>compare(T o1, T o2)</code> (two parameters)</td></tr>
+<tr><td>Where written</td><td><b>Inside</b> the class being sorted</td><td><b>Separate</b> class / lambda</td></tr>
+<tr><td>Ordering</td><td>One <b>natural</b> order only</td><td><b>Multiple</b> custom orders</td></tr>
+<tr><td>Modifies the class?</td><td>Yes</td><td>No (works for classes you cannot edit)</td></tr>
+<tr><td>Sorting call</td><td><code>Collections.sort(list)</code></td><td><code>Collections.sort(list, cmp)</code> / <code>list.sort(cmp)</code></td></tr>
+<tr><td>Use when</td><td>There is one obvious default order</td><td>You need different criteria or cannot change the class</td></tr>
+</table>
+
+<h3>8.6 Slide example: sorting with Comparable and Comparator</h3>
+<pre class="java">
+import java.util.*;
+
+class Person implements Comparable&lt;Person&gt; {
+    private String name; private int age;
+    Person(String name, int age) { this.name = name; this.age = age; }
+    String getName() { return name; }
+    @Override public int compareTo(Person other) { return Integer.compare(this.age, other.age); }   // natural: by age
+    @Override public String toString() { return name + "(" + age + ")"; }
+}
+class PersonNameComparator implements Comparator&lt;Person&gt; {
+    @Override public int compare(Person p1, Person p2) { return p1.getName().compareTo(p2.getName()); }  // custom: by name
+}
+public class SlideSort {
+    public static void main(String[] args) {
+        List&lt;Person&gt; personList = new ArrayList&lt;&gt;(List.of(
+            new Person("Meena", 30), new Person("Asha", 25), new Person("Ravi", 20)));
+        Collections.sort(personList);                                // Comparable: sorts by age (default)
+        System.out.println("By age : " + personList);
+        Collections.sort(personList, new PersonNameComparator());    // Comparator: sorts by name (custom)
+        System.out.println("By name: " + personList);
+    }
+}
+</pre>
+<pre class="output">By age : [Ravi(20), Asha(25), Meena(30)]
+By name: [Asha(25), Meena(30), Ravi(20)]</pre>
+
+<div class="box note"><span class="lbl">Remember</span><b>equals</b> answers "same?", <b>Comparable / Comparator</b> answer "which comes first?". A class used in a <code>HashSet</code> needs <code>equals</code>+<code>hashCode</code>. A class used in a <code>TreeSet</code> needs <code>Comparable</code> (or a <code>Comparator</code>).</div>
+
+<div class="revision">
+<h2>Quick revision: Unit 2</h2>
+<ul>
+<li><b>Polymorphism via inheritance:</b> parent reference → child object; overridden instance method chosen at <b>run time</b> by the <b>object type</b>.</li>
+<li><b>Method resolution:</b> compile time fixes the <b>signature</b> from the reference type and argument types. Run time picks the <b>body</b> from the actual class. Overloading = static binding. Overriding = dynamic binding.</li>
+<li><b>Not dynamic:</b> static methods, fields, private, final, constructors → reference/declared type. <code>super.m()</code> calls the parent's version directly.</li>
+<li><b>Overload phases:</b> widening → boxing → varargs; most specific wins.</li>
+<li><b>Interface vs inheritance:</b> can-do vs is-a; multiple vs single; contract vs code reuse; <code>implements</code> vs <code>extends</code>.</li>
+<li><b>Constructor order:</b> parent first, always (<code>Object</code> → … → child). Implicit <code>super()</code>. If the parent has no no-arg constructor, call <code>super(args)</code>. Static blocks (once) → parent instance block + constructor → child instance block + constructor.</li>
+<li><b>Abstract class:</b> <code>abstract</code> keyword, no objects, abstract + concrete methods, constructors and fields allowed. <code>abstract private/final/static</code> are illegal combinations.</li>
+<li><b>Immutable class:</b> final class, private final fields, no setters, constructor init, defensive copies for mutable fields. Benefits: thread-safe, cacheable, safe hash keys.</li>
+<li><b>Object class:</b> root of all classes. <code>toString</code>, <code>equals</code>, <code>hashCode</code>, <code>getClass</code> (final), <code>clone</code> (protected, shallow), <code>finalize</code> (deprecated), <code>wait/notify</code>.</li>
+<li><b><code>==</code></b> compares references, <b><code>equals</code></b> compares content. <b>equal objects ⇒ equal hash codes</b> (override both).</li>
+<li><b>Comparable</b> (<code>compareTo</code>, natural, inside class, <code>java.lang</code>) vs <b>Comparator</b> (<code>compare</code>, custom, outside, <code>java.util</code>, many orders, <code>thenComparing</code>).</li>
+</ul>
+</div>
+
+<h2>PYQ tracker for Unit 2</h2>
+<table>
+<tr><th>Paper</th><th>Question</th><th>Answered in</th></tr>
+<tr><td>Midsem 2024</td><td>5a Immutable classes · 5b Abstract class, can an abstract method be private?</td><td><a href="#q-immutable">immutable</a>, <a href="#q-abstract">abstract</a></td></tr>
+<tr><td>Midsem Jun 2026</td><td>3a Interfaces vs inheritance · 4a Constructor order and method resolution (Person → Employee → Manager) · 4b Immutable student class</td><td><a href="#q-iface-vs-inh">interface vs inheritance</a>, <a href="#q-ctor-order">constructor order</a>, <a href="#q-immutable">immutable</a></td></tr>
+<tr><td>Midsem Sep 2026 (photo)</td><td>1b Object class and its methods · 3a Method resolution, dispatch, <code>super</code> · 3b <code>==</code> vs <code>equals</code> · 5a Immutable class, defensive copy · 5b Comparable</td><td><a href="#q-object">Object</a>, <a href="#q-method-res">method resolution</a>, <a href="#q-eq">== vs equals</a>, <a href="#q-immutable">immutable</a>, <a href="#q-comparable">Comparable</a></td></tr>
+<tr><td>Endsem 2024</td><td>1a Compile-time vs run-time polymorphism · 1b Comparable vs Comparator · 2c Method resolution</td><td><a href="#q-poly-both">polymorphism</a>, <a href="#q-cmp">Comparable/Comparator</a>, <a href="#q-method-res">method resolution</a></td></tr>
+<tr><td>Endsem 2025</td><td>1a(i) Abstract class</td><td><a href="#q-abstract">abstract</a></td></tr>
+<tr><td>Endsem 2026</td><td>2a Compile/run-time polymorphism and method resolution · 2c Comparable vs Comparator, multi-attribute sort</td><td><a href="#q-poly-both">polymorphism</a>, <a href="#q-cmp">Comparable/Comparator</a></td></tr>
+</table>
