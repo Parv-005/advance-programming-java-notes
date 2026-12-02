@@ -1,874 +1,771 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unit 3 · Cloning, Exceptions, I/O, UML — Advance Programming</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
-<body><div class="layout"><aside><div class="brand">Advance Programming</div><div class="sub">Java · Theory exam notes</div><h4>Pages</h4><a href="basics.html">Java Basics</a><a href="unit1.html">Unit 1 · OOP Foundations</a><a href="unit2.html">Unit 2 · Inheritance & Objects</a><a class="cur" href="unit3.html">Unit 3 · Cloning, Exceptions, I/O, UML</a><a data-h="1-object-cloning" href="#1-object-cloning">1. Object cloning</a><a class="t3" data-h="1-1-why-not-just-b-a" href="#1-1-why-not-just-b-a">1.1 Why not just b = a?</a><a class="t3" data-h="1-2-the-cloneable-interface-and-clone" href="#1-2-the-cloneable-interface-and-clone">1.2 The Cloneable interface and clone()</a><a class="t3" data-h="1-3-shallow-vs-deep-cloning" href="#1-3-shallow-vs-deep-cloning">1.3 Shallow vs deep cloning</a><a class="t3" data-h="1-4-shallow-and-deep-cloning-examples" href="#1-4-shallow-and-deep-cloning-examples">1.4 Shallow and deep cloning examples</a><a class="t3" data-h="1-5-advantages-and-limitations-of-cloning" href="#1-5-advantages-and-limitations-of-cloning">1.5 Advantages and limitations of cloning</a><a class="t3" data-h="1-6-alternatives-to-cloning" href="#1-6-alternatives-to-cloning">1.6 Alternatives to cloning</a><a data-h="2-generic-programming" href="#2-generic-programming">2. Generic programming</a><a class="t3" data-h="2-1-why-use-generics" href="#2-1-why-use-generics">2.1 Why use generics?</a><a class="t3" data-h="2-2-generic-classes" href="#2-2-generic-classes">2.2 Generic classes</a><a class="t3" data-h="2-3-generic-methods" href="#2-3-generic-methods">2.3 Generic methods</a><a class="t3" data-h="2-4-bounded-type-parameters" href="#2-4-bounded-type-parameters">2.4 Bounded type parameters</a><a class="t3" data-h="2-5-wildcards" href="#2-5-wildcards">2.5 Wildcards</a><a class="t3" data-h="2-6-generic-interfaces" href="#2-6-generic-interfaces">2.6 Generic interfaces</a><a class="t3" data-h="2-7-type-erasure" href="#2-7-type-erasure">2.7 Type erasure</a><a class="t3" data-h="2-8-limitations-of-generics" href="#2-8-limitations-of-generics">2.8 Limitations of generics</a><a class="t3" data-h="2-9-generics-and-the-collections" href="#2-9-generics-and-the-collections">2.9 Generics and the collections</a><a data-h="3-defensive-and-secure-programming" href="#3-defensive-and-secure-programming">3. Defensive and secure programming</a><a class="t3" data-h="3-1-goals" href="#3-1-goals">3.1 Goals</a><a class="t3" data-h="3-2-input-validation" href="#3-2-input-validation">3.2 Input validation</a><a class="t3" data-h="3-3-error-handling-and-exception-management" href="#3-3-error-handling-and-exception-management">3.3 Error handling and exception management</a><a class="t3" data-h="3-4-secure-coding-techniques" href="#3-4-secure-coding-techniques">3.4 Secure coding techniques</a><a class="t3" data-h="3-5-common-security-vulnerabilities" href="#3-5-common-security-vulnerabilities">3.5 Common security vulnerabilities</a><a class="t3" data-h="3-6-principles-of-secure-code-design" href="#3-6-principles-of-secure-code-design">3.6 Principles of secure code design</a><a class="t3" data-h="3-7-defensive-programming-best-practices" href="#3-7-defensive-programming-best-practices">3.7 Defensive programming best practices</a><a data-h="4-exception-handling" href="#4-exception-handling">4. Exception handling</a><a class="t3" data-h="4-1-exception-hierarchy" href="#4-1-exception-hierarchy">4.1 Exception hierarchy</a><a class="t3" data-h="4-2-types-of-exceptions" href="#4-2-types-of-exceptions">4.2 Types of exceptions</a><a class="t3" data-h="4-3-try-catch-finally" href="#4-3-try-catch-finally">4.3 try, catch, finally</a><a class="t3" data-h="4-4-multiple-catch-blocks" href="#4-4-multiple-catch-blocks">4.4 Multiple catch blocks</a><a class="t3" data-h="4-5-throw-vs-throws" href="#4-5-throw-vs-throws">4.5 throw vs throws</a><a class="t3" data-h="4-6-try-with-resources" href="#4-6-try-with-resources">4.6 Try-with-resources</a><a class="t3" data-h="4-7-custom-exceptions" href="#4-7-custom-exceptions">4.7 Custom exceptions</a><a class="t3" data-h="4-8-exception-chaining" href="#4-8-exception-chaining">4.8 Exception chaining</a><a class="t3" data-h="4-9-best-practices-slides" href="#4-9-best-practices-slides">4.9 Best practices (slides)</a><a data-h="5-i-o-streams" href="#5-i-o-streams">5. I/O streams</a><a class="t3" data-h="5-1-byte-streams-vs-character-streams" href="#5-1-byte-streams-vs-character-streams">5.1 Byte streams vs character streams</a><a class="t3" data-h="5-2-the-stream-hierarchy" href="#5-2-the-stream-hierarchy">5.2 The stream hierarchy</a><a class="t3" data-h="5-3-byte-streams-inputstream-and-outputstream" href="#5-3-byte-streams-inputstream-and-outputstream">5.3 Byte streams: InputStream and OutputStream</a><a class="t3" data-h="5-4-character-streams-reader-and-writer" href="#5-4-character-streams-reader-and-writer">5.4 Character streams: Reader and Writer</a><a class="t3" data-h="5-5-buffered-streams" href="#5-5-buffered-streams">5.5 Buffered streams</a><a class="t3" data-h="5-6-data-streams" href="#5-6-data-streams">5.6 Data streams</a><a class="t3" data-h="5-7-file-i-o" href="#5-7-file-i-o">5.7 File I/O</a><a class="t3" data-h="5-8-standard-i-o-streams" href="#5-8-standard-i-o-streams">5.8 Standard I/O streams</a><a class="t3" data-h="5-9-object-streams-and-closing-streams" href="#5-9-object-streams-and-closing-streams">5.9 Object streams and closing streams</a><a data-h="6-object-serialization-and-deserialization" href="#6-object-serialization-and-deserialization">6. Object serialization and deserialization</a><a class="t3" data-h="6-1-why-use-serialization" href="#6-1-why-use-serialization">6.1 Why use serialization?</a><a class="t3" data-h="6-2-steps" href="#6-2-steps">6.2 Steps</a><a class="t3" data-h="6-3-the-serializable-interface" href="#6-3-the-serializable-interface">6.3 The Serializable interface</a><a class="t3" data-h="6-4-the-transient-keyword" href="#6-4-the-transient-keyword">6.4 The transient keyword</a><a class="t3" data-h="6-5-serialversionuid-and-versioning" href="#6-5-serialversionuid-and-versioning">6.5 serialVersionUID and versioning</a><a class="t3" data-h="6-6-custom-serialization" href="#6-6-custom-serialization">6.6 Custom serialization</a><a class="t3" data-h="6-7-externalizable-interface" href="#6-7-externalizable-interface">6.7 Externalizable interface</a><a class="t3" data-h="6-8-pros-and-cons" href="#6-8-pros-and-cons">6.8 Pros and cons</a><a class="t3" data-h="6-9-practical-applications" href="#6-9-practical-applications">6.9 Practical applications</a><a data-h="7-unified-modeling-language-uml" href="#7-unified-modeling-language-uml">7. Unified Modeling Language (UML)</a><a class="t3" data-h="7-1-types-of-uml-diagrams" href="#7-1-types-of-uml-diagrams">7.1 Types of UML diagrams</a><a class="t3" data-h="7-2-sequence-diagram" href="#7-2-sequence-diagram">7.2 Sequence diagram</a><a class="t3" data-h="7-3-class-diagram" href="#7-3-class-diagram">7.3 Class diagram</a><a class="t3" data-h="7-4-use-case-diagram" href="#7-4-use-case-diagram">7.4 Use case diagram</a><a class="t3" data-h="7-5-key-differences-between-the-diagrams" href="#7-5-key-differences-between-the-diagrams">7.5 Key differences between the diagrams</a><a data-h="quick-revision-unit-3" href="#quick-revision-unit-3">Quick revision: Unit 3</a><a data-h="pyq-tracker-for-unit-3" href="#pyq-tracker-for-unit-3">PYQ tracker for Unit 3</a><a data-h="pyq-model-answers" href="#pyq-model-answers">PYQ model answers</a><a class="t3" data-h="object-cloning-shallow-vs-deep-advantages-and-limitations" href="#object-cloning-shallow-vs-deep-advantages-and-limitations">Object cloning: shallow vs deep, advantages and limitations</a><a class="t3" data-h="exception-handling-for-a-file-processing-application" href="#exception-handling-for-a-file-processing-application">Exception handling for a file-processing application</a><a class="t3" data-h="arrayindexoutofbounds-program-checked-vs-unchecked-exceptions" href="#arrayindexoutofbounds-program-checked-vs-unchecked-exceptions">ArrayIndexOutOfBounds program; checked vs unchecked exceptions</a><a class="t3" data-h="exception-handling-try-catch-throw-throws-finally" href="#exception-handling-try-catch-throw-throws-finally">Exception handling: try, catch, throw, throws, finally</a><a class="t3" data-h="multiple-catch-finally-and-a-user-defined-exception" href="#multiple-catch-finally-and-a-user-defined-exception">Multiple catch, finally and a user-defined exception</a><a class="t3" data-h="character-stream-and-byte-stream" href="#character-stream-and-byte-stream">Character stream and byte stream</a><a class="t3" data-h="defensive-programming-and-secure-software-design" href="#defensive-programming-and-secure-software-design">Defensive programming and secure software design</a><a class="t3" data-h="java-generics-collections-part-not-in-syllabus" href="#java-generics-collections-part-not-in-syllabus">Java generics (collections part not in syllabus)</a><a class="t3" data-h="serialization-and-deserialization" href="#serialization-and-deserialization">Serialization and deserialization</a><a class="t3" data-h="structural-vs-behavioural-uml-use-case-diagram-for-online-shopping" href="#structural-vs-behavioural-uml-use-case-diagram-for-online-shopping">Structural vs behavioural UML; use case diagram for online shopping</a><a class="t3" data-h="hospital-management-system-use-case-and-class-diagrams" href="#hospital-management-system-use-case-and-class-diagrams">Hospital Management System: use case and class diagrams</a><a href="unit4.html">Unit 4 · Multithreading</a><a href="unit5.html">Unit 5 · Design Patterns</a><button class="toggle" id="tg">Toggle dark / light</button></aside>
-<main><h1>Unit 3 — Cloning, Generics, Exceptions, I/O, Serialization and UML</h1><p class="lead">Object cloning, generic programming, defensive and secure programming, exception handling, I/O streams, serialization and UML (sequence, class, use case).</p><div class="box note"><span class="lbl">Scope of Unit 3 (after your syllabus cuts)</span>Object cloning · generic programming · defensive and secure programming · exception handling · I/O streams · object serialization and deserialization · UML (sequence, class, use case). <b>Not included</b> because they were deleted from the syllabus: assertions, the Collection Framework, JUnit. Exam answers for every past question on the included topics are at the end of the page.</div>
+<body><div class="layout"><aside><div class="brand">Advance Programming</div><div class="sub">Java · Theory exam notes</div><h4>Pages</h4><a href="basics.html">Java Basics</a><a href="unit1.html">Unit 1 · OOP Foundations</a><a href="unit2.html">Unit 2 · Inheritance & Objects</a><a class="cur" href="unit3.html">Unit 3 · Cloning, Exceptions, I/O, UML</a><a data-h="1-object-cloning" href="#1-object-cloning">1. Object cloning</a><a class="t3" data-h="1-1-the-cloneable-interface" href="#1-1-the-cloneable-interface">1.1 The Cloneable interface</a><a class="t3" data-h="1-2-the-clone-method" href="#1-2-the-clone-method">1.2 The clone() method</a><a class="t3" data-h="1-3-shallow-cloning" href="#1-3-shallow-cloning">1.3 Shallow cloning</a><a class="t3" data-h="1-4-deep-cloning" href="#1-4-deep-cloning">1.4 Deep cloning</a><a class="t3" data-h="1-5-cloneable-in-practice" href="#1-5-cloneable-in-practice">1.5 Cloneable in practice</a><a class="t3" data-h="1-6-alternatives-to-cloning" href="#1-6-alternatives-to-cloning">1.6 Alternatives to cloning</a><a class="t3" data-h="1-7-pros-and-cons" href="#1-7-pros-and-cons">1.7 Pros and cons</a><a data-h="2-generic-programming" href="#2-generic-programming">2. Generic programming</a><a class="t3" data-h="2-1-why-use-generics" href="#2-1-why-use-generics">2.1 Why use generics?</a><a class="t3" data-h="2-2-generic-classes" href="#2-2-generic-classes">2.2 Generic classes</a><a class="t3" data-h="2-3-generic-methods" href="#2-3-generic-methods">2.3 Generic methods</a><a class="t3" data-h="2-4-bounded-type-parameters" href="#2-4-bounded-type-parameters">2.4 Bounded type parameters</a><a class="t3" data-h="2-5-wildcards" href="#2-5-wildcards">2.5 Wildcards</a><a class="t3" data-h="2-6-generic-collections-example-with-list" href="#2-6-generic-collections-example-with-list">2.6 Generic collections (example with List)</a><a class="t3" data-h="2-7-generic-interfaces" href="#2-7-generic-interfaces">2.7 Generic interfaces</a><a class="t3" data-h="2-8-type-erasure" href="#2-8-type-erasure">2.8 Type erasure</a><a class="t3" data-h="2-9-limitations-of-generics" href="#2-9-limitations-of-generics">2.9 Limitations of generics</a><a data-h="3-defensive-and-secure-programming" href="#3-defensive-and-secure-programming">3. Defensive and secure programming</a><a class="t3" data-h="3-1-goals" href="#3-1-goals">3.1 Goals</a><a class="t3" data-h="3-2-input-validation" href="#3-2-input-validation">3.2 Input validation</a><a class="t3" data-h="3-3-error-handling-and-exception-management" href="#3-3-error-handling-and-exception-management">3.3 Error handling and exception management</a><a class="t3" data-h="3-4-secure-coding-techniques" href="#3-4-secure-coding-techniques">3.4 Secure coding techniques</a><a class="t3" data-h="3-5-common-security-vulnerabilities" href="#3-5-common-security-vulnerabilities">3.5 Common security vulnerabilities</a><a class="t3" data-h="3-6-principles-of-secure-code-design" href="#3-6-principles-of-secure-code-design">3.6 Principles of secure code design</a><a class="t3" data-h="3-7-defensive-programming-best-practices" href="#3-7-defensive-programming-best-practices">3.7 Defensive programming best practices</a><a data-h="4-exception-handling" href="#4-exception-handling">4. Exception handling</a><a class="t3" data-h="4-1-types-of-exceptions" href="#4-1-types-of-exceptions">4.1 Types of exceptions</a><a class="t3" data-h="4-2-exception-hierarchy" href="#4-2-exception-hierarchy">4.2 Exception hierarchy</a><a class="t3" data-h="4-3-the-try-catch-block" href="#4-3-the-try-catch-block">4.3 The try-catch block</a><a class="t3" data-h="4-4-the-finally-block" href="#4-4-the-finally-block">4.4 The finally block</a><a class="t3" data-h="4-5-multiple-catch-blocks" href="#4-5-multiple-catch-blocks">4.5 Multiple catch blocks</a><a class="t3" data-h="4-6-the-throws-keyword" href="#4-6-the-throws-keyword">4.6 The throws keyword</a><a class="t3" data-h="4-7-custom-exceptions" href="#4-7-custom-exceptions">4.7 Custom exceptions</a><a class="t3" data-h="4-8-best-practices" href="#4-8-best-practices">4.8 Best practices</a><a class="t3" data-h="4-9-exception-chaining" href="#4-9-exception-chaining">4.9 Exception chaining</a><a data-h="5-i-o-streams" href="#5-i-o-streams">5. I/O streams</a><a class="t3" data-h="5-1-types-of-i-o-streams" href="#5-1-types-of-i-o-streams">5.1 Types of I/O streams</a><a class="t3" data-h="5-2-the-i-o-stream-hierarchy" href="#5-2-the-i-o-stream-hierarchy">5.2 The I/O stream hierarchy</a><a class="t3" data-h="5-3-byte-streams-inputstream-and-outputstream" href="#5-3-byte-streams-inputstream-and-outputstream">5.3 Byte streams: InputStream and OutputStream</a><a class="t3" data-h="5-4-character-streams-reader-and-writer" href="#5-4-character-streams-reader-and-writer">5.4 Character streams: Reader and Writer</a><a class="t3" data-h="5-5-buffered-streams" href="#5-5-buffered-streams">5.5 Buffered streams</a><a class="t3" data-h="5-6-data-streams" href="#5-6-data-streams">5.6 Data streams</a><a class="t3" data-h="5-7-file-i-o" href="#5-7-file-i-o">5.7 File I/O</a><a class="t3" data-h="5-8-standard-i-o-streams" href="#5-8-standard-i-o-streams">5.8 Standard I/O streams</a><a class="t3" data-h="5-9-object-streams" href="#5-9-object-streams">5.9 Object streams</a><a class="t3" data-h="5-10-closing-streams" href="#5-10-closing-streams">5.10 Closing streams</a><a data-h="6-object-serialization-and-deserialization" href="#6-object-serialization-and-deserialization">6. Object serialization and deserialization</a><a class="t3" data-h="6-1-why-use-serialization" href="#6-1-why-use-serialization">6.1 Why use serialization?</a><a class="t3" data-h="6-2-how-to-serialize-an-object" href="#6-2-how-to-serialize-an-object">6.2 How to serialize an object</a><a class="t3" data-h="6-3-how-to-deserialize-an-object" href="#6-3-how-to-deserialize-an-object">6.3 How to deserialize an object</a><a class="t3" data-h="6-4-the-serializable-interface" href="#6-4-the-serializable-interface">6.4 The Serializable interface</a><a class="t3" data-h="6-5-the-transient-keyword" href="#6-5-the-transient-keyword">6.5 The transient keyword</a><a class="t3" data-h="6-6-serialversionuid-and-versioning" href="#6-6-serialversionuid-and-versioning">6.6 serialVersionUID and versioning</a><a class="t3" data-h="6-7-custom-serialization" href="#6-7-custom-serialization">6.7 Custom serialization</a><a class="t3" data-h="6-8-externalizable-interface" href="#6-8-externalizable-interface">6.8 Externalizable interface</a><a class="t3" data-h="6-9-pros-and-cons" href="#6-9-pros-and-cons">6.9 Pros and cons</a><a data-h="7-unified-modeling-language-uml" href="#7-unified-modeling-language-uml">7. Unified Modeling Language (UML)</a><a class="t3" data-h="7-1-types-of-uml-diagrams" href="#7-1-types-of-uml-diagrams">7.1 Types of UML diagrams</a><a class="t3" data-h="7-2-sequence-diagram" href="#7-2-sequence-diagram">7.2 Sequence diagram</a><a class="t3" data-h="7-3-class-diagram" href="#7-3-class-diagram">7.3 Class diagram</a><a class="t3" data-h="7-4-use-case-diagram" href="#7-4-use-case-diagram">7.4 Use case diagram</a><a class="t3" data-h="7-5-key-differences-between-the-diagrams" href="#7-5-key-differences-between-the-diagrams">7.5 Key differences between the diagrams</a><a data-h="quick-revision-unit-3" href="#quick-revision-unit-3">Quick revision: Unit 3</a><a data-h="pyq-tracker-for-unit-3" href="#pyq-tracker-for-unit-3">PYQ tracker for Unit 3</a><a data-h="pyq-model-answers" href="#pyq-model-answers">PYQ model answers</a><a class="t3" data-h="object-cloning-shallow-vs-deep-advantages-and-limitations" href="#object-cloning-shallow-vs-deep-advantages-and-limitations">Object cloning: shallow vs deep, advantages and limitations</a><a class="t3" data-h="exception-handling-for-a-file-processing-application" href="#exception-handling-for-a-file-processing-application">Exception handling for a file-processing application</a><a class="t3" data-h="arrayindexoutofbounds-program-checked-vs-unchecked-exceptions" href="#arrayindexoutofbounds-program-checked-vs-unchecked-exceptions">ArrayIndexOutOfBounds program; checked vs unchecked exceptions</a><a class="t3" data-h="exception-handling-try-catch-throw-throws-finally" href="#exception-handling-try-catch-throw-throws-finally">Exception handling: try, catch, throw, throws, finally</a><a class="t3" data-h="multiple-catch-finally-and-a-user-defined-exception" href="#multiple-catch-finally-and-a-user-defined-exception">Multiple catch, finally and a user-defined exception</a><a class="t3" data-h="character-stream-and-byte-stream" href="#character-stream-and-byte-stream">Character stream and byte stream</a><a class="t3" data-h="defensive-programming-and-secure-software-design" href="#defensive-programming-and-secure-software-design">Defensive programming and secure software design</a><a class="t3" data-h="java-generics-collections-part-not-in-syllabus" href="#java-generics-collections-part-not-in-syllabus">Java generics (collections part not in syllabus)</a><a class="t3" data-h="serialization-and-deserialization" href="#serialization-and-deserialization">Serialization and deserialization</a><a class="t3" data-h="structural-vs-behavioural-uml-use-case-diagram-for-online-shopping" href="#structural-vs-behavioural-uml-use-case-diagram-for-online-shopping">Structural vs behavioural UML; use case diagram for online shopping</a><a class="t3" data-h="hospital-management-system-use-case-and-class-diagrams" href="#hospital-management-system-use-case-and-class-diagrams">Hospital Management System: use case and class diagrams</a><a href="unit4.html">Unit 4 · Multithreading</a><a href="unit5.html">Unit 5 · Design Patterns</a><button class="toggle" id="tg">Toggle dark / light</button></aside>
+<main><h1>Unit 3 — Cloning, Generics, Exceptions, I/O, Serialization and UML</h1><p class="lead">Object cloning, generic programming, defensive and secure programming, exception handling, I/O streams, serialization and UML (sequence, class, use case).</p><div class="box note"><span class="lbl">Scope of Unit 3 (after your syllabus cuts)</span>Object cloning · generic programming · defensive and secure programming · exception handling · I/O streams · object serialization and deserialization · UML (sequence, class, use case). <b>Not included</b> because they were deleted from the syllabus: assertions, the Collection Framework, JUnit. This page follows your professor's slides only. Exam answers for past questions are at the end.</div>
 
 <h2 id="1-object-cloning">1. Object cloning</h2>
 <span class="tags"><span class="tag">Midsem Jun 2026 · Q5a</span><span class="tag">Endsem 2025 · Q3b</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-clone">Object cloning: shallow vs deep, advantages and limitations</a></p>
-<div class="box def"><span class="lbl">Definition (slides)</span><b>Object cloning</b> is the process of creating an <b>exact copy (duplicate) of an object</b> in memory. The new object is <b>independent</b> of the original. It is done with the <code>clone()</code> method, and Java provides <b>shallow</b> and <b>deep</b> cloning techniques.</div>
-
-<h3 id="1-1-why-not-just-b-a">1.1 Why not just <code>b = a</code>?</h3>
-<p>Assigning a reference copies only the <b>address</b>. Both variables then point to the <i>same</i> object, so changing one changes the other. Cloning creates a <b>second object</b> with the same state.</p>
-
-<h3 id="1-2-the-cloneable-interface-and-clone">1.2 The <code>Cloneable</code> interface and <code>clone()</code></h3>
+<div class="box def"><span class="lbl">Definition (slides)</span><b>Object cloning</b> is the process of creating an <b>exact copy (duplicate) of an object in memory</b>. The new object is <b>independent</b> of the original.</div>
 <ul>
-<li><code>Cloneable</code> is a <b>marker interface</b> (no methods). It tells the JVM that the class allows its objects to be cloned. If a class does <b>not</b> implement it, calling <code>super.clone()</code> throws <code>CloneNotSupportedException</code>.</li>
-<li><code>protected Object clone() throws CloneNotSupportedException</code> is defined in <code>Object</code>. By default it performs a <b>shallow copy</b>, a field-by-field copy of the object's memory, <b>without calling any constructor</b>.</li>
-<li>To enable cloning: (1) implement <code>Cloneable</code>, (2) <b>override <code>clone()</code></b>, usually making it <code>public</code> and changing the return type to your class (covariant return), (3) call <code>super.clone()</code>, (4) handle the checked exception.</li>
-<li>Arrays are cloneable: <code>int[] b = a.clone();</code> (a shallow copy, so an array of objects shares its elements).</li>
+<li>Cloning is done using the <code>clone()</code> method.</li>
+<li>Java provides <b>shallow</b> and <b>deep</b> cloning techniques.</li>
 </ul>
-
-<h3 id="1-3-shallow-vs-deep-cloning">1.3 Shallow vs deep cloning</h3>
-<table>
-<tr><th></th><th>Shallow copy</th><th>Deep copy</th></tr>
-<tr><td>Creates</td><td>A new object, but copies only the <b>references</b> of fields that are objects</td><td>A new object and <b>recursively copies all objects</b> it refers to</td></tr>
-<tr><td>Primitive fields</td><td>Fully copied</td><td>Fully copied</td></tr>
-<tr><td>Reference fields</td><td>Original and clone <b>share</b> the same referenced object</td><td>Clone gets its <b>own new</b> referenced objects</td></tr>
-<tr><td>Independence</td><td>Partial: change through one is visible in the other</td><td>Complete</td></tr>
-<tr><td>Implementation</td><td><code>return super.clone();</code></td><td><code>super.clone()</code> then clone every mutable field</td></tr>
-<tr><td>Cost</td><td>Cheap, fast</td><td>More work, slower</td></tr>
-</table>
-<figure>
-<svg viewBox="0 0 720 230" width="720" role="img" aria-label="Shallow versus deep copy">
- <text class="h" x="20" y="20">Shallow copy</text>
- <rect class="b" x="20" y="34" width="120" height="56" rx="4"/><text class="h" x="80" y="54" text-anchor="middle">original</text><text class="sm" x="30" y="72">name: "Asha"</text><text class="sm" x="30" y="84">address ●</text>
- <rect class="b" x="20" y="130" width="120" height="56" rx="4"/><text class="h" x="80" y="150" text-anchor="middle">clone</text><text class="sm" x="30" y="168">name: "Asha"</text><text class="sm" x="30" y="180">address ●</text>
- <rect class="s" x="230" y="82" width="110" height="52" rx="6"/><text class="h" x="285" y="104" text-anchor="middle">Address</text><text class="sm" x="285" y="122" text-anchor="middle">city = "Delhi"</text>
- <path class="l" d="M120 82C180 82 190 100 230 100"/><path class="l" d="M120 178C180 178 190 120 230 116"/>
- <text class="sm" x="20" y="214">One Address shared: changing it through the clone also changes the original.</text>
- <text class="h" x="400" y="20">Deep copy</text>
- <rect class="b" x="400" y="34" width="120" height="56" rx="4"/><text class="h" x="460" y="54" text-anchor="middle">original</text><text class="sm" x="410" y="72">name: "Asha"</text><text class="sm" x="410" y="84">address ●</text>
- <rect class="b" x="400" y="130" width="120" height="56" rx="4"/><text class="h" x="460" y="150" text-anchor="middle">clone</text><text class="sm" x="410" y="168">name: "Asha"</text><text class="sm" x="410" y="180">address ●</text>
- <rect class="s" x="590" y="34" width="110" height="52" rx="6"/><text class="h" x="645" y="56" text-anchor="middle">Address</text><text class="sm" x="645" y="74" text-anchor="middle">city = "Delhi"</text>
- <rect class="s" x="590" y="130" width="110" height="52" rx="6"/><text class="h" x="645" y="152" text-anchor="middle">Address (copy)</text><text class="sm" x="645" y="170" text-anchor="middle">city = "Delhi"</text>
- <path class="l" d="M500 62H590"/><path class="l" d="M500 158H590"/>
- <text class="sm" x="400" y="214">Two separate Addresses: fully independent.</text>
-</svg></figure>
-
-<h3 id="1-4-shallow-and-deep-cloning-examples">1.4 Shallow and deep cloning examples</h3>
-<p>The slides use <code>Person</code> with an <code>Address</code>. In the shallow version the name is independent but both objects refer to the <b>same</b> <code>Address</code>. In the deep version the clone gets its own copy.</p>
+<h3 id="1-1-the-cloneable-interface">1.1 The <code>Cloneable</code> interface</h3>
+<ul>
+<li><code>Cloneable</code> is a <b>marker interface with no methods</b>.</li>
+<li>It indicates that a class allows its objects to be cloned using the <code>clone()</code> method.</li>
+<li>If a class does not implement <code>Cloneable</code>, calling <code>clone()</code> throws <code>CloneNotSupportedException</code>.</li>
+</ul>
+<h3 id="1-2-the-clone-method">1.2 The <code>clone()</code> method</h3>
 <pre class="java">
-class Address implements Cloneable {
-    String city;
-    Address(String city) { this.city = city; }
-    @Override public Address clone() throws CloneNotSupportedException { return (Address) super.clone(); }
+protected Object clone() throws CloneNotSupportedException
+</pre>
+<ul>
+<li><code>clone()</code> is defined in the <code>Object</code> class.</li>
+<li><b>Default behaviour:</b> performs a <b>shallow copy</b> of the object.</li>
+<li>To enable cloning, <b>override <code>clone()</code></b> and handle <code>CloneNotSupportedException</code>.</li>
+</ul>
+<h3 id="1-3-shallow-cloning">1.3 Shallow cloning</h3>
+<p>A <b>shallow copy</b> creates a new object but copies <b>only the references</b> of fields that are objects, not the actual objects.</p>
+<ul>
+<li><b>Primitive fields:</b> fully copied.</li>
+<li><b>Reference fields:</b> only the reference is copied, so both objects point to the <b>same memory location</b>.</li>
+</ul>
+<pre class="java">
+@Override
+protected Object clone() throws CloneNotSupportedException {
+    return super.clone(); // Shallow clone
 }
-class ShallowPerson implements Cloneable {
-    String name; Address address;
-    ShallowPerson(String name, Address address) { this.name = name; this.address = address; }
-    @Override public ShallowPerson clone() throws CloneNotSupportedException {
-        return (ShallowPerson) super.clone();                       // shallow: address reference is copied
+</pre>
+<p><b>Example (slides):</b></p>
+<pre class="java">
+class Person implements Cloneable {
+    String name;
+    Address address;
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        return super.clone(); // Shallow copy
     }
 }
-class DeepPerson implements Cloneable {
-    String name; Address address;
-    DeepPerson(String name, Address address) { this.name = name; this.address = address; }
-    @Override public DeepPerson clone() throws CloneNotSupportedException {
-        DeepPerson cloned = (DeepPerson) super.clone();
-        cloned.address = address.clone();                           // deep: clone the referenced object too
+</pre>
+<p><b>Key point:</b> for shallow cloning, the <code>name</code> is cloned, but <code>address</code> refers to the <b>same object</b> in both the original and the cloned object.</p>
+<h3 id="1-4-deep-cloning">1.4 Deep cloning</h3>
+<p>A <b>deep copy</b> creates a new object and <b>recursively copies all objects referenced</b> by the original object.</p>
+<ul>
+<li><b>Primitive fields:</b> fully copied.</li>
+<li><b>Reference fields:</b> new objects are created for each referenced object, ensuring <b>full independence</b> from the original.</li>
+</ul>
+<pre class="java">
+class Person implements Cloneable {
+    String name;
+    Address address;
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        Person cloned = (Person) super.clone();
+        cloned.address = (Address) address.clone(); // Deep copy for Address
         return cloned;
     }
 }
-public class CloneDemo {
-    public static void main(String[] args) throws CloneNotSupportedException {
-        ShallowPerson s1 = new ShallowPerson("Asha", new Address("Delhi"));
-        ShallowPerson s2 = s1.clone();
-        s2.name = "Ravi"; s2.address.city = "Pune";
-        System.out.println("Shallow: original=" + s1.name + " " + s1.address.city + ", clone=" + s2.name + " " + s2.address.city);
-
-        DeepPerson d1 = new DeepPerson("Asha", new Address("Delhi"));
-        DeepPerson d2 = d1.clone();
-        d2.name = "Ravi"; d2.address.city = "Pune";
-        System.out.println("Deep   : original=" + d1.name + " " + d1.address.city + ", clone=" + d2.name + " " + d2.address.city);
-    }
-}
 </pre>
-<pre class="output">Shallow: original=Asha Pune, clone=Ravi Pune
-Deep   : original=Asha Delhi, clone=Ravi Pune</pre>
-<p><b>Reading the output:</b> in the shallow case, changing <code>s2.address.city</code> also changed <code>s1</code>, because both share one <code>Address</code>. The <code>name</code> stayed separate because it was <i>reassigned</i> in the clone (strings are immutable). In the deep case the original is untouched.</p>
-
-<h3 id="1-5-advantages-and-limitations-of-cloning">1.5 Advantages and limitations of cloning</h3>
+<p><b>Key point:</b> both <code>name</code> and <code>address</code> are fully independent in the cloned object.</p>
 <table>
-<tr><th>Advantages</th><th>Disadvantages / limitations</th></tr>
-<tr><td>Faster than manually copying every field of an object with many fields<br>Simple way to produce copies, useful for <b>prototyping</b> (the Prototype pattern)<br>Avoids re-running expensive construction or initialisation<br>Array cloning is built in</td><td><b>Complexity:</b> deep cloning must be written by hand for every mutable field<br><b>Flawed design of <code>Cloneable</code>:</b> a marker interface with no <code>clone()</code>; <code>Object.clone()</code> is protected<br><b>Shallow by default</b>, which is a trap<br>Bypasses constructors, so invariants may be skipped<br><code>final</code> fields cannot be re-assigned in a clone<br>Checked exception and casting clutter<br>Unsafe for objects holding sockets, files or other external resources</td></tr>
+<tr><th></th><th>Shallow copy</th><th>Deep copy</th></tr>
+<tr><td>New object created</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Primitive fields</td><td>Fully copied</td><td>Fully copied</td></tr>
+<tr><td>Reference fields</td><td>Only the reference is copied (shared object)</td><td>New objects created for each referenced object</td></tr>
+<tr><td>Independence</td><td>Not fully independent</td><td>Full independence</td></tr>
 </table>
+<h3 id="1-5-cloneable-in-practice">1.5 <code>Cloneable</code> in practice</h3>
+<ul>
+<li>Classes that support cloning <b>must implement <code>Cloneable</code></b>.</li>
+<li><b>Override <code>clone()</code></b> to customise the cloning behaviour.</li>
+<li><b>Handle <code>CloneNotSupportedException</code></b> when calling <code>clone()</code>.</li>
+<li><b>Caveat:</b> not all classes are safe to clone (e.g. those with open network connections, file handles, etc.).</li>
+</ul>
 <h3 id="1-6-alternatives-to-cloning">1.6 Alternatives to cloning</h3>
 <ol>
-<li><b>Copy constructor:</b> <code>Person p2 = new Person(p1);</code> explicit, type-safe, and you choose shallow or deep. This is generally preferred.</li>
-<li><b>Serialization and deserialization:</b> write the object to a byte stream and read it back, giving a deep copy automatically (every object in the graph must be <code>Serializable</code>).</li>
-<li><b>Factory (copy) methods:</b> a static method such as <code>Person.copyOf(p)</code>.</li>
+<li><b>Copy constructor:</b> create a new object by passing an existing object to the constructor: <code>Person p2 = new Person(p1);</code></li>
+<li><b>Serialization/deserialization:</b> serialize the object and then deserialize it to create a <b>deep copy</b>.</li>
+<li><b>Factory methods:</b> use custom factory methods to handle object duplication.</li>
 </ol>
+<h3 id="1-7-pros-and-cons">1.7 Pros and cons</h3>
+<table>
+<tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Faster than manual copying for complex objects with many fields<br>Allows easy creation of object copies, especially in <b>prototyping</b></td><td><b>Complexity:</b> implementing deep cloning can be difficult<br><b><code>Cloneable</code> limitations:</b> the design of <code>Cloneable</code> is often seen as flawed because of its reliance on shallow copying by default</td></tr>
+</table>
+<p><b>Summary (slides):</b> cloning duplicates objects using shallow or deep copy; always implement <code>Cloneable</code> and override <code>clone()</code> correctly; be cautious when cloning objects with references to mutable fields or external resources.</p>
 
 <h2 id="2-generic-programming">2. Generic programming</h2>
 <span class="tags"><span class="tag">Endsem 2026 · Q3a</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-generics">Java generics (collections part not in syllabus)</a></p>
-<div class="box def"><span class="lbl">Definition (slides)</span><b>Generic programming</b> lets you create classes, interfaces and methods that can operate on objects of <b>various types</b> while providing <b>compile-time type safety</b>. It reduces code duplication and increases flexibility and reusability.</div>
-
+<div class="box def"><span class="lbl">Definition (slides)</span><b>Generic programming</b> allows creating <b>classes, interfaces and methods that can operate on objects of various types while providing compile-time type safety</b>. It reduces code duplication and increases code flexibility and reusability.</div>
 <h3 id="2-1-why-use-generics">2.1 Why use generics?</h3>
 <ol>
-<li><b>Type safety:</b> type errors are caught at <b>compile time</b>, not as <code>ClassCastException</code> at run time.</li>
-<li><b>Code reusability:</b> one class or method works with any type.</li>
-<li><b>No casting:</b> no manual cast when retrieving data.</li>
+<li><b>Type safety:</b> catches type errors at compile time.</li>
+<li><b>Code reusability:</b> write methods and classes that work with any type of data.</li>
+<li><b>Eliminates casting:</b> no manual type casting when retrieving data from generic collections.</li>
 </ol>
-<pre class="java">class Box&lt;T&gt; {
-    private T item;
-    Box(T item) { this.item = item; }
-    T get() { return item; }
-    void set(T item) { this.item = item; }
-}
-class ObjBox {                                    // WITHOUT generics: stores Object
-    Object item;
-}
-public class WhyGenerics {
-    public static void main(String[] args) {
-        ObjBox raw = new ObjBox();
-        raw.item = 42;                             // compiles! nobody stops it
-        try { String s = (String) raw.item; }      // manual cast needed
-        catch (ClassCastException e) { System.out.println("Runtime failure: ClassCastException"); }
-
-        Box&lt;String&gt; box = new Box&lt;&gt;("Hello");      // WITH generics
-        // Box&lt;String&gt; bad = new Box&lt;&gt;(42);        // compile-time error: caught early
-        String s = box.get();                      // no cast needed
-        System.out.println(s);
-    }
-}
-</pre>
-<pre class="output">Runtime failure: ClassCastException
-Hello</pre>
-
-<h3 id="2-2-generic-classes">2.2 Generic classes</h3>
-<p>A <b>generic class</b> has one or more <b>type parameters</b> in angle brackets. By convention: <code>T</code> = Type, <code>E</code> = Element, <code>K</code> = Key, <code>V</code> = Value, <code>N</code> = Number.</p>
 <pre class="java">
-class Box&lt;T&gt; {                                 // slide: class ClassName&lt;T&gt;
-    private T item;
-    public Box(T item) { this.item = item; }
-    public T getItem() { return item; }
-}
-class Pair&lt;K, V&gt; {                             // two type parameters
-    private final K key; private final V value;
-    Pair(K key, V value) { this.key = key; this.value = value; }
-    K getKey() { return key; }  V getValue() { return value; }
-}
-public class GenericClassDemo {
-    public static void main(String[] args) {
-        Box&lt;String&gt; sb = new Box&lt;&gt;("Java");          // diamond &lt;&gt;: type inferred from the left side
-        Box&lt;Integer&gt; ib = new Box&lt;&gt;(42);
-        String s = sb.getItem();                       // no cast
-        int n = ib.getItem();
-        Pair&lt;String, Integer&gt; p = new Pair&lt;&gt;("Asha", 20);
-        System.out.println(s + " " + n + " " + p.getKey() + "=" + p.getValue());
+// Without generics
+List list = new ArrayList();
+list.add("Hello");
+String s = (String) list.get(0); // Manual cast
+
+// With generics
+List&lt;String&gt; list = new ArrayList&lt;&gt;();
+list.add("Hello");
+String s = list.get(0); // No cast required
+</pre>
+<h3 id="2-2-generic-classes">2.2 Generic classes</h3>
+<p>A <b>generic class</b> defines a class with <b>type parameters</b> that can work with any data type.</p>
+<pre class="java">
+class ClassName&lt;T&gt; {
+    private T data;
+
+    public ClassName(T data) {
+        this.data = data;
+    }
+
+    public T getData() {
+        return data;
     }
 }
 </pre>
-<pre class="output">Java 42 Asha=20</pre>
+<p><b>Example (slides):</b></p>
+<pre class="java">
+class Box&lt;T&gt; {
+    private T item;
 
+    public Box(T item) {
+        this.item = item;
+    }
+
+    public T getItem() {
+        return item;
+    }
+}
+</pre>
 <h3 id="2-3-generic-methods">2.3 Generic methods</h3>
-<p>A <b>generic method</b> declares its own type parameter <b>before the return type</b>. It can live in a non-generic class, and the compiler <b>infers</b> <code>T</code> from the arguments.</p>
+<p>A <b>generic method</b> allows you to create a method that can accept any data type; the type parameter is written before the return type.</p>
+<pre class="java">
+public &lt;T&gt; void printArray(T[] array) {
+    for (T element : array) {
+        System.out.println(element);
+    }
+}
+</pre>
+<p><b>Example (slides):</b></p>
 <pre class="java">
 public class GenericMethodDemo {
-    public static &lt;T&gt; void printItems(T[] items) {          // slide example
-        for (T item : items) System.out.print(item + " ");
-        System.out.println();
-    }
-    public static &lt;T extends Comparable&lt;T&gt;&gt; T max(T a, T b) {   // bounded type parameter
-        return a.compareTo(b) &gt;= 0 ? a : b;
-    }
-    public static void main(String[] args) {
-        printItems(new Integer[]{1, 2, 3});
-        printItems(new String[]{"a", "b"});
-        System.out.println(max(10, 20));                       // T inferred as Integer
-        System.out.println(max("apple", "mango"));             // T inferred as String
+    public static &lt;T&gt; void printItems(T[] items) {
+        for (T item : items) {
+            System.out.println(item);
+        }
     }
 }
 </pre>
-<pre class="output">1 2 3
-a b
-20
-mango</pre>
-
 <h3 id="2-4-bounded-type-parameters">2.4 Bounded type parameters</h3>
-<p>Restrict the types that can be used. <code>T extends Number</code> accepts only <code>Number</code> and its subclasses (<code>Integer</code>, <code>Double</code>…). Because the compiler then knows <code>T</code> is a <code>Number</code>, you can call <code>Number</code>'s methods on it. Multiple bounds use <code>&amp;</code>: <code>&lt;T extends Number &amp; Comparable&lt;T&gt;&gt;</code> (class first, then interfaces).</p>
+<p>You can <b>restrict the types</b> that can be passed to a generic class or method using bounded type parameters.</p>
+<pre class="java">
+class ClassName&lt;T extends Number&gt; {
+    private T number;
+}
+</pre>
+<p><b>Example (slides):</b></p>
 <pre class="java">
 public class NumberBox&lt;T extends Number&gt; {
-    private final T number;
-    public NumberBox(T number) { this.number = number; }
-    public double doubled() { return number.doubleValue() * 2; }     // allowed because T is a Number
-    public static void main(String[] args) {
-        System.out.println(new NumberBox&lt;&gt;(21).doubled());
-        System.out.println(new NumberBox&lt;&gt;(1.5).doubled());
-        // new NumberBox&lt;&gt;("text");     // compile error: String is not a Number
+    private T number;
+
+    public T getNumber() {
+        return number;
     }
 }
 </pre>
-<pre class="output">42.0
-3.0</pre>
-
+<p><b>Key point:</b> the class or method only accepts subclasses of <code>Number</code> (e.g. <code>Integer</code>, <code>Double</code>).</p>
 <h3 id="2-5-wildcards">2.5 Wildcards</h3>
-<p>The wildcard <code>?</code> represents an <b>unknown type</b>.</p>
-<table>
-<tr><th>Wildcard</th><th>Meaning</th><th>Use</th></tr>
-<tr><td><code>List&lt;?&gt;</code></td><td><b>Unbounded</b>: a list of anything</td><td>Read as <code>Object</code>; cannot add (except null)</td></tr>
-<tr><td><code>List&lt;? extends Number&gt;</code></td><td><b>Upper bounded</b>: Number or any subclass</td><td><b>Producer</b>: safe to <i>read</i> as Number; cannot add</td></tr>
-<tr><td><code>List&lt;? super Integer&gt;</code></td><td><b>Lower bounded</b>: Integer or any superclass</td><td><b>Consumer</b>: safe to <i>add</i> Integers; reads give Object</td></tr>
-</table>
-<p><b>PECS:</b> <i>Producer Extends, Consumer Super.</i> Wildcards are needed because <code>List&lt;Integer&gt;</code> is <b>not</b> a subtype of <code>List&lt;Number&gt;</code>, even though <code>Integer</code> is a subtype of <code>Number</code> (generics are <b>invariant</b>).</p>
-<pre class="java">class Box&lt;T&gt; {
-    private T item;
-    Box(T item) { this.item = item; }
-    T get() { return item; }
-    void set(T item) { this.item = item; }
-}
-public class WildcardDemo {
-    static double doubled(Box&lt;? extends Number&gt; b) {          // reads Numbers
-        return b.get().doubleValue() * 2;
-    }
-    static void putInt(Box&lt;? super Integer&gt; b) {              // writes Integers
-        b.set(5);
-    }
-    static void show(Box&lt;?&gt; b) { System.out.println(b.get()); }
-    public static void main(String[] args) {
-        System.out.println(doubled(new Box&lt;Integer&gt;(21)));    // Box&lt;Integer&gt; accepted
-        System.out.println(doubled(new Box&lt;Double&gt;(1.5)));    // Box&lt;Double&gt; accepted
-        Box&lt;Number&gt; nb = new Box&lt;Number&gt;(0.5);
-        putInt(nb);                                           // Box&lt;Number&gt; is a valid "super of Integer"
-        show(nb);
-    }
+<p>Wildcards represent <b>unknown types</b> in generics.</p>
+<ol>
+<li><code>?</code> <b>(unbounded wildcard):</b> accepts any type.</li>
+<li><code>? extends Type</code> <b>(upper bounded wildcard):</b> accepts a type that is a subclass of <code>Type</code>.</li>
+<li><code>? super Type</code> <b>(lower bounded wildcard):</b> accepts a type that is a superclass of <code>Type</code>.</li>
+</ol>
+<pre class="java">
+public void processList(List&lt;?&gt; list) { ... }                 // Unbounded wildcard
+public void processList(List&lt;? extends Number&gt; list) { ... } // Upper bounded wildcard
+public void processList(List&lt;? super Integer&gt; list) { ... }  // Lower bounded wildcard
+</pre>
+<h3 id="2-6-generic-collections-example-with-list">2.6 Generic collections (example with List)</h3>
+<p>The Java Collections Framework uses generics for type-safe collections.</p>
+<pre class="java">
+List&lt;String&gt; stringList = new ArrayList&lt;&gt;();
+stringList.add("Hello");
+stringList.add("World");
+
+for (String s : stringList) {
+    System.out.println(s);
 }
 </pre>
-<pre class="output">42.0
-3.0
-5</pre>
-
-<h3 id="2-6-generic-interfaces">2.6 Generic interfaces</h3>
+<p><b>Key benefits:</b> prevents adding objects of incorrect types; eliminates the need for typecasting when retrieving elements. (The Collection Framework itself is outside your syllabus.)</p>
+<h3 id="2-7-generic-interfaces">2.7 Generic interfaces</h3>
+<p><b>Generic interfaces</b> are interfaces that can accept type parameters.</p>
 <pre class="java">
-interface Container&lt;T&gt; { void set(T item); T get(); }
+interface Container&lt;T&gt; {
+    void set(T item);
+    T get();
+}
+
 class GenericContainer&lt;T&gt; implements Container&lt;T&gt; {
     private T item;
-    public void set(T item) { this.item = item; }
-    public T get() { return item; }
-}
-class StringContainer implements Container&lt;String&gt; {           // fixes the type parameter
-    private String item = "";
-    public void set(String item) { this.item = item.trim(); }
-    public String get() { return item; }
-}
-public class GenericInterfaceDemo {
-    public static void main(String[] args) {
-        Container&lt;Integer&gt; c = new GenericContainer&lt;&gt;();
-        c.set(99);
-        Container&lt;String&gt; s = new StringContainer();
-        s.set("  hi  ");
-        System.out.println(c.get() + " " + s.get());
-    }
-}
-</pre>
-<pre class="output">99 hi</pre>
 
-<h3 id="2-7-type-erasure">2.7 Type erasure</h3>
-<p>Generics exist only at <b>compile time</b>. The compiler checks the types, <b>inserts casts</b>, and then <b>erases</b> the type parameters: <code>T</code> becomes <code>Object</code> (or its bound, e.g. <code>Number</code>), and <code>List&lt;String&gt;</code> becomes the raw <code>List</code> in bytecode. This keeps <b>backward compatibility</b> with pre-Java-5 code. For overridden generic methods the compiler also generates <b>bridge methods</b>.</p>
-<pre class="java">class Box&lt;T&gt; {
-    private T item;
-    Box(T item) { this.item = item; }
-    T get() { return item; }
-    void set(T item) { this.item = item; }
-}
-public class ErasureDemo {
-    public static void main(String[] args) {
-        Box&lt;String&gt; a = new Box&lt;&gt;("text");
-        Box&lt;Integer&gt; b = new Box&lt;&gt;(1);
-        System.out.println(a.getClass() == b.getClass());   // same class at run time: type info erased
-        // if (a instanceof Box&lt;String&gt;) { }                // compile-time error
+    public void set(T item) {
+        this.item = item;
+    }
+
+    public T get() {
+        return item;
     }
 }
 </pre>
-<pre class="output">true</pre>
-<h3 id="2-8-limitations-of-generics">2.8 Limitations of generics</h3>
+<h3 id="2-8-type-erasure">2.8 Type erasure</h3>
 <ul>
-<li><b>No primitives:</b> <code>List&lt;int&gt;</code> is illegal. Use wrappers: <code>List&lt;Integer&gt;</code> (autoboxing does the conversion).</li>
-<li><b>No generic arrays:</b> <code>new T[10]</code> and <code>new List&lt;String&gt;[10]</code> are illegal.</li>
-<li><b>No <code>new T()</code></b> and no <code>T.class</code>, since <code>T</code> does not exist at run time.</li>
-<li><b>No <code>instanceof</code> with parameterised types:</b> <code>x instanceof List&lt;String&gt;</code>. Use <code>List&lt;?&gt;</code>.</li>
-<li><b>Static members</b> cannot use the class's type parameter, and a generic class cannot extend <code>Throwable</code>.</li>
-<li><b>Type information is erased</b>, which limits reflection on generic types.</li>
+<li>During runtime, Java <b>removes all generic type information</b> and replaces it with raw types.</li>
+<li>Ensures <b>backward compatibility</b> with legacy code.</li>
+<li>You <b>can't use generic types for creating new objects or checking the instance at runtime</b>.</li>
 </ul>
-<h3 id="2-9-generics-and-the-collections">2.9 Generics and the collections</h3>
-<p>The Java collections use generics for type-safe containers: <code>List&lt;String&gt; l = new ArrayList&lt;&gt;();</code> prevents adding objects of the wrong type and removes the need for casts when retrieving. (The Collection Framework itself is outside your syllabus; here <code>List</code> is used only to show generics at work.)</p>
+<pre class="java">
+List&lt;String&gt; list = new ArrayList&lt;&gt;();
+if (list instanceof ArrayList&lt;String&gt;) { // Compile-time error
+
+}
+</pre>
+<h3 id="2-9-limitations-of-generics">2.9 Limitations of generics</h3>
+<ul>
+<li><b>Primitive types not supported:</b> generics work only with objects, not primitives (<code>int</code>, <code>char</code>): <code>List&lt;int&gt; list = new ArrayList&lt;&gt;();</code> is a compile-time error.</li>
+<li><b>No generic arrays:</b> you cannot create arrays of generic types.</li>
+<li><b>Type erasure:</b> generic type information is erased at runtime, limiting reflection on generic types.</li>
+</ul>
+<p><b>Summary (slides):</b> generics provide type safety and reusability; generic classes, methods and interfaces allow flexible code; bounded types and wildcards enhance control over type parameters; understand the limitations (like type erasure).</p>
 
 <h2 id="3-defensive-and-secure-programming">3. Defensive and secure programming</h2>
-<span class="tags"><span class="tag">Endsem 2025 · Q3c</span><span class="tag">Midsem Jun 2026 · Q5b</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-defensive">Defensive programming and secure software design</a></p>
-<div class="box def"><span class="lbl">Definitions (slides)</span><b>Defensive programming</b> is the practice of ensuring software <b>continues to function correctly under unforeseen circumstances</b>: anticipate errors and handle them gracefully, assuming things <i>can</i> go wrong (invalid input, unavailable resources, system failures). <b>Secure programming</b> is writing code that <b>protects software from vulnerabilities and threats</b> such as hacking and data breaches: identify and remove security flaws and prevent attacks such as buffer overflows, SQL injection and cross-site scripting (XSS).</div>
-<h3 id="3-1-goals">3.1 Goals</h3>
+<span class="tags"><span class="tag">Endsem 2025 · Q3c</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-defensive">Defensive programming and secure software design</a></p>
+<div class="box def"><span class="lbl">Definitions (slides)</span><b>Defensive programming</b> is a practice aimed at ensuring software <b>continues to function correctly under unforeseen circumstances</b>. The goal is to anticipate errors and handle them gracefully. <b>Secure programming</b> focuses on writing code that <b>protects software from vulnerabilities and threats</b> such as hacking, data breaches and other security risks.</div>
 <ul>
-<li><b>Reliability:</b> code works even when unexpected issues arise.</li>
-<li><b>Security:</b> code resists external threats and attacks.</li>
-<li><b>Maintainability:</b> defensive, secure code is easier to understand and maintain.</li>
+<li>Defensive: write code that is <b>robust, resilient and predictable</b>. Assume that things can go wrong: invalid input, resource unavailability or system failures.</li>
+<li>Secure: <b>identify and eliminate potential security flaws</b>. Prevent malicious attacks such as <b>buffer overflows, SQL injection and cross-site scripting (XSS)</b>.</li>
 </ul>
-<p><b>Key principles:</b> validate inputs, handle errors properly, anticipate failures and design code that can recover.</p>
-<h3 id="3-2-input-validation">3.2 Input validation</h3>
-<p>Never trust data from outside your code (users, files, networks, other methods). Check that input is <b>valid, safe and expected</b> before processing it.</p>
+<h3 id="3-1-goals">3.1 Goals</h3>
 <ol>
-<li><b>Sanitize input:</b> remove or escape characters that could cause harm.</li>
-<li><b>Whitelist:</b> accept only input matching a predefined pattern (better than trying to blacklist bad input).</li>
-<li><b>Limit input size:</b> prevents memory exhaustion and buffer overflow.</li>
+<li><b>Reliability:</b> code should work even when unexpected issues arise.</li>
+<li><b>Security:</b> code should be protected from external threats and attacks.</li>
+<li><b>Maintainability:</b> defensive and secure code is easier to understand and maintain.</li>
 </ol>
-<pre class="java">public class Validate {
-    static void setAge(int userAge) {
-        if (userAge &lt; 0 || userAge &gt; 120) throw new IllegalArgumentException("Invalid age");   // slide example
-    }
-    static boolean allowed(char c) {                                      // whitelist: letters, digits, underscore
-        return (c &gt;= 'a' &amp;&amp; c &lt;= 'z') || (c &gt;= 'A' &amp;&amp; c &lt;= 'Z') || (c &gt;= '0' &amp;&amp; c &lt;= '9') || c == '_';
-    }
-    static String username(String raw) {
-        if (raw == null) throw new NullPointerException("username required");   // fail fast on null
-        if (raw.length() &lt; 3 || raw.length() &gt; 15) throw new IllegalArgumentException("Bad username");  // limit size
-        for (int i = 0; i &lt; raw.length(); i++)
-            if (!allowed(raw.charAt(i))) throw new IllegalArgumentException("Bad username");            // whitelist
-        return raw;
-    }
-    public static void main(String[] args) {
-        System.out.println(username("asha_21"));
-        try { setAge(200); } catch (IllegalArgumentException e) { System.out.println("Rejected: " + e.getMessage()); }
-        try { username("bad name!"); } catch (IllegalArgumentException e) { System.out.println("Rejected: " + e.getMessage()); }
-    }
+<p><b>Key principles:</b> validate inputs and handle errors properly; anticipate failures and design code that can recover.</p>
+<h3 id="3-2-input-validation">3.2 Input validation</h3>
+<p>Input validation is the process of ensuring that input data is <b>valid, safe and expected</b> before processing it.</p>
+<ol>
+<li><b>Sanitise user input:</b> remove or escape special characters that could cause harm.</li>
+<li><b>Use whitelisting:</b> accept only input that matches predefined acceptable patterns.</li>
+<li><b>Limit input size:</b> prevent buffer overflows and memory exhaustion.</li>
+</ol>
+<pre class="java">
+if (userAge &lt; 0 || userAge &gt; 120) {
+    throw new IllegalArgumentException("Invalid age");
 }
 </pre>
-<pre class="output">asha_21
-Rejected: Invalid age
-Rejected: Bad username</pre>
 <h3 id="3-3-error-handling-and-exception-management">3.3 Error handling and exception management</h3>
-<ul>
-<li><b>Catch specific exceptions</b>, not the generic <code>Exception</code>.</li>
-<li><b>Fail safe:</b> leave the system in a safe state after a failure (roll back, release locks).</li>
-<li><b>Use <code>finally</code></b> (or try-with-resources) so cleanup always runs.</li>
-<li>Do not leak internals: show users a friendly message and log the details privately (stack traces can reveal paths and structure to attackers).</li>
-</ul>
+<p><b>Principle:</b> handle errors gracefully to avoid unexpected crashes or failures.</p>
+<ol>
+<li><b>Catch exceptions properly:</b> avoid catching generic exceptions like <code>Exception</code>; catch specific ones.</li>
+<li><b>Fail safe:</b> ensure the system remains in a safe state after a failure.</li>
+<li><b>Use the <code>finally</code> block:</b> ensure important cleanup code always runs (e.g. closing resources).</li>
+</ol>
+<pre class="java">
+try {
+    // risky code
+} catch (IOException e) {
+    // handle specific exception
+} finally {
+    // cleanup code
+}
+</pre>
 <h3 id="3-4-secure-coding-techniques">3.4 Secure coding techniques</h3>
-<table>
-<tr><th>Technique</th><th>Meaning</th></tr>
-<tr><td>Avoid hard-coded credentials</td><td>Never put passwords or API keys in source code. Read them from the environment or a secrets store: <code>System.getenv("DB_PASSWORD")</code> rather than <code>"123456"</code>.</td></tr>
-<tr><td>Strong encryption</td><td>Encrypt sensitive data <b>in transit</b> (TLS) and <b>at rest</b>. Hash passwords with a salted, slow algorithm, never store plain text.</td></tr>
-<tr><td>Authentication and authorization</td><td>Verify <i>who</i> the user is, then check <i>what</i> they may do, on every request.</td></tr>
-<tr><td>Secure session management</td><td>Strong random tokens, expiry on logout and timeout.</td></tr>
-</table>
+<ol>
+<li><b>Avoid hardcoded credentials:</b> never hardcode passwords, API keys or sensitive data in your code.</li>
+<li><b>Use strong encryption:</b> encrypt sensitive data both in transit and at rest.</li>
+<li><b>Implement authentication and authorization:</b> always verify user identity and permissions.</li>
+<li><b>Secure session management:</b> protect sessions using strong tokens, and expire them when necessary.</li>
+</ol>
+<pre class="java">
+// BAD: Hardcoded password
+String password = "123456";
+
+// BETTER: Use environment variables
+String password = System.getenv("DB_PASSWORD");
+</pre>
 <h3 id="3-5-common-security-vulnerabilities">3.5 Common security vulnerabilities</h3>
 <table>
-<tr><th>Vulnerability</th><th>What happens</th><th>Prevention</th></tr>
-<tr><td><b>SQL injection</b></td><td>Attacker's input becomes part of the SQL command (<code>' OR '1'='1</code>)</td><td><b>Prepared statements</b> with parameters</td></tr>
-<tr><td><b>Cross-site scripting (XSS)</b></td><td>Malicious script injected into a page shown to other users</td><td><b>Escape</b> user input before rendering it in HTML</td></tr>
-<tr><td><b>Buffer overflow</b></td><td>Writing past a buffer's end corrupts memory or runs attacker code</td><td>Validate lengths. <b>Java itself prevents it</b> with array bounds checks</td></tr>
+<tr><th>Vulnerability</th><th>Description (slides)</th><th>Prevention (slides)</th></tr>
+<tr><td><b>SQL injection</b></td><td>Attackers manipulate SQL queries by injecting malicious code into user input</td><td>Use <b>prepared statements with parameterised queries</b></td></tr>
+<tr><td><b>Cross-site scripting (XSS)</b></td><td>Attackers inject malicious scripts into web pages viewed by other users</td><td>Always <b>escape user input</b> when rendering it in HTML</td></tr>
+<tr><td><b>Buffer overflow</b></td><td>Attackers overflow a buffer with data, causing code execution or system crashes</td><td><b>Validate input length</b> and use safe memory functions (e.g. <code>strncpy()</code> instead of <code>strcpy()</code> in C)</td></tr>
 </table>
 <pre class="java">
-// VULNERABLE: user input concatenated into the query
-String q = "SELECT * FROM users WHERE name = '" + userInput + "'";
-
-// SAFE: parameterised query, input is treated as data, never as SQL
 PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE id = ?");
 stmt.setInt(1, userId);
-ResultSet rs = stmt.executeQuery();
+
+String safeOutput = StringEscapeUtils.escapeHtml4(userInput);   // XSS prevention
 </pre>
 <h3 id="3-6-principles-of-secure-code-design">3.6 Principles of secure code design</h3>
-<ul>
-<li><b>Secure by design:</b> think about security from the start, not as an afterthought.</li>
-<li><b>Least privilege:</b> give users and processes only the permissions they need.</li>
-<li><b>Defence in depth:</b> several layers (firewall, encryption, authentication, validation) so one failure is not fatal.</li>
-<li><b>Fail securely:</b> on failure, deny access and do not leave the system open.</li>
-</ul>
+<p><b>Secure by design:</b> always design your code with security in mind from the start, rather than adding security as an afterthought.</p>
+<ol>
+<li><b>Least privilege:</b> grant the minimum necessary permissions to users and processes.</li>
+<li><b>Defence in depth:</b> use multiple layers of security (firewalls, encryption, authentication, etc.).</li>
+<li><b>Fail securely:</b> in case of failure, do not leave the system in an insecure state.</li>
+</ol>
 <h3 id="3-7-defensive-programming-best-practices">3.7 Defensive programming best practices</h3>
-<ul>
-<li><b>Prefer immutable objects</b> (<code>private final</code> fields, no setters) to avoid unexpected side effects. <b>Defensive copies</b> of mutable parameters and return values (Unit 2).</li>
-<li><b>Avoid global state</b> (mutable static variables), which causes hidden interactions.</li>
-<li><b>Fail fast:</b> reject bad data at the entry point (null and argument checks).</li>
-<li>Use <code>private</code> by default, <code>final</code> where possible, and program to interfaces.</li>
-<li>Never ignore return values or swallow exceptions with empty <code>catch</code> blocks.</li>
-</ul>
+<ol>
+<li><b>Immutable objects:</b> prefer immutability to reduce unexpected side effects.</li>
+<li><b>Avoid global state:</b> reduce the use of global variables to prevent unexpected interactions.</li>
+</ol>
+<p>(The slides also list "code assertions"; assertions were removed from your syllabus.)</p>
 <pre class="java">
-public class ImmutablePerson {                       // slide example
+public class ImmutablePerson {
     private final String name;
     private final int age;
+
     public ImmutablePerson(String name, int age) {
-        if (age &lt; 0) throw new IllegalArgumentException("age");     // validate in the constructor
-        this.name = name; this.age = age;
+        this.name = name;
+        this.age = age;
     }
-    public String getName() { return name; }         // no setters, only getters
-    public int getAge()     { return age; }
+
+    // No setters, only getters
 }
 </pre>
+<p><b>Summary (slides):</b> defensive programming keeps code robust in unexpected situations; secure programming protects applications from vulnerabilities and attacks; use input validation, error handling and least privilege for reliability and security.</p>
 
 <h2 id="4-exception-handling">4. Exception handling</h2>
 <span class="tags"><span class="tag">Endsem 2025 · Q3a</span><span class="tag">Endsem 2024 · Q2b</span><span class="tag">Endsem 2026 · Q2b</span><span class="tag">Midsem Jun 2026 · Q5b</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-exc-basic">Exception handling: try, catch, throw, throws, finally</a> · <a href="#q-exc-aioobe">ArrayIndexOutOfBounds program; checked vs unchecked exceptions</a> · <a href="#q-exc-multi">Multiple catch, finally and a user-defined exception</a> · <a href="#q-exc-file">Exception handling for a file-processing application</a></p>
-<div class="box def"><span class="lbl">Definition (slides)</span><b>Exception handling</b> is a mechanism to handle <b>runtime errors</b> in Java so that the program can deal with unexpected situations <b>without crashing</b>. An <b>exception</b> is an event that disrupts the normal flow of the program. When one occurs inside a method, the method creates an <b>exception object</b> and <b>throws</b> it to the runtime, which looks for a matching <b>handler</b>.</div>
-<h3 id="4-1-exception-hierarchy">4.1 Exception hierarchy</h3>
+<div class="box def"><span class="lbl">Definition (slides)</span><b>Exception handling</b> is a mechanism to handle <b>runtime errors</b> in Java, ensuring the program can deal with unexpected situations <b>without crashing</b>. Exceptions represent errors or unexpected events that can disrupt program flow. Proper handling ensures smoother program execution and user experience.</div>
+<h3 id="4-1-types-of-exceptions">4.1 Types of exceptions</h3>
+<table>
+<tr><th>Type</th><th>Description (slides)</th><th>Examples</th></tr>
+<tr><td><b>Checked exceptions</b></td><td>Must be handled explicitly (either with a try-catch block or declared using <code>throws</code>); occur at compile-time</td><td><code>IOException</code>, <code>SQLException</code></td></tr>
+<tr><td><b>Unchecked exceptions</b></td><td>Do not need explicit handling; occur at runtime</td><td><code>NullPointerException</code>, <code>ArrayIndexOutOfBoundsException</code></td></tr>
+<tr><td><b>Errors</b></td><td>Indicate serious problems that are typically not handled by applications</td><td><code>OutOfMemoryError</code>, <code>StackOverflowError</code></td></tr>
+</table>
+<h3 id="4-2-exception-hierarchy">4.2 Exception hierarchy</h3>
 <figure>
-<svg viewBox="0 0 700 330" width="700" role="img" aria-label="Java exception hierarchy">
- <rect class="s" x="290" y="10" width="120" height="34" rx="4"/><text class="h" x="350" y="32" text-anchor="middle">Throwable</text>
- <rect class="b" x="130" y="90" width="120" height="34" rx="4"/><text class="h" x="190" y="112" text-anchor="middle">Exception</text>
- <rect class="b" x="460" y="90" width="120" height="34" rx="4"/><text class="h" x="520" y="112" text-anchor="middle">Error</text>
- <path class="l" d="M190 90V67H350V46"/><path class="l" d="M520 90V67H350"/><polygon class="b" points="350,44 342,60 358,60"/>
- <rect class="s" x="20" y="180" width="200" height="60" rx="4"/><text class="h" x="120" y="202" text-anchor="middle">Checked exceptions</text><text class="sm" x="120" y="220" text-anchor="middle">IOException, SQLException,</text><text class="sm" x="120" y="233" text-anchor="middle">ClassNotFoundException</text>
- <rect class="b" x="250" y="180" width="170" height="34" rx="4"/><text class="h" x="335" y="202" text-anchor="middle">RuntimeException</text>
- <path class="l" d="M120 180V152H190V126"/><path class="l" d="M335 180V152H190"/><polygon class="b" points="190,124 182,140 198,140"/>
- <rect class="s" x="230" y="262" width="210" height="58" rx="4"/><text class="h" x="335" y="282" text-anchor="middle">Unchecked exceptions</text><text class="sm" x="335" y="298" text-anchor="middle">NullPointerException, ArithmeticException,</text><text class="sm" x="335" y="311" text-anchor="middle">ArrayIndexOutOfBoundsException</text>
- <path class="l" d="M335 262V216"/>
- <rect class="s" x="470" y="180" width="200" height="60" rx="4"/><text class="h" x="570" y="202" text-anchor="middle">Errors (unrecoverable)</text><text class="sm" x="570" y="220" text-anchor="middle">OutOfMemoryError,</text><text class="sm" x="570" y="233" text-anchor="middle">StackOverflowError</text>
- <path class="l" d="M570 180V126"/>
+<svg viewBox="0 0 640 250" width="640" role="img" aria-label="Java exception hierarchy">
+ <rect class="s" x="260" y="10" width="120" height="34" rx="4"/><text class="h" x="320" y="32" text-anchor="middle">Throwable</text>
+ <rect class="b" x="110" y="90" width="120" height="34" rx="4"/><text class="h" x="170" y="112" text-anchor="middle">Exception</text>
+ <rect class="b" x="430" y="90" width="120" height="34" rx="4"/><text class="h" x="490" y="112" text-anchor="middle">Error</text>
+ <path class="l" d="M170 90V67H320V46"/><path class="l" d="M490 90V67H320"/><polygon class="b" points="320,44 312,60 328,60"/>
+ <rect class="s" x="10" y="180" width="170" height="44" rx="4"/><text class="h" x="95" y="206" text-anchor="middle">Checked Exceptions</text>
+ <rect class="s" x="200" y="180" width="230" height="44" rx="4"/><text class="h" x="315" y="198" text-anchor="middle">Unchecked Exceptions</text><text class="sm" x="315" y="214" text-anchor="middle">(RuntimeException)</text>
+ <path class="l" d="M95 180V152H170V126"/><path class="l" d="M315 180V152H170"/><polygon class="b" points="170,124 162,140 178,140"/>
 </svg></figure>
-<h3 id="4-2-types-of-exceptions">4.2 Types of exceptions</h3>
-<table>
-<tr><th>Basis</th><th>Checked exceptions</th><th>Unchecked exceptions</th><th>Errors</th></tr>
-<tr><td>Superclass</td><td><code>Exception</code> (but not <code>RuntimeException</code>)</td><td><code>RuntimeException</code></td><td><code>Error</code></td></tr>
-<tr><td>Checked by</td><td><b>Compiler</b> (compile time)</td><td>Not checked by the compiler</td><td>Not checked</td></tr>
-<tr><td>Handling</td><td><b>Must</b> be caught or declared with <code>throws</code></td><td>Optional</td><td>Should not be handled</td></tr>
-<tr><td>Cause</td><td>External conditions the program should anticipate (missing file, network, database)</td><td>Programming mistakes (null, bad index, bad cast)</td><td>Serious JVM or system problems</td></tr>
-<tr><td>Examples</td><td><code>IOException</code>, <code>SQLException</code>, <code>FileNotFoundException</code></td><td><code>NullPointerException</code>, <code>ArrayIndexOutOfBoundsException</code>, <code>ArithmeticException</code>, <code>NumberFormatException</code>, <code>ClassCastException</code></td><td><code>OutOfMemoryError</code>, <code>StackOverflowError</code></td></tr>
-</table>
-<div class="box note"><span class="lbl">Wording</span>The slides say checked exceptions "occur at compile time". More precisely, the <b>compiler checks</b> that they are handled, but they are <b>thrown at run time</b> like all exceptions.</div>
-
-<h3 id="4-3-try-catch-finally">4.3 <code>try</code>, <code>catch</code>, <code>finally</code></h3>
-<ul>
-<li><code>try</code> encloses the code that might throw.</li>
-<li><code>catch (ExceptionType e)</code> handles that type (and its subclasses). The exception <b>object</b> <code>e</code> carries <code>getMessage()</code> and <code>printStackTrace()</code>.</li>
-<li><code>finally</code> contains <b>cleanup code that always runs</b>, whether or not an exception occurred (closing files, connections). The only times it does not run: <code>System.exit()</code> or a JVM crash. A <code>try</code> needs at least one <code>catch</code> or a <code>finally</code>.</li>
-</ul>
+<p><b>Key points:</b> <code>Exception</code> is the superclass for all exceptions. <code>Error</code> is used for serious system-level issues, not meant to be caught by typical applications.</p>
+<h3 id="4-3-the-try-catch-block">4.3 The <code>try-catch</code> block</h3>
 <pre class="java">
-public class Flow {
-    static int divide(int a, int b) {
-        try {
-            System.out.println("try: dividing");
-            return a / b;
-        } catch (ArithmeticException e) {
-            System.out.println("catch: " + e.getMessage());
-            return -1;
-        } finally {
-            System.out.println("finally: always runs");
-        }
-    }
-    public static void main(String[] args) {
-        System.out.println(divide(10, 2));
-        System.out.println(divide(10, 0));
-    }
+try {
+    // Code that might throw an exception
+} catch (ExceptionType e) {
+    // Code to handle the exception
 }
 </pre>
-<pre class="output">try: dividing
-finally: always runs
-5
-try: dividing
-catch: / by zero
-finally: always runs
--1</pre>
-<p><b>Note:</b> the <code>finally</code> block runs <b>before</b> the method actually returns. If <code>finally</code> itself has a <code>return</code>, it overrides the one in <code>try</code>/<code>catch</code> (bad practice).</p>
-<h3 id="4-4-multiple-catch-blocks">4.4 Multiple <code>catch</code> blocks</h3>
 <ul>
-<li>Several catch blocks handle different exception types differently.</li>
-<li>Java checks them <b>in order</b>, and the <b>first matching</b> one runs. So put <b>specific exceptions before general ones</b>. Putting <code>catch (Exception e)</code> first makes the later blocks unreachable, which is a compile error.</li>
-<li><b>Multi-catch</b> (Java 7): <code>catch (IOException | SQLException e)</code> for identical handling. The types must not be related by inheritance.</li>
+<li>The <code>try</code> block contains code that might throw an exception.</li>
+<li>The <code>catch</code> block handles the specific exception type.</li>
 </ul>
-<h3 id="4-5-throw-vs-throws">4.5 <code>throw</code> vs <code>throws</code></h3>
-<table>
-<tr><th><code>throw</code></th><th><code>throws</code></th></tr>
-<tr><td>A <b>statement</b> that actually throws an exception object</td><td>A <b>clause</b> in the method signature that <b>declares</b> possible exceptions</td></tr>
-<tr><td><code>throw new IllegalArgumentException("bad");</code></td><td><code>void readFile() throws IOException, SQLException</code></td></tr>
-<tr><td>Inside the method body</td><td>After the parameter list</td></tr>
-<tr><td>One exception object at a time</td><td>Can list several, comma separated</td></tr>
-<tr><td>Used to <b>raise</b> an exception</td><td>Used to <b>pass the responsibility</b> to the caller</td></tr>
-</table>
-<p>Checked exceptions must be declared or handled. Unchecked ones need no declaration. An uncaught exception <b>propagates up the call stack</b> (stack unwinding) until a handler is found. If none is, the thread terminates and the stack trace is printed.</p>
-<h3 id="4-6-try-with-resources">4.6 Try-with-resources</h3>
-<p>Any object that implements <code>AutoCloseable</code> declared in the <code>try(...)</code> header is <b>closed automatically</b>, in reverse order, even when an exception occurs, with no <code>finally</code> needed. This is the recommended way to handle streams, connections and sockets.</p>
+<h3 id="4-4-the-finally-block">4.4 The <code>finally</code> block</h3>
+<p><code>finally</code> is used to execute important <b>cleanup code</b>, like closing resources, <b>regardless of whether an exception occurred or not</b>. The <code>finally</code> block always executes, whether or not an exception was thrown.</p>
 <pre class="java">
-try (FileInputStream fis = new FileInputStream("file.txt")) {   // slide example
-    // work with the stream
+try {
+    // Risky code
+} catch (Exception e) {
+    // Exception handling
+} finally {
+    // Cleanup code (e.g., closing files or database connections)
+}
+</pre>
+<h3 id="4-5-multiple-catch-blocks">4.5 Multiple <code>catch</code> blocks</h3>
+<p>You can catch multiple exception types using separate catch blocks.</p>
+<pre class="java">
+try {
+    // Risky code
 } catch (IOException e) {
-    e.printStackTrace();
-}                                                                // fis.close() called automatically
+    // Handle IOException
+} catch (SQLException e) {
+    // Handle SQLException
+} catch (Exception e) {
+    // Handle any other exceptions
+}
 </pre>
+<ul>
+<li>Java checks exceptions <b>in the order of the catch blocks</b>.</li>
+<li>Always put <b>more specific exceptions before more general ones</b>.</li>
+</ul>
+<h3 id="4-6-the-throws-keyword">4.6 The <code>throws</code> keyword</h3>
+<p>The <code>throws</code> keyword is used to <b>declare</b> that a method might throw one or more exceptions.</p>
+<pre class="java">
+public void readFile() throws IOException {
+    // Code that might throw IOException
+}
+</pre>
+<ul>
+<li>A method can declare <b>multiple exceptions</b> using <code>throws</code>.</li>
+<li><b>Checked exceptions must be declared or handled</b>, while unchecked exceptions do not require declaration.</li>
+</ul>
 <h3 id="4-7-custom-exceptions">4.7 Custom exceptions</h3>
-<p>Extend <code>Exception</code> for a <b>checked</b> custom exception, or <code>RuntimeException</code> for an <b>unchecked</b> one. They give domain-specific, meaningful errors.</p>
+<p>You can create your own exceptions by extending the <code>Exception</code> class (<b>checked</b>) or <code>RuntimeException</code> (<b>unchecked</b>).</p>
 <pre class="java">
-class InvalidAgeException extends Exception {                    // checked, from the slides
-    public InvalidAgeException(String message) { super(message); }
-}
-public class AgeCheck {
-    static void check(int age) throws InvalidAgeException {
-        if (age &lt; 18) throw new InvalidAgeException("Age " + age + " is below 18");
-        System.out.println("Eligible");
-    }
-    public static void main(String[] args) {
-        try { check(20); check(15); }
-        catch (InvalidAgeException e) { System.out.println("Caught: " + e.getMessage()); }
+class InvalidAgeException extends Exception {
+    public InvalidAgeException(String message) {
+        super(message);
     }
 }
 </pre>
-<pre class="output">Eligible
-Caught: Age 15 is below 18</pre>
-<h3 id="4-8-exception-chaining">4.8 Exception chaining</h3>
-<p>Wrap a low-level exception inside a higher-level one to <b>add context while preserving the original cause and its stack trace</b>. Retrieve it with <code>getCause()</code>.</p>
-<pre class="java">
-class DataException extends Exception {
-    DataException(String msg, Throwable cause) { super(msg, cause); }    // chain the cause
-}
-public class Chain {
-    static void load() throws DataException {
-        try { Integer.parseInt("abc"); }
-        catch (NumberFormatException e) { throw new DataException("Error reading config", e); }
-    }
-    public static void main(String[] args) {
-        try { load(); }
-        catch (DataException e) {
-            System.out.println(e.getMessage());
-            System.out.println("Cause: " + e.getCause().getClass().getSimpleName());
-        }
-    }
-}
-</pre>
-<pre class="output">Error reading config
-Cause: NumberFormatException</pre>
-<h3 id="4-9-best-practices-slides">4.9 Best practices (slides)</h3>
+<p><b>Key point:</b> custom exceptions can provide more specific error messages and behaviours tailored to your application.</p>
+<h3 id="4-8-best-practices">4.8 Best practices</h3>
 <ol>
-<li><b>Catch specific exceptions</b>, not generic <code>Exception</code>.</li>
-<li><b>Use <code>finally</code> / try-with-resources</b> to close files and connections.</li>
-<li><b>Avoid empty <code>catch</code> blocks.</b> Handle or at least log the exception.</li>
-<li><b>Use custom exceptions</b> for domain-specific errors.</li>
-<li>Throw early, catch late; do not use exceptions for ordinary control flow; never catch <code>Error</code> or <code>Throwable</code> casually.</li>
+<li><b>Catch specific exceptions:</b> avoid catching generic <code>Exception</code>.</li>
+<li><b>Use <code>finally</code> for cleanup:</b> always close resources like files or database connections in a <code>finally</code> block.</li>
+<li><b>Avoid empty <code>catch</code> blocks:</b> always handle exceptions or log them properly.</li>
+<li><b>Use custom exceptions for domain-specific errors:</b> create meaningful custom exceptions for better error reporting.</li>
 </ol>
-<table>
-<tr><th>Common exception</th><th>Typical cause</th></tr>
-<tr><td><code>NullPointerException</code></td><td>Using a reference that is <code>null</code></td></tr>
-<tr><td><code>ArrayIndexOutOfBoundsException</code></td><td>Index &lt; 0 or ≥ array length</td></tr>
-<tr><td><code>ArithmeticException</code></td><td>Integer division by zero</td></tr>
-<tr><td><code>NumberFormatException</code></td><td><code>Integer.parseInt("abc")</code></td></tr>
-<tr><td><code>ClassCastException</code></td><td>Invalid downcast</td></tr>
-<tr><td><code>FileNotFoundException</code> / <code>IOException</code></td><td>Missing file / I/O failure</td></tr>
-<tr><td><code>IllegalArgumentException</code></td><td>Method received an inappropriate argument</td></tr>
-</table>
+<pre class="java">
+// Bad practice (empty catch block)
+try {
+    // Risky code
+} catch (Exception e) {
+    // Bad: No action or logging
+}
+</pre>
+<h3 id="4-9-exception-chaining">4.9 Exception chaining</h3>
+<p>Exception chaining allows you to <b>wrap one exception within another to provide more context</b>.</p>
+<pre class="java">
+try {
+    // Some code that throws IOException
+} catch (IOException e) {
+    throw new CustomException("Error reading file", e);
+}
+</pre>
+<p><b>Key point:</b> this preserves the original exception's stack trace while adding more context about the error.</p>
+<p><b>Summary (slides):</b> exception handling lets the program deal with unexpected runtime errors gracefully; use try-catch effectively and handle specific exceptions; always clean up resources with <code>finally</code> or try-with-resources (next section); create custom exceptions when needed.</p>
 
 <h2 id="5-i-o-streams">5. I/O streams</h2>
 <span class="tags"><span class="tag">Endsem 2025 · Q1a (iii) Character stream</span><span class="tag">Endsem 2025 · Q1a (iv) Byte stream</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-streams">Character stream and byte stream</a></p>
-<div class="box def"><span class="lbl">Definition (slides)</span>An <b>I/O stream</b> is an abstraction for handling <b>input (reading)</b> and <b>output (writing)</b> of data. It gives a consistent way to read from a <b>source</b> (file, network, keyboard) and write to a <b>destination</b>. Data flows as a <b>sequence</b>, like water through a pipe.</div>
-<h3 id="5-1-byte-streams-vs-character-streams">5.1 Byte streams vs character streams</h3>
+<div class="box def"><span class="lbl">Definition (slides)</span><b>I/O streams</b> represent an abstract concept in Java for handling <b>input (reading)</b> and <b>output (writing)</b> of data. They provide a consistent way to read data from a source (like a file or network) and write data to a destination.</div>
+<ul>
+<li>Two main types of streams: <code>InputStream</code> (for reading data) and <code>OutputStream</code> (for writing data).</li>
+<li>They can handle <b>byte streams</b> (binary data) and <b>character streams</b> (text data).</li>
+</ul>
+<h3 id="5-1-types-of-i-o-streams">5.1 Types of I/O streams</h3>
 <table>
-<tr><th>Basis</th><th>Byte streams</th><th>Character streams</th></tr>
-<tr><td>Data</td><td>Raw <b>binary</b> data: images, audio, any file</td><td><b>Text</b> data</td></tr>
-<tr><td>Unit</td><td><b>8-bit</b> bytes</td><td><b>16-bit</b> Unicode characters</td></tr>
-<tr><td>Base classes</td><td><code>InputStream</code>, <code>OutputStream</code> (abstract)</td><td><code>Reader</code>, <code>Writer</code> (abstract)</td></tr>
-<tr><td>File classes</td><td><code>FileInputStream</code>, <code>FileOutputStream</code></td><td><code>FileReader</code>, <code>FileWriter</code></td></tr>
-<tr><td>Encoding</td><td>None (no translation)</td><td>Handles character-encoding conversion</td></tr>
-<tr><td>Use for</td><td>Binary files</td><td>Text files</td></tr>
+<tr><th></th><th>Byte streams</th><th>Character streams</th></tr>
+<tr><td>Used for</td><td>Raw <b>binary data</b> (e.g. images, audio files)</td><td><b>Text data</b> (characters)</td></tr>
+<tr><td>Classes</td><td><code>InputStream</code>, <code>OutputStream</code> and their subclasses</td><td><code>Reader</code>, <code>Writer</code> and their subclasses</td></tr>
+<tr><td>Data size</td><td><b>8-bit</b> data</td><td><b>16-bit Unicode</b> data</td></tr>
 </table>
-<h3 id="5-2-the-stream-hierarchy">5.2 The stream hierarchy</h3>
+<p>Character streams are more suited for reading/writing text.</p>
+<h3 id="5-2-the-i-o-stream-hierarchy">5.2 The I/O stream hierarchy</h3>
 <figure>
-<svg viewBox="0 0 720 270" width="720" role="img" aria-label="I/O stream class hierarchy">
- <rect class="s" x="20" y="10" width="150" height="30" rx="4"/><text class="h" x="95" y="30" text-anchor="middle">InputStream</text>
- <rect class="b" x="20" y="60" width="150" height="26" rx="4"/><text x="95" y="78" text-anchor="middle">FileInputStream</text>
- <rect class="b" x="20" y="92" width="150" height="26" rx="4"/><text x="95" y="110" text-anchor="middle">BufferedInputStream</text>
- <rect class="b" x="20" y="124" width="150" height="26" rx="4"/><text x="95" y="142" text-anchor="middle">DataInputStream</text>
- <rect class="b" x="20" y="156" width="150" height="26" rx="4"/><text x="95" y="174" text-anchor="middle">ObjectInputStream</text>
- <rect class="s" x="200" y="10" width="160" height="30" rx="4"/><text class="h" x="280" y="30" text-anchor="middle">OutputStream</text>
- <rect class="b" x="200" y="60" width="160" height="26" rx="4"/><text x="280" y="78" text-anchor="middle">FileOutputStream</text>
- <rect class="b" x="200" y="92" width="160" height="26" rx="4"/><text x="280" y="110" text-anchor="middle">BufferedOutputStream</text>
- <rect class="b" x="200" y="124" width="160" height="26" rx="4"/><text x="280" y="142" text-anchor="middle">DataOutputStream</text>
- <rect class="b" x="200" y="156" width="160" height="26" rx="4"/><text x="280" y="174" text-anchor="middle">ObjectOutputStream</text>
- <rect class="s" x="390" y="10" width="140" height="30" rx="4"/><text class="h" x="460" y="30" text-anchor="middle">Reader</text>
- <rect class="b" x="390" y="60" width="140" height="26" rx="4"/><text x="460" y="78" text-anchor="middle">FileReader</text>
- <rect class="b" x="390" y="92" width="140" height="26" rx="4"/><text x="460" y="110" text-anchor="middle">BufferedReader</text>
- <rect class="b" x="390" y="124" width="140" height="26" rx="4"/><text x="460" y="142" text-anchor="middle">InputStreamReader</text>
- <rect class="s" x="560" y="10" width="140" height="30" rx="4"/><text class="h" x="630" y="30" text-anchor="middle">Writer</text>
- <rect class="b" x="560" y="60" width="140" height="26" rx="4"/><text x="630" y="78" text-anchor="middle">FileWriter</text>
- <rect class="b" x="560" y="92" width="140" height="26" rx="4"/><text x="630" y="110" text-anchor="middle">BufferedWriter</text>
- <rect class="b" x="560" y="124" width="140" height="26" rx="4"/><text x="630" y="142" text-anchor="middle">OutputStreamWriter</text>
- <text class="sm" x="20" y="212">Byte streams (left two columns) · Character streams (right two columns). All four roots are abstract classes.</text>
- <text class="sm" x="20" y="230">Buffered and Data streams are "wrappers": they decorate another stream to add buffering or primitive-type support.</text>
+<svg viewBox="0 0 680 190" width="680" role="img" aria-label="I/O stream hierarchy">
+ <rect class="s" x="10" y="10" width="150" height="30" rx="4"/><text class="h" x="85" y="30" text-anchor="middle">InputStream</text>
+ <rect class="b" x="10" y="50" width="150" height="26" rx="4"/><text x="85" y="68" text-anchor="middle">FileInputStream</text>
+ <rect class="b" x="10" y="82" width="150" height="26" rx="4"/><text x="85" y="100" text-anchor="middle">BufferedInputStream</text>
+ <rect class="b" x="10" y="114" width="150" height="26" rx="4"/><text x="85" y="132" text-anchor="middle">DataInputStream</text>
+ <rect class="s" x="180" y="10" width="160" height="30" rx="4"/><text class="h" x="260" y="30" text-anchor="middle">OutputStream</text>
+ <rect class="b" x="180" y="50" width="160" height="26" rx="4"/><text x="260" y="68" text-anchor="middle">FileOutputStream</text>
+ <rect class="b" x="180" y="82" width="160" height="26" rx="4"/><text x="260" y="100" text-anchor="middle">BufferedOutputStream</text>
+ <rect class="b" x="180" y="114" width="160" height="26" rx="4"/><text x="260" y="132" text-anchor="middle">DataOutputStream</text>
+ <rect class="s" x="360" y="10" width="140" height="30" rx="4"/><text class="h" x="430" y="30" text-anchor="middle">Reader</text>
+ <rect class="b" x="360" y="50" width="140" height="26" rx="4"/><text x="430" y="68" text-anchor="middle">FileReader</text>
+ <rect class="b" x="360" y="82" width="140" height="26" rx="4"/><text x="430" y="100" text-anchor="middle">BufferedReader</text>
+ <rect class="b" x="360" y="114" width="140" height="26" rx="4"/><text x="430" y="132" text-anchor="middle">InputStreamReader</text>
+ <rect class="s" x="520" y="10" width="150" height="30" rx="4"/><text class="h" x="595" y="30" text-anchor="middle">Writer</text>
+ <rect class="b" x="520" y="50" width="150" height="26" rx="4"/><text x="595" y="68" text-anchor="middle">FileWriter</text>
+ <rect class="b" x="520" y="82" width="150" height="26" rx="4"/><text x="595" y="100" text-anchor="middle">BufferedWriter</text>
+ <rect class="b" x="520" y="114" width="150" height="26" rx="4"/><text x="595" y="132" text-anchor="middle">OutputStreamWriter</text>
+ <text class="sm" x="10" y="170">Byte streams (left two columns) · Character streams (right two columns). Subclasses specialise in tasks like buffering or reading from files.</text>
 </svg></figure>
 <h3 id="5-3-byte-streams-inputstream-and-outputstream">5.3 Byte streams: <code>InputStream</code> and <code>OutputStream</code></h3>
 <ul>
-<li><code>InputStream</code> (abstract): <code>read()</code> reads <b>one byte</b> (returns <b>-1</b> at end of stream); <code>read(byte[] b)</code> reads into an array.</li>
-<li><code>OutputStream</code> (abstract): <code>write(int b)</code> writes one byte; <code>write(byte[] b)</code> writes an array; <code>flush()</code>; <code>close()</code>.</li>
+<li><code>InputStream</code> (abstract class): reads raw binary data. <code>read()</code> reads one byte; <code>read(byte[] b)</code> reads data into a byte array.</li>
+<li><code>OutputStream</code> (abstract class): writes raw binary data. <code>write(int b)</code> writes one byte; <code>write(byte[] b)</code> writes an array of bytes.</li>
 </ul>
-<pre class="java">import java.io.*;
-public class ByteCopy {
-    public static void main(String[] args) throws IOException {
-        try (FileOutputStream seed = new FileOutputStream("input.txt")) { seed.write("Hello Java".getBytes()); }
-        try (FileInputStream in = new FileInputStream("input.txt");
-             FileOutputStream out = new FileOutputStream("output.txt")) {
-            int byteData;
-            while ((byteData = in.read()) != -1) out.write(byteData);     // copy byte by byte
-        }
-        try (FileInputStream check = new FileInputStream("output.txt")) {
-            StringBuilder sb = new StringBuilder();
-            int b;
-            while ((b = check.read()) != -1) sb.append((char) b);         // read the copy back
-            System.out.println(sb);
-        }
-    }
+<pre class="java">
+FileInputStream in = new FileInputStream("input.txt");
+FileOutputStream out = new FileOutputStream("output.txt");
+int byteData;
+while ((byteData = in.read()) != -1) {
+    out.write(byteData);
 }
+in.close();
+out.close();
 </pre>
-<pre class="output">Hello Java</pre>
 <h3 id="5-4-character-streams-reader-and-writer">5.4 Character streams: <code>Reader</code> and <code>Writer</code></h3>
 <ul>
-<li><code>Reader</code> (abstract): <code>read()</code> reads one <b>character</b> (-1 at end); <code>read(char[] cbuf)</code>.</li>
-<li><code>Writer</code> (abstract): <code>write(int c)</code>; <code>write(char[] cbuf)</code>; <code>write(String s)</code>.</li>
-<li><code>InputStreamReader</code> / <code>OutputStreamWriter</code> are <b>bridges</b> from byte streams to character streams (with a chosen charset).</li>
+<li><code>Reader</code> (abstract class): reads character data. <code>read()</code> reads one character; <code>read(char[] cbuf)</code> reads data into a character array.</li>
+<li><code>Writer</code> (abstract class): writes character data. <code>write(int c)</code> writes one character; <code>write(char[] cbuf)</code> writes an array of characters.</li>
 </ul>
 <pre class="java">
-import java.io.*;
-public class CharCopy {
-    public static void main(String[] args) throws IOException {
-        try (FileWriter w = new FileWriter("notes.txt")) { w.write("Unicode: नमस्ते\nLine two"); }
-        try (FileReader reader = new FileReader("notes.txt");
-             FileWriter writer = new FileWriter("copy.txt")) {
-            int charData;
-            while ((charData = reader.read()) != -1) writer.write(charData);   // copy character by character
-        }
-        try (FileReader r = new FileReader("copy.txt")) {
-            int ch; StringBuilder sb = new StringBuilder();
-            while ((ch = r.read()) != -1) sb.append((char) ch);
-            System.out.println(sb);
-        }
-    }
+FileReader reader = new FileReader("input.txt");
+FileWriter writer = new FileWriter("output.txt");
+int charData;
+while ((charData = reader.read()) != -1) {
+    writer.write(charData);
 }
+reader.close();
+writer.close();
 </pre>
-<pre class="output">Unicode: नमस्ते
-Line two</pre>
 <h3 id="5-5-buffered-streams">5.5 Buffered streams</h3>
-<p><code>BufferedInputStream</code> / <code>BufferedOutputStream</code> / <code>BufferedReader</code> / <code>BufferedWriter</code> add an in-memory <b>buffer</b> so data is read or written in <b>large chunks</b> instead of one byte or character per system call, which greatly improves performance. <code>BufferedReader</code> also adds <code>readLine()</code> (returns <code>null</code> at the end) and <code>BufferedWriter</code> adds <code>newLine()</code>. Remember to <code>flush()</code> (or close) so buffered data is actually written.</p>
+<ul>
+<li><code>BufferedInputStream</code> and <code>BufferedOutputStream</code> provide a <b>buffering layer</b> to reduce the number of I/O operations by reading/writing <b>chunks</b> of data at a time. This improves performance for large files or repeated I/O operations.</li>
+<li><code>BufferedReader</code> and <code>BufferedWriter</code> buffer characters to improve efficiency when reading/writing large amounts of text data.</li>
+</ul>
 <pre class="java">
-import java.io.*;
-public class BufferedDemo {
-    public static void main(String[] args) throws IOException {
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter("lines.txt"))) {
-            bw.write("first line"); bw.newLine();
-            bw.write("second line"); bw.newLine();
-        }
-        try (BufferedReader reader = new BufferedReader(new FileReader("lines.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) System.out.println(line);
-        }
-    }
+BufferedReader reader = new BufferedReader(new FileReader("input.txt"));
+String line;
+while ((line = reader.readLine()) != null) {
+    System.out.println(line);
 }
+reader.close();
 </pre>
-<pre class="output">first line
-second line</pre>
 <h3 id="5-6-data-streams">5.6 Data streams</h3>
-<p><code>DataOutputStream</code> / <code>DataInputStream</code> read and write <b>primitive types and strings in a platform-independent binary format</b>: <code>writeInt</code>, <code>writeDouble</code>, <code>writeBoolean</code>, <code>writeUTF</code> and the matching <code>readInt()</code> and so on. <b>Read in exactly the same order you wrote.</b></p>
+<p><code>DataInputStream</code> and <code>DataOutputStream</code> read/write <b>primitive data types</b> (e.g. int, float, double) in a <b>platform-independent</b> way. Key methods: <code>readInt()</code>, <code>readDouble()</code>, <code>writeInt()</code>, <code>writeDouble()</code>, etc. They are useful when working with structured binary data.</p>
 <pre class="java">
-import java.io.*;
-public class DataDemo {
-    public static void main(String[] args) throws IOException {
-        try (DataOutputStream dos = new DataOutputStream(new FileOutputStream("data.dat"))) {
-            dos.writeInt(123);
-            dos.writeDouble(45.67);
-            dos.writeUTF("Asha");
-        }
-        try (DataInputStream dis = new DataInputStream(new FileInputStream("data.dat"))) {
-            int i = dis.readInt(); double d = dis.readDouble(); String s = dis.readUTF();   // same order
-            System.out.println(i + " " + d + " " + s);
-        }
-    }
-}
+DataOutputStream dos = new DataOutputStream(new FileOutputStream("data.dat"));
+dos.writeInt(123);
+dos.writeDouble(45.67);
+dos.close();
 </pre>
-<pre class="output">123 45.67 Asha</pre>
 <h3 id="5-7-file-i-o">5.7 File I/O</h3>
 <ul>
-<li><code>FileInputStream</code> / <code>FileOutputStream</code>: read/write <b>bytes</b> to files (binary data).</li>
-<li><code>FileReader</code> / <code>FileWriter</code>: read/write <b>text</b> files. <code>new FileWriter("f.txt", true)</code> <b>appends</b> instead of overwriting.</li>
-<li><code>FileNotFoundException</code> (a checked <code>IOException</code>) is thrown if the file cannot be opened for reading.</li>
+<li><code>FileInputStream</code> and <code>FileOutputStream</code> directly read/write data to/from files.</li>
+<li><code>FileReader</code> and <code>FileWriter</code> simplify working with character data (text files).</li>
+<li>Use <code>FileReader</code>/<code>FileWriter</code> for text data and <code>FileInputStream</code>/<code>FileOutputStream</code> for binary data.</li>
 </ul>
+<pre class="java">
+FileReader fr = new FileReader("input.txt");
+int ch;
+while ((ch = fr.read()) != -1) {
+    System.out.print((char) ch);
+}
+fr.close();
+</pre>
 <h3 id="5-8-standard-i-o-streams">5.8 Standard I/O streams</h3>
 <table>
-<tr><th>Stream</th><th>Meaning</th><th>Type</th></tr>
-<tr><td><code>System.in</code></td><td>Standard input (usually the keyboard)</td><td><code>InputStream</code></td></tr>
-<tr><td><code>System.out</code></td><td>Standard output (usually the console)</td><td><code>PrintStream</code></td></tr>
-<tr><td><code>System.err</code></td><td>Standard error (error messages)</td><td><code>PrintStream</code></td></tr>
+<tr><th>Stream</th><th>Meaning</th></tr>
+<tr><td><code>System.in</code></td><td>Standard input (usually the keyboard)</td></tr>
+<tr><td><code>System.out</code></td><td>Standard output (usually the console)</td></tr>
+<tr><td><code>System.err</code></td><td>Standard error (for error messages)</td></tr>
 </table>
+<p>You can use <code>System.in</code> with a <code>Scanner</code> to read input from the user; <code>System.out.println()</code> writes output to the console.</p>
 <pre class="java">
-import java.util.Scanner;
-public class Hello {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);              // Scanner wraps System.in
-        System.out.println("Enter your name:");
-        String name = sc.nextLine();
-        System.out.println("Hello, " + name);
-    }
+Scanner sc = new Scanner(System.in);
+System.out.println("Enter your name:");
+String name = sc.nextLine();
+System.out.println("Hello, " + name);
+</pre>
+<h3 id="5-9-object-streams">5.9 Object streams</h3>
+<p><code>ObjectInputStream</code> and <code>ObjectOutputStream</code> allow objects to be <b>serialized</b> (converted into byte streams) and <b>deserialized</b> (converted back into objects). <code>writeObject(Object obj)</code> serializes the object and writes it to the stream; <code>readObject()</code> reads the object and deserializes it. Objects must implement the <code>Serializable</code> interface.</p>
+<pre class="java">
+ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("object.dat"));
+oos.writeObject(new Person("John", 25));
+oos.close();
+</pre>
+<h3 id="5-10-closing-streams">5.10 Closing streams</h3>
+<p>It is important to <b>close streams after use</b> to release system resources (like files and network connections). <b>Try-with-resources</b> is a more efficient way: Java automatically closes streams when using the try-with-resources construct.</p>
+<pre class="java">
+try (FileInputStream fis = new FileInputStream("file.txt")) {
+    // Work with the stream
+} catch (IOException e) {
+    e.printStackTrace();
 }
 </pre>
-<h3 id="5-9-object-streams-and-closing-streams">5.9 Object streams and closing streams</h3>
-<p><code>ObjectOutputStream</code> / <code>ObjectInputStream</code> serialize and deserialize whole objects (next section). <b>Always close streams</b> to release OS resources (file handles, sockets) and to flush buffered data. The best way is <b>try-with-resources</b> (section 4.6): streams are closed automatically, even on exceptions.</p>
+<p><b>Summary (slides):</b> choose between byte streams and character streams based on the type of data; use buffered streams to enhance performance and object streams for serializing objects.</p>
 
 <h2 id="6-object-serialization-and-deserialization">6. Object serialization and deserialization</h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q3a</span><span class="tag">Endsem 2026 · Q3b</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-serial">Serialization and deserialization</a></p>
-<div class="box def"><span class="lbl">Definitions (slides)</span><b>Serialization</b> converts an object into a <b>byte stream</b> so it can be stored in a file, sent over a network or kept in memory, while preserving its <b>state</b>. <b>Deserialization</b> is the reverse: rebuilding the object from the byte stream with its original state.</div>
-<figure>
-<svg viewBox="0 0 700 150" width="700" role="img" aria-label="Serialization and deserialization">
- <defs><marker id="sd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
- <rect class="b" x="10" y="40" width="130" height="56" rx="6"/><text class="h" x="75" y="64" text-anchor="middle">Java object</text><text class="sm" x="75" y="82" text-anchor="middle">in JVM memory</text>
- <path class="l" d="M140 56H260" marker-end="url(#sd)"/><text class="sm" x="200" y="48" text-anchor="middle">writeObject()</text>
- <rect class="s" x="262" y="40" width="170" height="56" rx="6"/><text class="h" x="347" y="64" text-anchor="middle">Byte stream</text><text class="sm" x="347" y="82" text-anchor="middle">file · network · database</text>
- <path class="l" d="M432 80H552" marker-end="url(#sd)"/><text class="sm" x="492" y="102" text-anchor="middle">readObject()</text>
- <rect class="b" x="554" y="40" width="130" height="56" rx="6"/><text class="h" x="619" y="64" text-anchor="middle">Java object</text><text class="sm" x="619" y="82" text-anchor="middle">same state, new copy</text>
- <text class="sm" x="150" y="130" text-anchor="middle">SERIALIZATION</text><text class="sm" x="530" y="130" text-anchor="middle">DESERIALIZATION</text>
-</svg></figure>
+<div class="box def"><span class="lbl">Definitions (slides)</span><b>Serialization</b> is the process of converting an object into a <b>byte stream</b> to store it in a file, send it over a network, or save it in memory. It allows objects to be saved and transferred while <b>maintaining their state</b>. <b>Deserialization</b> is the reverse process: converting the byte stream back into a Java object, reconstructed with its original state.</div>
+<ul>
+<li>Serialized objects can be saved to files, sent over networks or stored in databases.</li>
+<li>After deserialization the object can be used like any other Java object. Both processes preserve the object's data.</li>
+</ul>
 <h3 id="6-1-why-use-serialization">6.1 Why use serialization?</h3>
 <ol>
-<li><b>Persistent storage:</b> save object state to files for later use.</li>
+<li><b>Persistent storage:</b> save object states to files for later use.</li>
 <li><b>Communication:</b> send objects over a network or between JVMs.</li>
-<li><b>Caching:</b> store objects temporarily for performance.</li>
-<li><b>Distributed systems:</b> RMI (Remote Method Invocation), session replication, message queues.</li>
-<li>Also: deep copying an object graph, and saving application state (game saves, undo history).</li>
+<li><b>Caching:</b> store objects temporarily in memory for performance optimisation.</li>
+<li><b>Distributed systems:</b> useful in distributed applications like RMI (Remote Method Invocation).</li>
 </ol>
-<h3 id="6-2-steps">6.2 Steps</h3>
-<p><b>Serialize:</b> (1) the class implements <code>Serializable</code> (a <b>marker interface</b>, no methods), (2) create an <code>ObjectOutputStream</code> around a <code>FileOutputStream</code>, (3) call <code>writeObject(obj)</code>. <b>Deserialize:</b> (1) create an <code>ObjectInputStream</code> around a <code>FileInputStream</code>, (2) call <code>readObject()</code>, (3) <b>cast</b> the result to the right class. <code>readObject()</code> throws <code>ClassNotFoundException</code>.</p>
+<h3 id="6-2-how-to-serialize-an-object">6.2 How to serialize an object</h3>
+<ol>
+<li>The class must implement the <code>Serializable</code> interface (a marker interface with no methods).</li>
+<li>Use <code>ObjectOutputStream</code> to write the object to a file or other destination.</li>
+</ol>
 <pre class="java">
 import java.io.*;
+
+class Person implements Serializable {
+    String name;
+    int age;
+
+    Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+}
+
+Person person = new Person("Alice", 30);
+try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("person.ser"))) {
+    oos.writeObject(person);
+} catch (IOException e) {
+    e.printStackTrace();
+}
+</pre>
+<h3 id="6-3-how-to-deserialize-an-object">6.3 How to deserialize an object</h3>
+<ol>
+<li>Use <code>ObjectInputStream</code> to read the object from a file or other source.</li>
+<li>The object is then restored to its previous state.</li>
+</ol>
+<pre class="java">
+try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("person.ser"))) {
+    Person person = (Person) ois.readObject();
+    System.out.println("Name: " + person.name + ", Age: " + person.age);
+} catch (IOException | ClassNotFoundException e) {
+    e.printStackTrace();
+}
+</pre>
+<ul>
+<li>The deserialized object must be <b>cast</b> back to the appropriate class.</li>
+<li>Ensure the class definition is the <b>same as when it was serialized</b>.</li>
+</ul>
+<h3 id="6-4-the-serializable-interface">6.4 The <code>Serializable</code> interface</h3>
+<ul>
+<li>A <b>marker interface</b>: no methods to implement. A class must implement <code>Serializable</code> to enable serialization.</li>
+<li>If a class does not implement it, trying to serialize it throws <code>NotSerializableException</code>.</li>
+<li>All fields of the class must also be serializable, or you must mark non-serializable fields as <code>transient</code>.</li>
+</ul>
+<pre class="java">
+class Employee implements Serializable {
+    // class definition
+}
+</pre>
+<h3 id="6-5-the-transient-keyword">6.5 The <code>transient</code> keyword</h3>
+<p>Fields marked <code>transient</code> are <b>not serialized</b>. Use it when certain fields (e.g. sensitive data like passwords) should not be part of the serialized object. Transient fields are ignored during serialization and will be <code>null</code> or their default value when deserialized.</p>
+<pre class="java">
+class User implements Serializable {
+    String username;
+    transient String password; // Will not be serialized
+
+    User(String username, String password) {
+        this.username = username;
+        this.password = password;
+    }
+}
+</pre>
+<h3 id="6-6-serialversionuid-and-versioning">6.6 <code>serialVersionUID</code> and versioning</h3>
+<ul>
+<li><code>serialVersionUID</code> is a <b>unique identifier for each serializable class</b> that ensures class consistency during serialization and deserialization. It helps avoid <code>InvalidClassException</code> when class definitions change over time.</li>
+<li>If not explicitly declared, Java automatically generates a default one, which can cause compatibility issues when classes evolve. <b>Always explicitly declare it</b> for stability across versions.</li>
+</ul>
+<pre class="java">
 class Employee implements Serializable {
     private static final long serialVersionUID = 1L;
-    int id; String name; double salary;
-    transient String password;                    // will NOT be serialized
-    Employee(int id, String name, double salary, String password) {
-        this.id = id; this.name = name; this.salary = salary; this.password = password;
-    }
-    @Override public String toString() { return "Employee{id=" + id + ", name=" + name + ", salary=" + salary + ", password=" + password + "}"; }
-}
-public class SerializeDemo {
-    public static void main(String[] args) {
-        Employee e = new Employee(101, "Asha", 55000.0, "secret");
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("emp.ser"))) {
-            oos.writeObject(e);                                    // SERIALIZE
-            System.out.println("Serialized : " + e);
-        } catch (IOException ex) { ex.printStackTrace(); }
-
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("emp.ser"))) {
-            Employee copy = (Employee) ois.readObject();           // DESERIALIZE (cast required)
-            System.out.println("Deserialized: " + copy);
-        } catch (IOException | ClassNotFoundException ex) { ex.printStackTrace(); }
-    }
+    // class definition
 }
 </pre>
-<pre class="output">Serialized : Employee{id=101, name=Asha, salary=55000.0, password=secret}
-Deserialized: Employee{id=101, name=Asha, salary=55000.0, password=null}</pre>
-<p><b>Reading the output:</b> everything came back except <code>password</code>, which was <code>transient</code>, so it is restored as the default value <code>null</code>.</p>
-<h3 id="6-3-the-serializable-interface">6.3 The <code>Serializable</code> interface</h3>
-<ul>
-<li>A <b>marker interface</b>: it only flags the class as serializable.</li>
-<li>If a class does not implement it, <code>writeObject</code> throws <code>NotSerializableException</code>.</li>
-<li><b>All fields</b> must be serializable (primitives, Strings and serializable objects), or be marked <code>transient</code>. An object graph is serialized recursively, so every object reachable from the root must be serializable.</li>
-<li><b>Static fields are not serialized</b> (they belong to the class, not the object).</li>
-<li><b>Inheritance:</b> if a class is serializable, so are its subclasses. If a <i>superclass is not</i> serializable, its fields are not saved, and on deserialization its <b>no-argument constructor runs</b> to initialise them (it must exist and be accessible).</li>
-<li>Deserialization <b>does not call the constructor</b> of the serializable class.</li>
-</ul>
-<h3 id="6-4-the-transient-keyword">6.4 The <code>transient</code> keyword</h3>
-<p>A <code>transient</code> field is <b>skipped during serialization</b>. Use it for sensitive data (passwords, keys) or derived/cached values and non-serializable members (threads, connections). After deserialization it holds its default value (<code>null</code>, <code>0</code>, <code>false</code>).</p>
-<h3 id="6-5-serialversionuid-and-versioning">6.5 <code>serialVersionUID</code> and versioning</h3>
-<p><code>private static final long serialVersionUID</code> is a <b>version stamp</b> of the class. When deserializing, Java compares the stream's UID with the current class's UID. If they <b>differ</b>, an <code>InvalidClassException</code> is thrown. If you do not declare it, Java <b>generates one automatically from the class structure</b>, so even a harmless change (adding a method) can make old data unreadable. <b>Always declare it explicitly.</b></p>
-<p><b>Versioning strategy:</b> keep the same UID for compatible changes (new fields get default values when reading old data); change the UID only for incompatible changes. For finer control, implement custom <code>readObject()</code>/<code>writeObject()</code>.</p>
-<h3 id="6-6-custom-serialization">6.6 Custom serialization</h3>
-<p>Add <b>private</b> methods <code>writeObject(ObjectOutputStream)</code> and <code>readObject(ObjectInputStream)</code> to customise what is written, for example to <b>encrypt a sensitive field</b> or to save a <code>transient</code> field in a different form. Call <code>defaultWriteObject()</code> / <code>defaultReadObject()</code> first to handle the normal fields.</p>
+<p><b>Versioning:</b> when a class evolves (e.g. new fields are added), older serialized objects might not match the current class structure. To manage this, maintain a consistent <code>serialVersionUID</code>. Strategies: (1) use default values for new fields when deserializing older objects; (2) implement custom <code>readObject()</code> and <code>writeObject()</code> methods for backward compatibility.</p>
 <pre class="java">
-import java.io.*;
-class Account implements Serializable {
-    private static final long serialVersionUID = 1L;
-    String user;
-    transient String password;
-    Account(String user, String password) { this.user = user; this.password = password; }
-
-    private void writeObject(ObjectOutputStream oos) throws IOException {
-        oos.defaultWriteObject();                                   // normal fields
-        oos.writeObject(new StringBuilder(password).reverse().toString());   // "encrypt" (toy) the transient field
-    }
-    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
-        ois.defaultReadObject();
-        password = new StringBuilder((String) ois.readObject()).reverse().toString();   // "decrypt"
-    }
+private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();
+    oos.writeInt(versionSpecificField);
 }
-public class CustomSer {
-    public static void main(String[] args) throws Exception {
-        try (ObjectOutputStream o = new ObjectOutputStream(new FileOutputStream("acc.ser"))) {
-            o.writeObject(new Account("asha", "secret"));
-        }
-        try (ObjectInputStream i = new ObjectInputStream(new FileInputStream("acc.ser"))) {
-            Account a = (Account) i.readObject();
-            System.out.println(a.user + " / " + a.password);
-        }
-    }
+
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    versionSpecificField = ois.readInt();
 }
 </pre>
-<pre class="output">asha / secret</pre>
-<h3 id="6-7-externalizable-interface">6.7 <code>Externalizable</code> interface</h3>
-<p>An alternative to <code>Serializable</code> that gives <b>full control</b>: you implement <code>writeExternal(ObjectOutput)</code> and <code>readExternal(ObjectInput)</code> and decide <b>exactly</b> what is written. Requirements: a <b>public no-argument constructor</b> (it is called on deserialization). More control, but more work than <code>Serializable</code>, and nothing is saved automatically.</p>
+<h3 id="6-7-custom-serialization">6.7 Custom serialization</h3>
+<p>Use <code>writeObject()</code> and <code>readObject()</code> methods to customise how objects are serialized and deserialized. This is useful when only certain parts of the object need to be serialized, or additional processing is required. It gives more control, especially for sensitive or complex objects.</p>
 <pre class="java">
-import java.io.*;
+private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();
+    oos.writeObject(encrypt(password));
+}
+
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    password = decrypt((String) ois.readObject());
+}
+</pre>
+<h3 id="6-8-externalizable-interface">6.8 <code>Externalizable</code> interface</h3>
+<p>An alternative to <code>Serializable</code> that provides <b>full control</b> over the serialization process. It requires you to implement two methods: <code>writeExternal(ObjectOutput out)</code> and <code>readExternal(ObjectInput in)</code>. It gives more control but is <b>more complex</b> than <code>Serializable</code>; useful when complete customisation is needed.</p>
+<pre class="java">
 class Product implements Externalizable {
-    private String name; private double price;
-    public Product() { }                                            // mandatory public no-arg constructor
-    Product(String name, double price) { this.name = name; this.price = price; }
-    @Override public void writeExternal(ObjectOutput out) throws IOException {
-        out.writeUTF(name); out.writeDouble(price);
+    private String name;
+    private double price;
+
+    public void writeExternal(ObjectOutput out) throws IOException {
+        out.writeUTF(name);
+        out.writeDouble(price);
     }
-    @Override public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
-        name = in.readUTF(); price = in.readDouble();
-    }
-    public String toString() { return name + " @ " + price; }
-}
-public class ExtDemo {
-    public static void main(String[] args) throws Exception {
-        try (ObjectOutputStream o = new ObjectOutputStream(new FileOutputStream("prod.ser"))) {
-            o.writeObject(new Product("Pen", 12.5));
-        }
-        try (ObjectInputStream i = new ObjectInputStream(new FileInputStream("prod.ser"))) {
-            System.out.println(i.readObject());
-        }
+
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
+        name = in.readUTF();
+        price = in.readDouble();
     }
 }
 </pre>
-<pre class="output">Pen @ 12.5</pre>
-<table>
-<tr><th>Basis</th><th>Serializable</th><th>Externalizable</th></tr>
-<tr><td>Type</td><td>Marker interface (no methods)</td><td>Has <code>writeExternal</code> and <code>readExternal</code></td></tr>
-<tr><td>Control</td><td>Automatic (customisable with <code>writeObject/readObject</code>)</td><td>Complete, manual</td></tr>
-<tr><td>Constructor on read</td><td>Not called</td><td><b>Public no-arg constructor is called</b></td></tr>
-<tr><td>Performance</td><td>Slower, bigger output</td><td>Can be faster and smaller</td></tr>
-<tr><td><code>transient</code></td><td>Respected</td><td>Irrelevant: you choose the fields</td></tr>
-</table>
-<h3 id="6-8-pros-and-cons">6.8 Pros and cons</h3>
+<h3 id="6-9-pros-and-cons">6.9 Pros and cons</h3>
 <table>
 <tr><th>Advantages</th><th>Disadvantages</th></tr>
-<tr><td><b>Easy to use:</b> built-in support for saving and restoring state<br><b>Object persistence:</b> save objects to disk<br><b>Object transmission</b> over networks<br>Preserves whole object graphs, including shared references</td><td><b>Versioning issues:</b> class changes can break compatibility<br><b>Performance overhead:</b> extra processing and memory<br><b>Security risks:</b> data can be intercepted and manipulated, and untrusted deserialization can execute attacker-chosen code. Encrypt, validate and never deserialize untrusted data<br>Java-specific format (not language neutral)</td></tr>
+<tr><td><b>Easy to use:</b> built-in support in Java for saving and restoring object states<br><b>Object persistence:</b> saves objects to disk for later use<br><b>Object transmission:</b> facilitates easy transmission of objects over a network</td><td><b>Versioning issues:</b> changes in class structure can lead to compatibility problems<br><b>Performance overhead:</b> extra processing and memory consumption<br><b>Security risks:</b> serialized data can be intercepted and manipulated, so encryption may be necessary</td></tr>
 </table>
-<h3 id="6-9-practical-applications">6.9 Practical applications</h3>
-<p>Saving user sessions and game states · caching objects · sending objects between client and server or JVMs (RMI) · deep copying · persisting configuration · message queues and distributed caches.</p>
+<p><b>Summary (slides):</b> use <code>Serializable</code> for basic object serialization or <code>Externalizable</code> for complete control; handle <code>transient</code> fields and <code>serialVersionUID</code> carefully to avoid issues.</p>
 
 <h2 id="7-unified-modeling-language-uml">7. Unified Modeling Language (UML)</h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q3b</span><span class="tag">Endsem 2026 · Q3c</span></span><p class="goto">📝 <b>Exam answers:</b> <a href="#q-uml-diff">Structural vs behavioural UML; use case diagram for online shopping</a> · <a href="#q-hospital">Hospital Management System: use case and class diagrams</a></p>
-<div class="box def"><span class="lbl">Definition (slides)</span><b>UML</b> is a <b>standardised visual language</b> used to model the <b>structure and behaviour</b> of software systems. UML diagrams help in <b>visualising, specifying and documenting</b> the design of software.</div>
+<div class="box def"><span class="lbl">Definition (slides)</span><b>Unified Modeling Language (UML)</b> is a <b>standardised visual language</b> used to model the <b>structure and behaviour</b> of software systems. UML diagrams help in <b>visualising, specifying and documenting</b> the design of software systems.</div>
+<p>UML is widely used in software engineering and system design. It includes various types of diagrams to represent different aspects of a system.</p>
 <h3 id="7-1-types-of-uml-diagrams">7.1 Types of UML diagrams</h3>
 <table>
 <tr><th></th><th>Structural diagrams</th><th>Behavioural diagrams</th></tr>
-<tr><td>Show</td><td><b>Static</b> aspects: the system's parts and relationships (architecture)</td><td><b>Dynamic</b> aspects: interactions, processes and changes over time</td></tr>
-<tr><td>Examples</td><td><b>Class diagram</b>, object diagram, component diagram, package, deployment</td><td><b>Sequence diagram</b>, <b>use case diagram</b>, activity diagram, state machine, communication</td></tr>
-<tr><td>Question answered</td><td>"What is the system made of?"</td><td>"What does the system do / how do the parts interact?"</td></tr>
-<tr><td>Time</td><td>Independent of time</td><td>Time or flow ordered</td></tr>
+<tr><td>Represent</td><td><b>Static aspects</b> of the system, like classes and relationships</td><td><b>Dynamic aspects</b> of the system, like interactions and processes</td></tr>
+<tr><td>Examples</td><td>Class diagram, object diagram, component diagram, etc.</td><td>Sequence diagram, use case diagram, activity diagram, etc.</td></tr>
+<tr><td>Focus</td><td>The system's <b>architecture</b></td><td><b>Interactions and processes</b></td></tr>
 </table>
 <h3 id="7-2-sequence-diagram">7.2 Sequence diagram</h3>
-<p>A <b>behavioural</b> diagram showing the <b>interaction between objects in a time-ordered sequence</b>: how objects communicate through messages over time. It shows the <b>flow of control</b> and is useful for real-time systems and inter-object communication.</p>
-<p><b>Components:</b> <b>actors/objects</b> (boxes at the top) · <b>lifelines</b> (vertical dashed lines showing the object's lifetime) · <b>messages</b> (horizontal arrows between lifelines, in time order from top to bottom) · <b>activation bars</b> (thin rectangles when an object is active) · <b>return messages</b> (dashed arrows with the response).</p>
-<figure>
-<svg viewBox="0 0 700 300" width="700" role="img" aria-label="Login sequence diagram">
- <defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
- <rect class="s" x="50" y="12" width="110" height="34" rx="3"/><text class="h" x="105" y="34" text-anchor="middle">User</text>
- <rect class="s" x="295" y="12" width="110" height="34" rx="3"/><text class="h" x="350" y="34" text-anchor="middle">System</text>
- <rect class="s" x="540" y="12" width="110" height="34" rx="3"/><text class="h" x="595" y="34" text-anchor="middle">Database</text>
- <path class="l d" d="M105 46V285"/><path class="l d" d="M350 46V285"/><path class="l d" d="M595 46V285"/>
- <rect class="b" x="99" y="70" width="12" height="190"/><rect class="b" x="344" y="70" width="12" height="170"/><rect class="b" x="589" y="120" width="12" height="60"/>
- <path class="l" d="M111 80H342" marker-end="url(#sq)"/><text class="sm" x="226" y="73" text-anchor="middle">1: login(user, password)  (Request)</text>
- <path class="l" d="M356 125H587" marker-end="url(#sq)"/><text class="sm" x="471" y="118" text-anchor="middle">2: findUser(user)</text>
- <path class="l d" d="M587 175H356" marker-end="url(#sq)"/><text class="sm" x="471" y="168" text-anchor="middle">3: user record</text>
- <path class="l d" d="M342 235H111" marker-end="url(#sq)"/><text class="sm" x="226" y="228" text-anchor="middle">4: success / token  (Response)</text>
-</svg><figcaption>Login: the User sends a request to the System, which asks the Database and returns a success message. Solid arrow = message, dashed arrow = return.</figcaption></figure>
-<h3 id="7-3-class-diagram">7.3 Class diagram</h3>
-<p>A <b>structural</b> diagram showing the system's <b>classes, attributes, methods and the relationships</b> between them: its <b>static structure</b>, the blueprint of the system.</p>
+<p>A <b>behavioural</b> UML diagram that shows the <b>interaction between objects or components in a time-ordered sequence</b>. It represents how objects communicate through <b>messages over time</b>. It shows the flow of control in a system and is useful for visualising real-time systems and inter-object communications.</p>
 <p><b>Components:</b></p>
-<ul>
-<li><b>Class</b>: a rectangle with three compartments: <b>name</b>, <b>attributes</b> (fields), <b>methods</b> (operations).</li>
-<li><b>Visibility:</b> <code>+</code> public · <code>-</code> private · <code>#</code> protected · <code>~</code> package. Attributes are written <code>name: Type</code>, methods <code>name(params): ReturnType</code>.</li>
-<li><b>Relationships:</b> <b>association</b> (general link, with multiplicity such as <code>1</code>, <code>*</code>, <code>0..1</code>), <b>inheritance</b> ("is-a": hollow triangle), <b>composition</b> (strong "part-of": filled diamond), <b>aggregation</b> (weaker "has-a": hollow diamond), <b>dependency</b> (dashed arrow), <b>realisation</b> (dashed line with hollow triangle for interfaces). Abstract classes and interfaces use <i>italic</i> names or the <code>«interface»</code> stereotype.</li>
-</ul>
+<ol>
+<li><b>Actors/objects:</b> entities that interact (e.g. users, systems or objects).</li>
+<li><b>Lifelines:</b> vertical lines representing the object's lifecycle.</li>
+<li><b>Messages:</b> horizontal arrows showing communication between objects.</li>
+<li><b>Activation bars:</b> indicate when an object is active during a message.</li>
+<li><b>Return messages:</b> dashed arrows showing the response.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Login sequence diagram">
+ <defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="s" x="90" y="12" width="110" height="34" rx="3"/><text class="h" x="145" y="34" text-anchor="middle">User</text>
+ <rect class="s" x="360" y="12" width="110" height="34" rx="3"/><text class="h" x="415" y="34" text-anchor="middle">System</text>
+ <path class="l d" d="M145 46V235"/><path class="l d" d="M415 46V235"/>
+ <rect class="b" x="139" y="80" width="12" height="130"/><rect class="b" x="409" y="80" width="12" height="130"/>
+ <path class="l" d="M151 100H407" marker-end="url(#sq)"/><text class="sm" x="279" y="92" text-anchor="middle">Login (Request)</text>
+ <path class="l d" d="M409 190H153" marker-end="url(#sq)"/><text class="sm" x="279" y="182" text-anchor="middle">Success (Response)</text>
+</svg><figcaption>The User sends a login request to the System; the System processes it and responds with a success message. Solid arrow = message, dashed arrow = return.</figcaption></figure>
+<h3 id="7-3-class-diagram">7.3 Class diagram</h3>
+<p>A <b>structural</b> UML diagram that shows the system's <b>classes, attributes, methods and the relationships</b> between them. It represents the <b>static structure</b> of a system, including inheritance and associations. It is used to model the <b>blueprint</b> of the system and represents OO concepts like inheritance, composition and aggregation.</p>
+<p><b>Components:</b></p>
+<ol>
+<li><b>Class:</b> a rectangle with three sections: <b>class name</b>, <b>attributes</b> (fields) and <b>methods</b> (operations).</li>
+<li><b>Relationships:</b> <b>association</b> (general connection between classes); <b>inheritance</b> ("is-a" relationship between a superclass and a subclass); <b>composition</b> ("has-a" relationship where one class contains another); <b>aggregation</b> (a weaker form of composition).</li>
+</ol>
 <figure>
 <svg viewBox="0 0 700 290" width="700" role="img" aria-label="Class diagram Person Student Teacher">
  <rect class="b" x="240" y="10" width="220" height="92" rx="3"/><text class="h" x="350" y="30" text-anchor="middle">Person</text><path class="l" d="M240 38H460"/>
@@ -878,43 +775,44 @@ public class ExtDemo {
  <rect class="b" x="420" y="190" width="220" height="92" rx="3"/><text class="h" x="530" y="210" text-anchor="middle">Teacher</text><path class="l" d="M420 218H640"/>
  <text class="sm" x="430" y="234">- subject: String</text><path class="l" d="M420 246H640"/><text class="sm" x="430" y="264">+ teach(): void</text>
  <path class="l" d="M170 190V146H350V104"/><path class="l" d="M530 190V146H350"/><polygon class="b" points="350,102 342,120 358,120"/>
-</svg><figcaption>Person is the superclass; Student and Teacher inherit from it (hollow triangle). Each class box holds its attributes and methods.</figcaption></figure>
+</svg><figcaption><code>Person</code> is the superclass, with <code>Student</code> and <code>Teacher</code> inheriting from it. Attributes and methods are defined inside each class box.</figcaption></figure>
 <h3 id="7-4-use-case-diagram">7.4 Use case diagram</h3>
-<p>A <b>behavioural</b> diagram showing the interactions between the <b>system and its external actors</b>. It captures the <b>functional requirements</b> from the <b>user's perspective</b>.</p>
-<p><b>Components:</b> <b>actors</b> (users or external systems, drawn as stick figures outside the system) · <b>use cases</b> (functions the system provides, drawn as ovals) · <b>system boundary</b> (rectangle defining the scope) · <b>associations</b> (lines connecting actors and use cases) · <b>relationships between use cases:</b> <b>«include»</b> (one use case is always part of another, e.g. Make Payment includes Login) and <b>«extend»</b> (optional or conditional extra behaviour, e.g. Verify OTP extends Make Payment).</p>
+<p>A <b>behavioural</b> UML diagram that shows the interactions between a <b>system and its external actors</b> (users, systems). It represents the <b>functional requirements</b> of the system and how different users interact with it. It describes the user's perspective and is useful in capturing system requirements.</p>
+<p><b>Components:</b></p>
+<ol>
+<li><b>Actors:</b> users or other systems that interact with the system.</li>
+<li><b>Use cases:</b> functions or services provided by the system.</li>
+<li><b>System boundary:</b> defines the scope of the system.</li>
+<li><b>Associations:</b> arrows connecting actors and use cases.</li>
+<li><b>Relationships:</b> <b>include</b> indicates that one use case is part of another; <b>extend</b> represents optional or conditional behaviour.</li>
+</ol>
 <figure>
-<svg viewBox="0 0 700 280" width="700" role="img" aria-label="Use case diagram User Login Make Payment View Balance">
- <defs><marker id="uc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
- <rect class="b" x="170" y="10" width="510" height="260" rx="6" style="fill:var(--svg-fill);stroke:var(--svg-line);stroke-width:1.5"/><text class="h" x="190" y="32">Banking System</text>
- <circle cx="60" cy="110" r="14" class="b"/><path class="l" d="M60 124V170M30 140H90M60 170L40 210M60 170L80 210"/><text class="h" x="60" y="232" text-anchor="middle">User</text>
- <ellipse class="s" cx="300" cy="70" rx="80" ry="26"/><text x="300" y="75" text-anchor="middle">Login</text>
- <ellipse class="s" cx="300" cy="145" rx="80" ry="26"/><text x="300" y="150" text-anchor="middle">Make Payment</text>
- <ellipse class="s" cx="300" cy="220" rx="80" ry="26"/><text x="300" y="225" text-anchor="middle">View Balance</text>
- <ellipse class="s" cx="560" cy="145" rx="80" ry="26"/><text x="560" y="150" text-anchor="middle">Verify OTP</text>
- <path class="l" d="M78 125L222 78"/><path class="l" d="M78 140L222 145"/><path class="l" d="M78 160L224 212"/>
- <path class="l d" d="M300 119V98" marker-end="url(#uc)"/><text class="sm" x="308" y="112">«include»</text>
- <path class="l d" d="M480 145H382" marker-end="url(#uc)"/><text class="sm" x="410" y="136">«extend»</text>
-</svg><figcaption>The User (actor, outside the boundary) uses Login, Make Payment and View Balance. Make Payment includes Login, and Verify OTP optionally extends it.</figcaption></figure>
+<svg viewBox="0 0 560 260" width="560" role="img" aria-label="Use case diagram User Login Make Payment View Balance">
+ <rect x="170" y="10" width="370" height="240" rx="6" style="fill:var(--svg-fill);stroke:var(--svg-line);stroke-width:1.5"/><text class="h" x="190" y="32">System</text>
+ <circle cx="60" cy="100" r="14" class="b"/><path class="l" d="M60 114V160M30 130H90M60 160L40 200M60 160L80 200"/><text class="h" x="60" y="222" text-anchor="middle">User</text>
+ <ellipse class="s" cx="355" cy="75" rx="90" ry="26"/><text x="355" y="80" text-anchor="middle">Login</text>
+ <ellipse class="s" cx="355" cy="135" rx="90" ry="26"/><text x="355" y="140" text-anchor="middle">Make Payment</text>
+ <ellipse class="s" cx="355" cy="195" rx="90" ry="26"/><text x="355" y="200" text-anchor="middle">View Balance</text>
+ <path class="l" d="M78 115L270 80"/><path class="l" d="M78 130L268 135"/><path class="l" d="M78 145L270 190"/>
+</svg><figcaption>The User (actor, outside the system, drawn as a stick figure) performs Login, Make Payment and View Balance; use cases are ovals.</figcaption></figure>
 <h3 id="7-5-key-differences-between-the-diagrams">7.5 Key differences between the diagrams</h3>
-<table>
-<tr><th></th><th>Class diagram</th><th>Sequence diagram</th><th>Use case diagram</th></tr>
-<tr><td>Category</td><td>Structural</td><td>Behavioural</td><td>Behavioural</td></tr>
-<tr><td>Focus</td><td><b>Static structure</b>: classes and relationships</td><td><b>Dynamic interaction</b>: time-ordered messages between objects</td><td><b>High-level functionality</b>: how users interact with the system</td></tr>
-<tr><td>Main elements</td><td>Classes, attributes, methods, relationships</td><td>Objects, lifelines, messages, activation bars</td><td>Actors, use cases, system boundary</td></tr>
-<tr><td>Used in</td><td>Design (blueprint)</td><td>Detailed design of one scenario</td><td>Requirements gathering</td></tr>
-</table>
-<p>Together they give the <b>complete picture</b>: static (class) and dynamic (sequence and use case) aspects.</p>
+<ul>
+<li><b>Sequence diagram:</b> focuses on the <b>dynamic interaction</b> and time-ordered messages between objects.</li>
+<li><b>Class diagram:</b> focuses on the <b>static structure</b> and the relationships between classes.</li>
+<li><b>Use case diagram:</b> focuses on the <b>high-level functionality</b> of the system and how users interact with it.</li>
+</ul>
+<p>Each diagram serves a different purpose and offers a unique perspective. Together they provide a complete picture of both the static and dynamic aspects of the system.</p>
 
 <div class="revision">
 <h2 id="quick-revision-unit-3">Quick revision: Unit 3</h2>
 <ul>
-<li><b>Cloning:</b> <code>clone()</code> (protected, in <code>Object</code>) needs <code>Cloneable</code> (marker) or <code>CloneNotSupportedException</code>. <b>Shallow</b> (default): references shared. <b>Deep</b>: nested objects cloned too. Alternatives: copy constructor, serialization, factory. No constructor runs.</li>
-<li><b>Generics:</b> compile-time type safety, no casts, reuse. Classes <code>Box&lt;T&gt;</code>, methods <code>&lt;T&gt; void f(T x)</code>, bounds <code>T extends Number</code>, wildcards <code>?</code>, <code>? extends</code> (read), <code>? super</code> (write), PECS. <b>Erasure</b>: gone at run time. No primitives, no <code>new T()</code>, no generic arrays, no <code>instanceof List&lt;String&gt;</code>.</li>
-<li><b>Defensive programming:</b> assume things go wrong; validate input (whitelist, sanitise, limit size), handle errors, fail safe/fast, immutability, no global state. <b>Secure programming:</b> no hard-coded credentials, encryption, auth, sessions; SQL injection → prepared statements, XSS → escape, buffer overflow → bounds. Least privilege, defence in depth, fail securely.</li>
-<li><b>Exceptions:</b> <code>Throwable</code> → <code>Error</code> / <code>Exception</code> → <code>RuntimeException</code> (unchecked). Checked = must handle/declare. <code>try/catch/finally</code>; specific before general; <code>finally</code> always runs (except <code>System.exit</code>). <code>throw</code> raises, <code>throws</code> declares. Try-with-resources auto-closes. Custom: extend <code>Exception</code> / <code>RuntimeException</code>. Chain with a cause.</li>
-<li><b>I/O:</b> byte streams (<code>InputStream</code>/<code>OutputStream</code>, 8-bit, binary) vs character streams (<code>Reader</code>/<code>Writer</code>, 16-bit Unicode, text). Buffered = fast, Data = primitives, Object = serialization. <code>System.in/out/err</code>. <code>read()</code> returns -1 at the end. Close with try-with-resources.</li>
-<li><b>Serialization:</b> object → bytes (<code>ObjectOutputStream.writeObject</code>), reverse with <code>readObject</code> + cast. <code>Serializable</code> is a marker. <code>transient</code> and <code>static</code> are skipped. Declare <code>serialVersionUID</code>. Custom: private <code>writeObject/readObject</code>. <code>Externalizable</code>: full control + public no-arg constructor. Risks: versioning, performance, security.</li>
-<li><b>UML:</b> structural (class, object, component) vs behavioural (sequence, use case, activity). <b>Class</b> = static structure (<code>+ - # ~</code>, relationships). <b>Sequence</b> = time-ordered messages (lifelines, activation bars, return arrows). <b>Use case</b> = actors, ovals, boundary, «include», «extend».</li>
+<li><b>Cloning:</b> exact, independent copy via <code>clone()</code> (protected, in <code>Object</code>; default is shallow). Needs <code>Cloneable</code> (marker) or <code>CloneNotSupportedException</code>. <b>Shallow</b>: object fields share references. <b>Deep</b>: referenced objects cloned too. Alternatives: copy constructor, serialization, factory methods. Cons: complexity, flawed <code>Cloneable</code>; unsafe for connections and file handles.</li>
+<li><b>Generics:</b> compile-time type safety, no casting, reuse. Classes <code>Box&lt;T&gt;</code>, methods <code>&lt;T&gt; void f(T[] a)</code>, bounded <code>T extends Number</code>, wildcards <code>?</code>, <code>? extends</code>, <code>? super</code>, generic interfaces. <b>Erasure</b>: type info removed at runtime. Limits: no primitives, no generic arrays, no <code>instanceof List&lt;String&gt;</code>.</li>
+<li><b>Defensive programming:</b> assume things go wrong; validate input (sanitise, whitelist, limit size), catch specific exceptions, fail safe, use <code>finally</code>, immutable objects, avoid global state. <b>Secure programming:</b> no hardcoded credentials, strong encryption, authentication/authorization, secure sessions; SQL injection → prepared statements, XSS → escape output, buffer overflow → validate length. Least privilege, defence in depth, fail securely.</li>
+<li><b>Exceptions:</b> <code>Throwable</code> → <code>Exception</code> (checked; unchecked = <code>RuntimeException</code>) and <code>Error</code>. <code>try/catch/finally</code>; specific catch before general; <code>finally</code> always runs; <code>throws</code> declares; custom exceptions extend <code>Exception</code>/<code>RuntimeException</code>; chaining wraps a cause; try-with-resources auto-closes.</li>
+<li><b>I/O:</b> byte streams (<code>InputStream</code>/<code>OutputStream</code>, 8-bit, binary) vs character streams (<code>Reader</code>/<code>Writer</code>, 16-bit Unicode, text). Buffered = chunks, faster; Data = primitives; Object = serialization; <code>System.in/out/err</code>; always close streams.</li>
+<li><b>Serialization:</b> object ↔ byte stream with <code>ObjectOutputStream.writeObject</code> / <code>ObjectInputStream.readObject</code> (cast). <code>Serializable</code> is a marker. <code>transient</code> fields are skipped. Declare <code>serialVersionUID</code>. Custom: <code>writeObject</code>/<code>readObject</code>. <code>Externalizable</code>: full control. Cons: versioning, performance, security.</li>
+<li><b>UML:</b> structural (class, object, component) vs behavioural (sequence, use case, activity). Sequence = time-ordered messages (lifelines, activation bars, return arrows). Class = classes with attributes and methods, and relationships. Use case = actors, ovals, system boundary, include/extend.</li>
 </ul>
 </div>
 
