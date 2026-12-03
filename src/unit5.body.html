@@ -1,4 +1,4 @@
-<div class="box note"><span class="lbl">Scope of Unit 5 (after your syllabus cuts)</span>Introduction to design patterns and six patterns: <b>Singleton, Factory Method, Adapter, Façade, Observer, State</b>. Each has its definition, structure, a <b>UML class diagram</b>, a verified Java program, pros and cons and uses. Also covered: <b>race conditions</b> (section 9). <b>Not included</b> because they were deleted: monitor locks, deadlocks, the rest of the mutual-exclusion slides, Java memory model, producer-consumer, and the patterns Iterator, Flyweight, Strategy, Template Method, Prototype, Decorator, Composite, Proxy and Chain of Responsibility.</div>
+<div class="box note"><span class="lbl">Scope of Unit 5 (after your syllabus cuts)</span>Introduction to design patterns and six patterns: <b>Singleton, Factory Method, Adapter, Façade, Observer, State</b>. Each has its definition, structure, a <b>UML class diagram</b>, a verified Java program, pros and cons and uses. Also covered: <b>race conditions</b> (section 9), <b>mutual exclusion and monitor locks</b> (section 10) and <b>deadlocks</b> (section 11). <b>Not included</b> because they were deleted: Java memory model, producer-consumer, and the patterns Iterator, Flyweight, Strategy, Template Method, Prototype, Decorator, Composite, Proxy and Chain of Responsibility.</div>
 
 <h2>1. Introduction to design patterns</h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q5b (role of patterns)</span><span class="tag">Endsem 2026 · Q5c</span></span>
@@ -271,7 +271,121 @@ public class RaceConditionExample {
 <pre class="output nd">Final count: 1873   (varies from run to run; it may or may not be 2000)</pre>
 <p><b>Result (slides):</b> due to the race condition, the final count may not be 2000. (The slide writes the task as a lambda; it is written as a named <code>Runnable</code> here.)</p>
 <h3>9.3 Preventing it</h3>
-<p>The slides prevent it with the <code>synchronized</code> keyword (a monitor lock) so that only one thread runs the critical section at a time. Monitor locks are outside your syllabus; the <code>synchronized</code> method syntax is in section 4 of Unit 4 and is enough here: declaring <code>public synchronized void increment()</code> makes the final count always 2000.</p>
+<p>Race conditions are prevented by <b>mutual exclusion</b>: only one thread at a time may run the critical section. Java does this with <b>monitor locks</b> through the <code>synchronized</code> keyword (section 10).</p>
+
+<h2>10. Mutual exclusion and monitor locks</h2>
+<span class="tags"><span class="tag">Endsem 2024 · Q5c</span><span class="tag">Endsem 2025 · Q5a</span><span class="tag">Endsem 2026 · Q5a</span></span>
+<div class="box def"><span class="lbl">Definition (slides)</span><b>Mutual exclusion</b> is a property ensuring that multiple threads or processes cannot access shared resources (e.g. variables, memory) concurrently. <b>Goal:</b> to prevent race conditions and ensure data consistency in multithreaded applications.</div>
+<h3>10.1 Monitor locks (intrinsic locks)</h3>
+<p>A <b>monitor lock</b> (intrinsic lock) is the mechanism used to enforce mutual exclusion by allowing <b>only one thread to access a critical section of code at a time</b>.</p>
+<p><b>How it works:</b> a thread <b>acquires</b> the lock before entering the critical section and <b>releases</b> it after leaving, preventing other threads from entering until the lock is released.</p>
+<h3>10.2 The <code>synchronized</code> keyword</h3>
+<p><b>Synchronized methods</b> ensure that only one thread can run the method at a time.</p>
+<pre class="java">
+class Counter {
+    private int count = 0;
+
+    public synchronized void increment() {
+        count++;
+    }
+
+    public int getCount() {
+        return count;
+    }
+}
+</pre>
+<p><b>Synchronized blocks</b> synchronize only a specific block of code, improving performance by reducing the scope of the lock.</p>
+<pre class="java">
+public void increment() {
+    synchronized (this) {
+        count++;
+    }
+}
+</pre>
+<h3>10.3 Benefits and challenges of monitor locks</h3>
+<table>
+<tr><th>Key benefits</th><th>Challenges</th></tr>
+<tr><td><b>Mutual exclusion:</b> only one thread executes the critical section at a time<br><b>Data consistency:</b> prevents race conditions by controlling access to shared resources<br><b>Thread safety:</b> the application behaves consistently even when threads access shared data</td><td><b>Thread contention:</b> many threads may wait for the lock, reducing performance<br><b>Deadlocks:</b> threads hold locks and wait for each other indefinitely (circular wait)<br><b>Blocking:</b> a thread waiting for a lock cannot proceed until it is released</td></tr>
+</table>
+<h3>10.4 <code>ReentrantLock</code> for advanced locking</h3>
+<p><code>ReentrantLock</code> is an <b>alternative to <code>synchronized</code></b>, offering more flexibility and control over locking.</p>
+<table>
+<tr><th>Feature</th><th>Meaning</th><th>Call</th></tr>
+<tr><td>Try lock</td><td>attempts to acquire the lock without blocking</td><td><code>lock.tryLock()</code></td></tr>
+<tr><td>Lock interruptibly</td><td>allows a thread to be interrupted while waiting for the lock</td><td><code>lock.lockInterruptibly()</code></td></tr>
+<tr><td>Fairness policy</td><td>guarantees that the longest-waiting thread gets the lock first</td><td><code>new ReentrantLock(true)</code></td></tr>
+</table>
+
+<h2>11. Deadlocks</h2>
+<span class="tags"><span class="tag">Endsem 2025 · Q5b</span></span>
+<div class="box def"><span class="lbl">Definition (slides)</span>A <b>deadlock</b> is a situation where two or more threads are <b>blocked forever, each waiting on the other to release a lock</b>.</div>
+<h3>11.1 Necessary conditions for deadlock</h3>
+<ol>
+<li><b>Mutual exclusion:</b> at least one resource is held in a non-shareable mode.</li>
+<li><b>Hold and wait:</b> a thread holds a resource and waits for another.</li>
+<li><b>No preemption:</b> resources cannot be forcibly taken away.</li>
+<li><b>Circular wait:</b> a circular chain of threads exists, where each thread holds a resource the next is waiting for.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 520 190" width="520" role="img" aria-label="Circular wait between two threads and two resources">
+ <defs><marker id="dl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--svg-line)"/></marker></defs>
+ <rect class="s" x="20" y="75" width="110" height="40" rx="20"/><text class="h" x="75" y="100" text-anchor="middle">Thread-1</text>
+ <rect class="s" x="390" y="75" width="110" height="40" rx="20"/><text class="h" x="445" y="100" text-anchor="middle">Thread-2</text>
+ <rect class="b" x="205" y="15" width="110" height="36" rx="3"/><text class="h" x="260" y="38" text-anchor="middle">r1</text>
+ <rect class="b" x="205" y="139" width="110" height="36" rx="3"/><text class="h" x="260" y="162" text-anchor="middle">r2</text>
+ <path class="l" d="M205 33L90 73" marker-end="url(#dl)"/><text class="sm" x="105" y="40" text-anchor="middle">held by</text>
+ <path class="l d" d="M90 117L203 157" marker-end="url(#dl)"/><text class="sm" x="105" y="157" text-anchor="middle">waits for</text>
+ <path class="l" d="M315 157L430 117" marker-end="url(#dl)"/><text class="sm" x="415" y="157" text-anchor="middle">held by</text>
+ <path class="l d" d="M430 73L317 33" marker-end="url(#dl)"/><text class="sm" x="415" y="40" text-anchor="middle">waits for</text>
+</svg><figcaption>Circular wait: each thread holds one resource's lock and waits for the other's.</figcaption></figure>
+<h3>11.2 Example of a deadlock (slides)</h3>
+<pre class="java">
+class Resource {
+    synchronized void methodA(Resource r) {
+        System.out.println(Thread.currentThread().getName() + " methodA");
+        try { Thread.sleep(100); } catch (InterruptedException e) { }   // lets the other thread take its lock
+        r.methodB(this);                      // needs the lock of the other resource
+    }
+    synchronized void methodB(Resource r) {
+        System.out.println(Thread.currentThread().getName() + " methodB");
+    }
+}
+class Worker extends Thread {
+    private final Resource first, second;
+    Worker(Resource first, Resource second, String name) {
+        super(name);
+        this.first = first;
+        this.second = second;
+    }
+    public void run() { first.methodA(second); }
+}
+public class DeadlockExample {
+    public static void main(String[] args) {
+        final Resource r1 = new Resource();
+        final Resource r2 = new Resource();
+        new Worker(r1, r2, "Thread-1").start();
+        new Worker(r2, r1, "Thread-2").start();
+    }
+}
+</pre>
+<pre class="output nd">Thread-1 methodA
+Thread-2 methodA
+(the program never ends; the first two lines may appear in either order)</pre>
+<p><b>Result (slides):</b> both threads wait on each other indefinitely, causing a deadlock. <code>Thread-1</code> holds <code>r1</code> and wants <code>r2</code>; <code>Thread-2</code> holds <code>r2</code> and wants <code>r1</code>. (The slide starts the threads with lambdas; a named <code>Thread</code> subclass is used here, and the short <code>sleep</code> is added so that the deadlock happens reliably.)</p>
+<h3>11.3 Strategies to prevent deadlocks</h3>
+<ol>
+<li><b>Avoid circular wait:</b> ensure threads acquire locks in a defined order.</li>
+<li><b>Use a try-lock mechanism:</b> <code>tryLock()</code> attempts to acquire a lock without blocking indefinitely.</li>
+<li><b>Timeouts:</b> set timeouts for acquiring locks to avoid indefinite waiting.</li>
+<li><b>Lock hierarchy:</b> use a consistent locking order across threads to avoid cyclic dependencies.</li>
+</ol>
+<h3>11.4 Livelock</h3>
+<p>A <b>livelock</b> is a situation where two or more threads <b>keep responding to each other without making progress</b>. Example: two threads constantly releasing and re-acquiring locks without any real progress.</p>
+<table>
+<tr><th>Deadlock</th><th>Livelock</th></tr>
+<tr><td>Threads are <b>blocked</b> indefinitely</td><td>Threads are <b>active</b> but unable to make progress</td></tr>
+</table>
+<p><b>Conclusion (slides):</b> mutual exclusion ensures safe access to shared resources but brings challenges such as race conditions, deadlocks and thread contention. Proper use of locks (<code>synchronized</code>, <code>ReentrantLock</code>) helps mitigate race conditions; preventing deadlocks needs careful resource management, locking strategies and timeouts.</p>
 
 <div class="revision">
 <h2>Quick revision: Unit 5</h2>
@@ -283,7 +397,9 @@ public class RaceConditionExample {
 <li><b>Façade</b> (structural): simplified interface to a complex system (e.g. JDBC); hides subsystem complexity.</li>
 <li><b>Observer</b> (behavioural): one-to-many; subject notifies all observers of state changes (<code>attach</code>, <code>notifyAllObservers</code>, <code>update</code>). Use: UI events, data change notifications.</li>
 <li><b>State</b> (behavioural): behaviour changes with internal state; context delegates to the current State object via <code>setState()</code>. Use: vending machine, games.</li>
-<li><b>Race condition:</b> outcome depends on the unpredictable timing of threads accessing shared data (e.g. two threads doing <code>count++</code>, final count may not be 2000). Mutual exclusion = only one thread in the critical section at a time, which prevents it; fix with <code>synchronized</code>.</li>
+<li><b>Race condition:</b> outcome depends on the unpredictable timing of threads accessing shared data (e.g. two threads doing <code>count++</code>, final count may not be 2000).</li>
+<li><b>Mutual exclusion:</b> only one thread accesses a shared resource at a time. <b>Monitor lock:</b> acquired before the critical section, released after; used via <code>synchronized</code> methods or blocks. Challenges: contention, deadlock, blocking. <code>ReentrantLock</code>: tryLock, lockInterruptibly, fairness.</li>
+<li><b>Deadlock:</b> threads blocked forever waiting on each other's locks. Conditions: mutual exclusion, hold and wait, no preemption, circular wait. Prevent: lock ordering/hierarchy, tryLock, timeouts. <b>Livelock:</b> active but no progress.</li>
 </ul>
 </div>
 
@@ -292,6 +408,7 @@ public class RaceConditionExample {
 <tr><th>Paper</th><th>Question</th><th>Answered in</th></tr>
 <tr><td>Endsem 2024</td><td>5b Producer-consumer (removed topic) and "role of design patterns in Java"</td><td><a href="#q-pattern-role">role of design patterns</a></td></tr>
 <tr><td>Endsem 2026</td><td>5c Explain any two creational and any two structural design patterns with real-world applications; illustrate one with a Java program</td><td><a href="#q-four-patterns">creational and structural patterns</a></td></tr>
-<tr><td>Endsem 2024 (5c), Endsem 2025 (5a), Endsem 2026 (5a)</td><td>Mutual exclusion and race conditions (the monitor-locks part of 2024 5c is removed)</td><td><a href="#q-race">race conditions</a></td></tr>
-<tr><td>Endsem 2025 (5b, 5c), Endsem 2026 (5b)</td><td>Deadlock, producer-consumer</td><td>Removed from your syllabus, so not covered</td></tr>
+<tr><td>Endsem 2024 (5c), Endsem 2025 (5a), Endsem 2026 (5a)</td><td>Mutual exclusion, race conditions, monitor locks</td><td><a href="#q-race">race conditions and monitor locks</a></td></tr>
+<tr><td>Endsem 2025 (5b)</td><td>Deadlock and necessary conditions</td><td><a href="#q-deadlock">deadlock</a></td></tr>
+<tr><td>Endsem 2024 (5b, first part), Endsem 2025 (5c), Endsem 2026 (5b)</td><td>Producer-consumer</td><td>Removed from your syllabus, so not covered</td></tr>
 </table>

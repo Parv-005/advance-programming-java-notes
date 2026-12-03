@@ -8,11 +8,11 @@ PAGES = [  # (file, nav title, h1, lead)
  ("unit2", "Unit 2 · Inheritance & Objects", "Unit 2 — Inheritance, Abstraction and Comparing Objects", "Polymorphism using inheritance, method resolution, interfaces vs inheritance, constructor invocation, abstract and immutable classes, the Object class, equals/hashCode, Comparable and Comparator."),
  ("unit3", "Unit 3 · Cloning, Exceptions, I/O, UML", "Unit 3 — Cloning, Generics, Exceptions, I/O, Serialization and UML", "Object cloning, generic programming, defensive and secure programming, exception handling, I/O streams, serialization and UML (sequence, class, use case)."),
  ("unit4", "Unit 4 · Multithreading", "Unit 4 — Multithreading, Parallel Performance and Thread Pools", "Threads and their life cycle, Runnable and Thread, Amdahl's law, speedup, parallel efficiency, the multithreaded client-server application and thread pools (ExecutorService, ForkJoinPool)."),
- ("unit5", "Unit 5 · Design Patterns", "Unit 5 — Design Patterns", "Introduction to design patterns and the Singleton, Factory Method, Adapter, Façade, Observer and State patterns, each with a UML class diagram and a worked Java program."),
+ ("unit5", "Unit 5 · Design Patterns and Mutual Exclusion", "Unit 5 — Design Patterns and Mutual Exclusion", "Design patterns (Singleton, Factory Method, Adapter, Façade, Observer, State) with UML class diagrams and programs, plus race conditions, mutual exclusion, monitor locks and deadlocks."),
 ]
 ORDER = {
  "unit4": ["q-phases","q-ways","q-sync","q-amdahl-24","q-amdahl-25","q-amdahl-26","q-pool-steps","q-pool-prog"],
- "unit5": ["q-pattern-role","q-four-patterns","q-race"],
+ "unit5": ["q-pattern-role","q-four-patterns","q-race","q-deadlock"],
  "unit3": ["q-clone","q-exc-file","q-exc-aioobe","q-exc-basic","q-exc-multi","q-streams","q-defensive","q-generics","q-serial","q-uml-diff","q-hospital"],
  "basics": ["q-platform","q-jdk","q-main","q-pass","q-cast","q-security","q-nonew","q-this","q-inh-types","q-poly-types","q-access","q-package"],
  "unit2": ["q-poly-both","q-method-res","q-iface-vs-inh","q-ctor-order","q-abstract","q-immutable","q-object","q-eq","q-comparable","q-cmp"],
@@ -36,6 +36,8 @@ POINTERS = {  # heading text -> answer ids shown as links under the tags line
   "4. Adapter pattern (structural)": ["q-four-patterns"],
   "5. Façade pattern (structural)": ["q-four-patterns"],
   "9. Race conditions": ["q-race"],
+  "10. Mutual exclusion and monitor locks": ["q-race"],
+  "11. Deadlocks": ["q-deadlock"],
  },
  "unit3": {
   "1. Object cloning": ["q-clone"],

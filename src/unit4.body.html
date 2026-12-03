@@ -1,4 +1,4 @@
-<div class="box note"><span class="lbl">Scope of Unit 4 (after your syllabus cuts)</span>Introduction to multithreading · Amdahl's law · speedup · parallel efficiency · thread creation (<code>Runnable</code>, <code>Thread</code>) · multithreaded client-server application · thread pools (<code>ExecutorService</code>, <code>ForkJoinPool</code>). <b>Not included</b> because they were deleted: JavaFX (event-driven programming), task granularity, and from Unit 5 mutual exclusion, monitor locks, deadlocks, the Java memory model and producer-consumer. The content follows your professor's slides; the few things I added are marked <b>(added)</b>. Exam answers are at the end.</div>
+<div class="box note"><span class="lbl">Scope of Unit 4 (after your syllabus cuts)</span>Introduction to multithreading · Amdahl's law · speedup · parallel efficiency · thread creation (<code>Runnable</code>, <code>Thread</code>) · multithreaded client-server application · thread pools (<code>ExecutorService</code>, <code>ForkJoinPool</code>). <b>Not included</b> because they were deleted: JavaFX (event-driven programming), task granularity, and from Unit 5 the Java memory model and producer-consumer. (Race conditions, mutual exclusion, monitor locks and deadlocks are in Unit 5.) The content follows your professor's slides; the few things I added are marked <b>(added)</b>. Exam answers are at the end.</div>
 
 <h2>1. Introduction to multithreading</h2>
 <span class="tags"><span class="tag">Endsem 2025 · Q4b</span><span class="tag">Endsem 2024 · Q2a</span></span>
@@ -178,7 +178,7 @@ main continues after join, alive = false</pre>
 
 <h2>4. Synchronization and inter-thread communication (introduction)</h2>
 <span class="tags"><span class="tag">Endsem 2024 · Q5a</span></span>
-<div class="box note"><span class="lbl">Scope</span>Your syllabus removed mutual exclusion, monitor locks and deadlocks. This section covers only the short introductory slides (the <code>synchronized</code> keyword and <code>wait</code>/<code>notify</code>) that sit inside the multithreading introduction.</div>
+<div class="box note"><span class="lbl">Scope</span>This section covers the short introductory slides (the <code>synchronized</code> keyword and <code>wait</code>/<code>notify</code>) that sit inside the multithreading introduction. Mutual exclusion, monitor locks and deadlocks are in <a href="unit5.html#10-mutual-exclusion-and-monitor-locks">Unit 5, sections 10 and 11</a>.</div>
 <p>When multiple threads access <b>shared resources</b>, problems such as <b>race conditions</b> and <b>inconsistent data</b> can occur. <b>Synchronization</b> ensures that <b>only one thread can access a critical section of code at a time</b>. Use the <code>synchronized</code> keyword on a method to let only one thread run it at a time; this prevents data corruption and ensures thread safety.</p>
 <pre class="java">
 public synchronized void syncMethod() {

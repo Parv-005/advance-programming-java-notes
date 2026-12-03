@@ -80,7 +80,6 @@ Same instance: true</pre>
 <div class="q"><span class="src">Endsem 2026 · Q5a · 5 marks · CO5</span>Explain race conditions and mutual exclusion in multithreaded programming. Write a Java program using synchronized methods or blocks to eliminate race conditions.</div>
 <div class="q"><span class="src">Endsem 2024 · Q5c · 5 marks · CO5</span>Explain the concept of mutual exclusion in multithreading and its importance in preventing race conditions. Describe how monitor locks work in Java.</div>
 <div class="ans">
-<p class="note"><b>Scope note:</b> monitor locks and deadlocks were deleted from your syllabus; the monitor-lock part of the 2024 question is not answered beyond the <code>synchronized</code> keyword.</p>
 <p><b>Race condition:</b> a situation where the outcome of a program depends on the non-deterministic timing of multiple threads accessing shared data concurrently. Example: two threads updating the same variable at once give inconsistent or incorrect results. Without proper synchronization threads "race" to the shared resource and behaviour becomes unpredictable.</p>
 <p><b>Mutual exclusion:</b> a property ensuring that multiple threads cannot access a shared resource (variable, memory) concurrently. Its goal is to prevent race conditions and keep data consistent.</p>
 <p><b>Example of the problem:</b> two threads each call <code>count++</code> on one shared <code>Counter</code> 1000 times. <code>count++</code> is a critical section (read, add, write), so updates get lost and the final count may not be 2000.</p>
@@ -91,6 +90,7 @@ class Counter {
     public int getCount() { return count; }
 }
 </pre>
+<p><b>How monitor locks work:</b> a monitor (intrinsic) lock enforces mutual exclusion by allowing only one thread into a critical section at a time. A thread <b>acquires</b> the lock before entering and <b>releases</b> it on leaving; other threads are blocked until then. Java uses it through <code>synchronized</code>.</p>
 <p><b>Elimination with <code>synchronized</code> (mutual exclusion):</b> a synchronized method lets only one thread execute it at a time; a synchronized block does the same for just one block of code, which reduces the scope of the lock.</p>
 <pre class="java">
 class Counter {
@@ -116,4 +116,25 @@ public class FixedCounter {
 </pre>
 <pre class="output">Final count: 2000</pre>
 <p>The block form is <code>synchronized (this) { count++; }</code>. <b>Benefits:</b> mutual exclusion (one thread in the critical section), data consistency (no race conditions) and thread safety.</p>
+</div></div>
+
+<div class="qa" id="q-deadlock"><h3>Deadlock and its necessary conditions</h3>
+<div class="q"><span class="src">Endsem 2025 · Q5b · 5 marks · CO5</span>What is a deadlock? Mention two necessary conditions for its occurrence.</div>
+<div class="ans">
+<p>A <b>deadlock</b> is a situation where two or more threads are blocked forever, each waiting on the other to release a lock.</p>
+<p><b>Necessary conditions</b> (the question asks for two; all four hold in any deadlock):</p>
+<ol>
+<li><b>Mutual exclusion:</b> at least one resource is held in a non-shareable mode.</li>
+<li><b>Hold and wait:</b> a thread holds a resource and waits for another.</li>
+<li><b>No preemption:</b> resources cannot be forcibly taken away.</li>
+<li><b>Circular wait:</b> a circular chain of threads exists, each holding a resource the next is waiting for.</li>
+</ol>
+<p><b>Example:</b> <code>Thread-1</code> locks <code>r1</code> and then asks for <code>r2</code>, while <code>Thread-2</code> locks <code>r2</code> and then asks for <code>r1</code>. Neither can continue.</p>
+<pre class="java">
+class Resource {
+    synchronized void methodA(Resource r) { r.methodB(this); }   // holds this lock, wants r's lock
+    synchronized void methodB(Resource r) { }
+}
+</pre>
+<p><b>Prevention:</b> acquire locks in a fixed order (lock hierarchy, avoiding circular wait), use <code>tryLock()</code>, and set timeouts.</p>
 </div></div>
