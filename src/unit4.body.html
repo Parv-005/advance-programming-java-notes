@@ -164,9 +164,12 @@ Downloading file...
 Processing file...</pre>
 <h3>3.6 Waiting for threads with <code>join()</code> <b>(added)</b></h3>
 <pre class="java">
+class Task implements Runnable {
+    public void run() { System.out.println("worker finished"); }
+}
 public class JoinDemo {
     public static void main(String[] args) throws InterruptedException {
-        Thread t = new Thread(() -&gt; System.out.println("worker finished"));
+        Thread t = new Thread(new Task());
         t.start();
         t.join();                                   // main waits here until t terminates
         System.out.println("main continues after join, alive = " + t.isAlive());
@@ -192,11 +195,15 @@ class Counter {
     public synchronized void increment() { count++; }     // one thread at a time
     public int get() { return count; }
 }
+class IncrementTask implements Runnable {
+    private final Counter c;
+    IncrementTask(Counter c) { this.c = c; }
+    public void run() { for (int i = 0; i &lt; 1000; i++) c.increment(); }
+}
 public class SyncDemo {
     public static void main(String[] args) throws InterruptedException {
         Counter c = new Counter();
-        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); };
-        Thread t1 = new Thread(task), t2 = new Thread(task);
+        Thread t1 = new Thread(new IncrementTask(c)), t2 = new Thread(new IncrementTask(c));
         t1.start(); t2.start();
         t1.join(); t2.join();
         System.out.println("Count = " + c.get());
@@ -374,136 +381,221 @@ synchronized (obj) {
  <path class="l" d="M515 72L610 130"/><path class="l" d="M515 142L610 145"/><path class="l" d="M515 247L610 165"/>
  <text class="sm" x="10" y="292">Each client gets its own socket and its own handler thread, so clients are served at the same time.</text>
 </svg></figure>
-<h3>8.2 Server side (slide code)</h3>
+<h3>8.2 The big picture before the code <b>(added explanation)</b></h3>
+<p>Think of a restaurant. The <b>server's main thread</b> is the receptionist at the door. Every <b>ClientHandler</b> is a waiter assigned to one table. Each <b>Client</b> is a customer. If the receptionist also served the food, nobody else could be let in.</p>
+<table>
+<tr><th>Class</th><th>Runs where</th><th>What it does</th><th>Why it is needed</th></tr>
+<tr><td><code>MultiThreadedServer</code> (our class)</td><td>server program</td><td>opens a port, accepts clients in a loop, starts a handler for each</td><td>someone must always be waiting for new clients</td></tr>
+<tr><td><code>ClientHandler</code> (our class, extends <code>Thread</code>)</td><td>server program, one thread per client</td><td>reads one client's messages and replies</td><td>lets many clients be served at the same time</td></tr>
+<tr><td><code>Client</code> (our class)</td><td>client program</td><td>connects, sends typed messages, prints replies</td><td>the side that makes requests</td></tr>
+<tr><td><code>ServerSocket</code> (Java)</td><td>server</td><td>listens on a port; <code>accept()</code> returns a <code>Socket</code></td><td>it is the "door" clients knock on</td></tr>
+<tr><td><code>Socket</code> (Java)</td><td>both sides</td><td>one end of a two-way connection</td><td>it is the "telephone line" between one client and the server</td></tr>
+<tr><td><code>InputStream</code> / <code>OutputStream</code> (Java)</td><td>both sides</td><td>raw bytes in / out through the socket</td><td>all network data travels as bytes</td></tr>
+<tr><td><code>InputStreamReader</code> (Java)</td><td>both sides</td><td>turns bytes into characters</td><td>we want text, not bytes</td></tr>
+<tr><td><code>BufferedReader</code> (Java)</td><td>both sides</td><td><code>readLine()</code> reads a whole line</td><td>one line = one message</td></tr>
+<tr><td><code>PrintWriter</code> (Java)</td><td>both sides</td><td><code>println()</code> sends a line; <code>true</code> flushes at once</td><td>without flushing, the message may sit in a buffer and the other side waits forever</td></tr>
+<tr><td><code>IOException</code>, <code>UnknownHostException</code> (Java)</td><td>both sides</td><td>report network failures</td><td>connections can fail, and these are checked exceptions</td></tr>
+</table>
+<p><b>Words to know:</b> a <b>port</b> is a number that identifies one program on a computer (here 5000). A call <b>blocks</b> when the thread stops there and waits: <code>accept()</code> waits for a client, <code>readLine()</code> waits for a message.</p>
+<h3>8.3 Server side (slide code, with explanatory comments)</h3>
 <p><b>Steps:</b> (1) create a <code>ServerSocket</code> that listens for connections; (2) accept each client connection and spawn a new thread for it; (3) handle the request in that thread with input/output streams. This server <b>echoes</b> each message back.</p>
 <pre class="java">
-import java.io.*;
-import java.net.*;
+import java.io.*;          // BufferedReader, PrintWriter, IOException ...
+import java.net.*;         // ServerSocket, Socket
 
+// CLASS 1: ClientHandler
+// What: the "waiter" assigned to ONE client. It reads that client's messages and replies.
+// Why:  reading from a client blocks (waits). If main() did it, no other client could be accepted.
+//       So each client gets its own thread, and that is why this class extends Thread.
 class ClientHandler extends Thread {
-    private Socket clientSocket;
-    public ClientHandler(Socket socket) { this.clientSocket = socket; }
+    private Socket clientSocket;                       // the connection to THIS handler's client
 
-    public void run() {
+    public ClientHandler(Socket socket) {              // constructor: the server hands over the connection
+        this.clientSocket = socket;
+    }
+
+    public void run() {                                // the thread's job; begins when start() is called
         try {
-            InputStream input = clientSocket.getInputStream();
+            // ----- set up the pipe FROM the client -----
+            InputStream input = clientSocket.getInputStream();                  // raw bytes coming in
             BufferedReader reader = new BufferedReader(new InputStreamReader(input));
-            OutputStream output = clientSocket.getOutputStream();
-            PrintWriter writer = new PrintWriter(output, true);
+                                                       // InputStreamReader: bytes -&gt; characters
+                                                       // BufferedReader: gives us readLine()
 
+            // ----- set up the pipe TO the client -----
+            OutputStream output = clientSocket.getOutputStream();               // raw bytes going out
+            PrintWriter writer = new PrintWriter(output, true);
+                                                       // gives us println(); true = auto-flush (send at once)
+
+            // ----- talk to the client -----
             String clientMessage;
-            while ((clientMessage = reader.readLine()) != null) {
-                System.out.println("Client: " + clientMessage);
-                writer.println("Server: " + clientMessage);      // echo message back to client
+            while ((clientMessage = reader.readLine()) != null) {   // wait for a line; null = client disconnected
+                System.out.println("Client: " + clientMessage);     // shown on the SERVER's screen
+                writer.println("Server: " + clientMessage);         // sent BACK to the client (echo)
             }
-        } catch (IOException e) {
+        } catch (IOException e) {                      // network problem, e.g. connection broke
             e.printStackTrace();
         }
     }
 }
+
+// CLASS 2: MultiThreadedServer
+// What: the "receptionist". It only waits for new clients and hands each one to a ClientHandler.
+// Why:  keeping main() this small means it is always free to accept the next client.
 public class MultiThreadedServer {
     public static void main(String[] args) {
-        try (ServerSocket serverSocket = new ServerSocket(5000)) {
+        try (ServerSocket serverSocket = new ServerSocket(5000)) {  // open port 5000 (closed automatically)
             System.out.println("Server is listening on port 5000");
-            while (true) {
-                Socket clientSocket = serverSocket.accept();     // blocks until a client connects
+
+            while (true) {                                          // run forever: serve client after client
+                Socket clientSocket = serverSocket.accept();        // WAIT until a client connects;
+                                                                    // returns a new Socket for that client
                 System.out.println("New client connected");
-                new ClientHandler(clientSocket).start();         // new thread per client
+                new ClientHandler(clientSocket).start();            // start() creates a new thread that runs run();
+                                                                    // main immediately loops back to accept()
             }
-        } catch (IOException ex) {
+        } catch (IOException ex) {                                  // e.g. port 5000 already in use
             ex.printStackTrace();
         }
     }
 }
 </pre>
-<h3>8.3 Client side (slide code)</h3>
+<h3>8.4 Client side (slide code, with explanatory comments)</h3>
 <p><b>Steps:</b> (1) connect to the server with a socket; (2) send requests through the socket's output stream; (3) read responses through the input stream.</p>
 <pre class="java">
 import java.io.*;
 import java.net.*;
 
+// CLASS: Client
+// What: the program the user runs. It connects to the server, sends what you type, prints the reply.
+// Why:  the server only waits and answers; something has to start the conversation.
 public class Client {
     public static void main(String[] args) {
-        String hostname = "localhost";
-        int port = 5000;
-        try (Socket socket = new Socket(hostname, port)) {
+        String hostname = "localhost";                    // server's address; localhost = this same computer
+        int port = 5000;                                  // must be the SAME port the server opened
+
+        try (Socket socket = new Socket(hostname, port)) {          // connect (the server's accept() now returns)
+
+            // pipe TO the server
             PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);
+            // pipe FROM the server
             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            // pipe from the KEYBOARD (not the network)
             BufferedReader consoleReader = new BufferedReader(new InputStreamReader(System.in));
+
             String message;
-            while (true) {
+            while (true) {                                          // one round of chat per loop (stop with Ctrl+C)
                 System.out.print("Enter message: ");
-                message = consoleReader.readLine();
-                writer.println(message);
-                String serverResponse = reader.readLine();
-                System.out.println(serverResponse);
+                message = consoleReader.readLine();                 // 1. read what the user types
+                writer.println(message);                            // 2. send it to the server
+                String serverResponse = reader.readLine();          // 3. wait for the server's reply
+                System.out.println(serverResponse);                 // 4. show it
             }
-        } catch (UnknownHostException ex) {
+        } catch (UnknownHostException ex) {                         // the server's address could not be found
             System.out.println("Server not found: " + ex.getMessage());
-        } catch (IOException ex) {
+        } catch (IOException ex) {                                  // any other network/input problem
             System.out.println("I/O error: " + ex.getMessage());
         }
     }
 }
 </pre>
-<h3>8.4 A self-contained run <b>(added)</b></h3>
-<p>This program starts the server in a background thread and connects <b>two clients at the same time</b>; the two handler threads serve them independently.</p>
+<h3>8.5 What happens at run time, step by step <b>(added explanation)</b></h3>
+<ol>
+<li>You start <code>MultiThreadedServer</code>. It opens port 5000 and stops at <code>accept()</code>, waiting.</li>
+<li>You start <code>Client</code> in another terminal. <code>new Socket("localhost", 5000)</code> connects to it.</li>
+<li>The server's <code>accept()</code> returns a <code>Socket</code> for this client. The server creates a <code>ClientHandler</code> with it and calls <code>start()</code>.</li>
+<li>Two things now happen <b>at the same time</b>: the new thread runs <code>run()</code> and waits at <code>readLine()</code>; the main thread loops back to <code>accept()</code>.</li>
+<li>You type <code>hi</code>. The client sends it with <code>writer.println</code>. The handler's <code>readLine()</code> receives it, prints <code>Client: hi</code> on the server screen and sends back <code>Server: hi</code>.</li>
+<li>The client's <code>reader.readLine()</code> receives the reply and prints it.</li>
+<li>A second client can start at any moment. It gets its <b>own</b> <code>Socket</code> and its <b>own</b> <code>ClientHandler</code> thread, so neither client waits for the other.</li>
+<li>The slide <code>Client</code> loops forever and has no "exit" command; stop it with <b>Ctrl+C</b>.</li>
+<li>When a client closes, its handler's <code>readLine()</code> returns <code>null</code> (or throws an <code>IOException</code>), <code>run()</code> ends and that thread dies. The server keeps running.</li>
+</ol>
+<table>
+<tr><th>Client side</th><th>Direction</th><th>Server side (handler thread)</th></tr>
+<tr><td><code>new Socket(host, 5000)</code></td><td>→</td><td><code>serverSocket.accept()</code> returns</td></tr>
+<tr><td><code>writer.println(message)</code></td><td>→</td><td><code>reader.readLine()</code> receives it</td></tr>
+<tr><td><code>reader.readLine()</code> receives it</td><td>←</td><td><code>writer.println("Server: " + ...)</code></td></tr>
+</table>
+<h3>8.6 A self-contained run <b>(added)</b></h3>
+<p>The two programs above need two terminals. This version puts everything in one file so you can run it once and see <b>two clients connected at the same time</b>.</p>
 <pre class="java">
 import java.io.*;
 import java.net.*;
 
-public class EchoDemo {
-    static class Handler extends Thread {
-        private final Socket s;
-        Handler(Socket s) { this.s = s; }
-        public void run() {
-            try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
-                 PrintWriter out = new PrintWriter(s.getOutputStream(), true)) {
-                String line;
-                while ((line = in.readLine()) != null) out.println("Server: " + line);
-            } catch (IOException e) { }
-        }
+// Handler: same job as ClientHandler above. One object (one thread) per connected client.
+class Handler extends Thread {
+    private final Socket s;                                    // this client's connection
+    Handler(Socket s) { this.s = s; }
+    public void run() {
+        try {
+            BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));   // from client
+            PrintWriter out = new PrintWriter(s.getOutputStream(), true);                        // to client
+            String line;
+            while ((line = in.readLine()) != null) out.println("Server: " + line);               // echo
+        } catch (IOException e) { }                            // ignored: happens only when we close at the end
     }
-    public static void main(String[] args) throws Exception {
-        ServerSocket server = new ServerSocket(0);                 // any free port
-        int port = server.getLocalPort();
-        Thread acceptor = new Thread(() -&gt; {
-            try { for (int i = 0; i &lt; 2; i++) new Handler(server.accept()).start(); }
-            catch (IOException e) { }
-        });
-        acceptor.start();
+}
 
-        Socket c1 = new Socket("localhost", port), c2 = new Socket("localhost", port);   // both connected now
-        PrintWriter w1 = new PrintWriter(c1.getOutputStream(), true), w2 = new PrintWriter(c2.getOutputStream(), true);
-        BufferedReader r1 = new BufferedReader(new InputStreamReader(c1.getInputStream()));
-        BufferedReader r2 = new BufferedReader(new InputStreamReader(c2.getInputStream()));
+// Acceptor: the server's accept() loop, placed in its own thread.
+// Why: this demo runs server AND clients in one program, so main() must stay free to act as the clients.
+class Acceptor extends Thread {
+    private final ServerSocket server;
+    Acceptor(ServerSocket server) { this.server = server; }
+    public void run() {
+        try {
+            for (int i = 0; i &lt; 2; i++)                        // we expect exactly two clients
+                new Handler(server.accept()).start();          // accept one, give it its own Handler thread
+        } catch (IOException e) { }
+    }
+}
+
+// EchoDemo: sets up the server, then plays the part of two clients.
+public class EchoDemo {
+    public static void main(String[] args) throws Exception {
+        ServerSocket server = new ServerSocket(0);             // 0 = let the system pick any free port
+        int port = server.getLocalPort();                      // find out which port it picked
+        new Acceptor(server).start();                          // server is now waiting in the background
+
+        Socket c1 = new Socket("localhost", port);             // client 1 connects
+        Socket c2 = new Socket("localhost", port);             // client 2 connects while client 1 is still open
+
+        PrintWriter w1 = new PrintWriter(c1.getOutputStream(), true);                 // client 1 sends with w1
+        PrintWriter w2 = new PrintWriter(c2.getOutputStream(), true);                 // client 2 sends with w2
+        BufferedReader r1 = new BufferedReader(new InputStreamReader(c1.getInputStream()));   // client 1 receives
+        BufferedReader r2 = new BufferedReader(new InputStreamReader(c2.getInputStream()));   // client 2 receives
+
         w1.println("hello from client 1");
         w2.println("hello from client 2");
-        System.out.println(r1.readLine());
-        System.out.println(r2.readLine());
-        c1.close(); c2.close(); server.close();
+        System.out.println(r1.readLine());                     // reply sent by Handler 1
+        System.out.println(r2.readLine());                     // reply sent by Handler 2
+
+        c1.close(); c2.close(); server.close();                // hang up and shut the server
     }
 }
 </pre>
 <pre class="output">Server: hello from client 1
 Server: hello from client 2</pre>
-<h3>8.5 Benefits, challenges, thread pools and uses (slides)</h3>
+<h3>8.7 Benefits, challenges, thread pools and uses (slides)</h3>
 <table>
 <tr><th>Benefits</th><th>Challenges</th></tr>
 <tr><td><b>Concurrency:</b> clients do not wait for each other<br><b>Scalability:</b> many clients handled in parallel<br><b>Improved performance:</b> avoids sequential bottlenecks<br><b>Resource efficiency:</b> threads share the process memory, cheaper than processes</td><td><b>Synchronisation issues:</b> shared resources may cause race conditions<br><b>Deadlocks</b> if resources are allocated carelessly<br><b>Scalability limits:</b> too many threads can overwhelm the system<br><b>Error handling:</b> socket exceptions and interruptions must be handled</td></tr>
 </table>
 <p><b>Improving efficiency with a thread pool:</b> instead of creating a thread per client, use a fixed pool; it reduces the overhead of creating and destroying threads and gives better control over the number of concurrent threads.</p>
 <pre class="java">
-ExecutorService pool = Executors.newFixedThreadPool(10);
+ExecutorService pool = Executors.newFixedThreadPool(10);   // 10 reusable worker threads, created once
 while (true) {
-    Socket clientSocket = serverSocket.accept();
-    pool.execute(new ClientHandler(clientSocket));     // ClientHandler implements Runnable here
+    Socket clientSocket = serverSocket.accept();           // same as before: wait for a client
+    pool.execute(new ClientHandler(clientSocket));         // instead of start(): give the job to the pool.
+                                                           // A free worker runs run(); if all 10 are busy,
+                                                           // the job waits in the queue.
 }
 </pre>
+<p><b>Why a pool:</b> the slide server makes a new thread for every client, so 1000 clients mean 1000 threads. The pool keeps the number fixed. (<code>ClientHandler</code> can be passed to <code>execute()</code> because every <code>Thread</code> is also a <code>Runnable</code>; the pool only calls its <code>run()</code>.)</p>
 <p><b>Real-world uses:</b> web servers (Apache, Nginx) handling many HTTP requests, chat applications, game servers, file servers (uploads and downloads).</p>
 
 <p><b>Conclusion (slides):</b> multithreaded client-server applications handle multiple client requests concurrently, improving scalability and performance. Java provides easy mechanisms for this using sockets, threads and executor services.</p>
-<h3>8.6 More on multithreaded servers <b>(added from GeeksforGeeks, not in the slides)</b></h3>
+<h3>8.8 More on multithreaded servers <b>(added from GeeksforGeeks, not in the slides)</b></h3>
 <table>
 <tr><th>Advantages</th><th>Disadvantages</th></tr>
 <tr><td><b>Quick and efficient:</b> responds quickly as client queries increase<br><b>Waiting time decreases:</b> in a single-threaded server users wait for the running request to finish; here all users are served at once<br><b>Threads are independent:</b> a new thread is created each time a client connects<br><b>Errors are isolated:</b> a problem in one client's thread does not disturb the others</td><td><b>Complicated code:</b> harder to write than a single-threaded server<br><b>Debugging is difficult:</b> the origin of an error is hard to find</td></tr>
