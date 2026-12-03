@@ -647,31 +647,41 @@ while (true) {
 </ol>
 <h3>9.5 Fixed thread pool example (slides)</h3>
 <pre class="java">
-import java.util.concurrent.*;
+import java.util.concurrent.*;       // ExecutorService, Executors
 
+// CLASS 1: ThreadPoolExample
+// What: creates the pool, hands it 10 jobs, then closes it.
+// Why:  main() only says WHAT has to be done; the pool decides WHICH thread does it and WHEN.
 public class ThreadPoolExample {
     public static void main(String[] args) {
         // Create a thread pool with 5 threads
         ExecutorService executor = Executors.newFixedThreadPool(5);
+                                   // Executors = a "factory" class that builds ready-made pools
+                                   // ExecutorService = the handle we use to talk to the pool
 
         // Submit tasks to the pool
         for (int i = 0; i &lt; 10; i++) {
-            Runnable task = new Task(i);
-            executor.submit(task);
-        }
+            Runnable task = new Task(i);   // make one job (this does NOT create a thread)
+            executor.submit(task);         // put the job in the pool's queue; a free thread picks it up
+        }                                  // main does not wait here: submit() returns immediately
 
         // Shutdown the executor
-        executor.shutdown();
-    }
+        executor.shutdown();               // "no more new jobs". The 10 already submitted still finish,
+    }                                      // then the 5 threads stop. Without this the program never ends.
 }
+
+// CLASS 2: Task
+// What: one unit of work.
+// Why:  a pool can only run objects that say what to do, i.e. that implement Runnable (have run()).
 class Task implements Runnable {
-    private int taskId;
+    private int taskId;                    // lets us tell the 10 jobs apart
+
     public Task(int id) { this.taskId = id; }
 
     @Override
-    public void run() {
+    public void run() {                    // called by one of the pool's threads, never by us
         System.out.println("Executing task " + taskId + " by " + Thread.currentThread().getName());
-    }
+    }                                      // currentThread() = the thread that is running this job now
 }
 </pre>
 <pre class="output nd">(one possible output; 10 tasks are shared by 5 reused threads, order varies)
@@ -683,6 +693,26 @@ Executing task 4 by pool-1-thread-5
 Executing task 5 by pool-1-thread-1
 ...</pre>
 <p>Only five thread names appear for ten tasks: the threads are <b>reused</b>.</p>
+<h4>Why each part is there <b>(added explanation)</b></h4>
+<p>Think of an office with <b>5 clerks</b> (threads) and an <b>in-tray</b> (the task queue). You drop 10 files (tasks) into the tray. Each free clerk takes the next file, finishes it, then takes another. Nobody is hired or fired per file.</p>
+<table>
+<tr><th>Name</th><th>What it is</th><th>Why it is needed</th></tr>
+<tr><td><code>Task</code> (our class)</td><td>one job; implements <code>Runnable</code></td><td>describes the work, separately from who runs it</td></tr>
+<tr><td><code>Executors</code></td><td>Java class with factory methods</td><td>builds a pool in one line</td></tr>
+<tr><td><code>ExecutorService</code></td><td>the interface of the pool object</td><td>gives <code>submit()</code> and <code>shutdown()</code></td></tr>
+<tr><td><code>newFixedThreadPool(5)</code></td><td>a pool with exactly 5 threads</td><td>limits how many tasks run at once</td></tr>
+<tr><td><code>submit(task)</code></td><td>hands a task to the pool</td><td>replaces <code>new Thread(task).start()</code></td></tr>
+<tr><td><code>shutdown()</code></td><td>closes the pool for new tasks</td><td>lets the worker threads end, so the program can exit</td></tr>
+</table>
+<p><b>What happens at run time:</b></p>
+<ol>
+<li><code>main</code> creates the pool.</li>
+<li>The loop submits tasks 0 to 9. The first five each get their own worker thread.</li>
+<li>Tasks 5 to 9 find all five threads taken, so they <b>wait in the queue</b>.</li>
+<li>When a thread finishes its task, it takes the next waiting one. So the same thread name appears again.</li>
+<li><code>shutdown()</code> has been called; once the queue is empty and all tasks are done, the threads stop and the program ends.</li>
+</ol>
+<p>The output order changes between runs because the operating system decides which thread runs first.</p>
 <h3>9.6 Types of <code>ExecutorService</code> implementations (slides)</h3>
 <table>
 <tr><th>Pool</th><th>Description</th><th>Factory call</th></tr>
@@ -707,12 +737,16 @@ Executing task 5 by pool-1-thread-1
  <text class="sm" x="20" y="222">fork: split until the piece is below the threshold, compute small pieces directly, then join (add) the results back up.</text>
 </svg></figure>
 <pre class="java">
-import java.util.concurrent.*;
+import java.util.concurrent.*;       // ForkJoinPool, RecursiveTask
 
+// CLASS 1: SumTask
+// What: the job "add up numbers[start] ... numbers[end-1]".
+// Why:  if the range is too big, the job can create two smaller SumTask jobs of the same kind.
+//       It extends RecursiveTask&lt;Integer&gt; because it RETURNS a result (an Integer).
 class SumTask extends RecursiveTask&lt;Integer&gt; {
-    private int[] numbers;
-    private int start, end;
-    private static final int THRESHOLD = 10;
+    private int[] numbers;                    // the whole array (shared by all tasks, never copied)
+    private int start, end;                   // the part THIS task must add (end is not included)
+    private static final int THRESHOLD = 10;  // "small enough" size: 10 or fewer elements
 
     public SumTask(int[] numbers, int start, int end) {
         this.numbers = numbers;
@@ -721,36 +755,64 @@ class SumTask extends RecursiveTask&lt;Integer&gt; {
     }
 
     @Override
-    protected Integer compute() {
-        if (end - start &lt;= THRESHOLD) {                 // small enough: compute directly
+    protected Integer compute() {                       // the work of this task (like run(), but returns a value)
+        if (end - start &lt;= THRESHOLD) {                 // BASE CASE: small enough, just add with a loop
             int sum = 0;
             for (int i = start; i &lt; end; i++) sum += numbers[i];
             return sum;
-        } else {                                        // otherwise split
+        } else {                                        // RECURSIVE CASE: too big, split in two
             int middle = (start + end) / 2;
-            SumTask leftTask = new SumTask(numbers, start, middle);
-            SumTask rightTask = new SumTask(numbers, middle, end);
+            SumTask leftTask = new SumTask(numbers, start, middle);    // left half
+            SumTask rightTask = new SumTask(numbers, middle, end);     // right half
 
-            leftTask.fork();                            // run left half asynchronously
-            int rightResult = rightTask.compute();      // compute right half in this thread
-            int leftResult = leftTask.join();           // wait for the left half
-            return leftResult + rightResult;
+            leftTask.fork();                            // FORK: queue the left half; another idle thread
+                                                        //       may take (steal) it and run it in parallel
+            int rightResult = rightTask.compute();      // meanwhile THIS thread does the right half itself
+            int leftResult = leftTask.join();           // JOIN: wait for the left half and get its answer
+            return leftResult + rightResult;            // combine the two answers
         }
     }
 }
+
+// CLASS 2: ForkJoinExample
+// What: prepares the data, creates the pool and starts the first (biggest) task.
+// Why:  main() only starts the root task; the splitting happens inside SumTask.
 public class ForkJoinExample {
     public static void main(String[] args) {
-        ForkJoinPool pool = new ForkJoinPool();
+        ForkJoinPool pool = new ForkJoinPool();         // by default, one worker per processor
         int[] numbers = new int[1000];
         for (int i = 0; i &lt; numbers.length; i++) numbers[i] = i + 1;   // initialise array: 1..1000
-        SumTask task = new SumTask(numbers, 0, numbers.length);
-        int result = pool.invoke(task);
+        SumTask task = new SumTask(numbers, 0, numbers.length);         // root task: the whole array
+        int result = pool.invoke(task);                 // run it and WAIT for the final answer
         System.out.println("Sum: " + result);
     }
 }
 </pre>
 <pre class="output">Sum: 500500</pre>
 <p><code>RecursiveTask&lt;V&gt;</code> is for tasks that <b>return a result</b>; the <b>THRESHOLD</b> stops splitting when a piece is small enough.</p>
+<h4>Why each part is there <b>(added explanation)</b></h4>
+<p>Think of a manager asked to count a huge pile of money. If the pile is small, they count it. If it is big, they cut it in half, hand one half to a colleague, count the other half themselves, then <b>add the two totals</b>. The colleague does the same with their half.</p>
+<table>
+<tr><th>Name</th><th>What it is</th><th>Why it is needed</th></tr>
+<tr><td><code>SumTask</code> (our class)</td><td>a job that adds one part of the array</td><td>the same kind of job can be repeated on smaller parts</td></tr>
+<tr><td><code>RecursiveTask&lt;Integer&gt;</code></td><td>Java base class for a splittable task with a result</td><td>provides <code>fork()</code> and <code>join()</code>; we write <code>compute()</code></td></tr>
+<tr><td><code>THRESHOLD</code></td><td>the size at which splitting stops</td><td>without it we would split forever, or make far too many tiny tasks</td></tr>
+<tr><td><code>fork()</code></td><td>schedules a sub-task to run asynchronously</td><td>creates the parallelism</td></tr>
+<tr><td><code>compute()</code></td><td>does a task's work in the current thread</td><td>keeps this thread busy with the other half</td></tr>
+<tr><td><code>join()</code></td><td>waits for a forked task and returns its result</td><td>both halves are needed before adding</td></tr>
+<tr><td><code>ForkJoinPool</code></td><td>the pool that runs these tasks</td><td>its idle threads <b>steal</b> waiting sub-tasks from busy ones</td></tr>
+<tr><td><code>invoke(task)</code></td><td>starts the root task and waits</td><td>gives <code>main</code> the final result</td></tr>
+</table>
+<p><b>A small trace</b> (imagine the array holds 1 to 40 and <code>THRESHOLD</code> is 10):</p>
+<table>
+<tr><th>Step</th><th>What happens</th></tr>
+<tr><td>1. Split</td><td>[0,40) is bigger than 10, so it splits into [0,20) and [20,40)</td></tr>
+<tr><td>2. Split</td><td>each of those splits again: [0,10), [10,20), [20,30), [30,40)</td></tr>
+<tr><td>3. Compute</td><td>each piece has 10 elements, so it is added directly: 55, 155, 255, 355</td></tr>
+<tr><td>4. Join</td><td>55 + 155 = 210 and 255 + 355 = 610</td></tr>
+<tr><td>5. Join</td><td>210 + 610 = <b>820</b>, the sum of 1 to 40</td></tr>
+</table>
+<p>With 1000 elements the same thing happens, just with more levels of splitting, and the answer is 500500. <b>Why <code>fork()</code>, then <code>compute()</code>, then <code>join()</code>:</b> calling <code>join()</code> straight after <code>fork()</code> would make this thread wait before it started the right half, so the two halves would run one after the other.</p>
 <h3>9.8 ForkJoinPool vs ExecutorService (slides)</h3>
 <table>
 <tr><th>ForkJoinPool</th><th>ExecutorService</th></tr>
